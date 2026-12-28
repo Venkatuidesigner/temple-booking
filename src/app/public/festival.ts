@@ -5,10 +5,12 @@ import type { Key } from '../core/strings';
 import { Art } from '../shared/art';
 import { Icon } from '../shared/icon';
 import { Reveal } from '../shared/motion';
+import { Trail } from '../shared/trail';
+import { WhatsappLink } from '../shared/whatsapp-link';
 
 @Component({
   selector: 'app-festival',
-  imports: [RouterLink, Art, Icon, Reveal],
+  imports: [RouterLink, Art, Icon, Reveal, Trail, WhatsappLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './festival.html',
 })
@@ -19,6 +21,17 @@ export class FestivalPage extends Screen {
   day = linkedSignal(() => {
     const d = this.f()?.dates ?? [];
     return (d.find((x) => x.date >= this.api.now().slice(0, 10)) ?? d[0])?.date ?? '';
+  });
+  shareLines = computed(() => {
+    const festival = this.f();
+    if (!festival) return [];
+    const days = festival.dates.map((d) => this.i.shortDate(d.date));
+    return [
+      this.b(festival.name),
+      this.b(this.db.temple.name),
+      days.length > 1 ? `${days[0]} – ${days.at(-1)}` : days[0],
+      `${location.origin}${location.pathname}#/festivals/${festival.id}`,
+    ];
   });
   slots(date: string) {
     return this.db.slots

@@ -68,23 +68,34 @@
   margin: auto;
   padding: 16px;
 }
-.gate main > * + * {
+.gate :is(.desk, aside) > * + * {
   margin-top: 16px;
+}
+.gate aside {
+  margin-top: 16px;
+}
+.gate :is(.fest, .log h2) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gate .fest {
+  font-size: 22px;
+}
+.gate .fest app-icon {
+  color: var(--accent);
 }
 .gate h2 {
   font-size: 18px;
 }
 .tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
-  overflow-x: auto;
-  padding: 4px 2px 8px;
-  scroll-snap-type: x proximity;
+  padding-block: 4px;
 }
 .tabs label {
   position: relative;
-  flex: 1 0 170px;
-  scroll-snap-align: start;
 }
 .tabs input {
   position: absolute;
@@ -95,6 +106,7 @@
   cursor: pointer;
 }
 .tabs label > span {
+  height: 100%;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -457,5 +469,90 @@
   }
   .find {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* On a computer the check-in list sits beside the counter, so the page needs no scrolling. */
+@media (min-width: 1000px) {
+  .gate main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+    gap: 20px;
+    max-width: 1200px;
+  }
+  .gate aside {
+    margin-top: 0;
+  }
+  .log ul {
+    max-height: calc(100dvh - 210px);
+    overflow-y: auto;
+  }
+  .gate .desk > * + * {
+    margin-top: 12px;
+  }
+  /* The answer takes the place of the counts until the next devotee. */
+  .desk:has(> .card) .nums {
+    display: none;
+  }
+}
+@media (min-width: 1000px) and (max-height: 780px) {
+  .gate main {
+    padding-block: 10px;
+  }
+  .gate .desk > * + * {
+    margin-top: 8px;
+  }
+  .tabs label > span {
+    min-height: 56px;
+    padding-block: 4px;
+  }
+  .nums section {
+    padding-block: 10px;
+  }
+  .nums section > * + * {
+    margin-top: 6px;
+  }
+  .ring {
+    width: 104px;
+  }
+  .nums b {
+    font-size: 34px;
+  }
+  .pm {
+    min-height: 48px;
+  }
+  .find {
+    padding: 12px 18px;
+    gap: 10px;
+  }
+  .gate .find input {
+    margin-top: 4px;
+    min-height: 58px !important;
+  }
+  .find :is(.go, .alt) {
+    min-height: 54px;
+  }
+  .gate .card {
+    padding: 8px 24px 10px;
+  }
+  .card > * + * {
+    margin-top: 2px;
+  }
+  .card .mark {
+    width: 36px;
+    height: 36px;
+  }
+  .card .mark app-icon {
+    --icon: 24px;
+  }
+  .card :is(h2, .nm) {
+    font-size: 22px;
+  }
+  .cnt {
+    padding: 6px 18px;
+  }
+  .card :is(.go, .alt) {
+    min-height: 50px;
+    margin-top: 8px;
   }
 }

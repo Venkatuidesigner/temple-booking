@@ -1,0 +1,93 @@
+<!-- Bootstrap's d-flex would win over noprint on the same element. -->
+<div class="noprint">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <h1 class="me-auto">{{ t('reports') }}</h1>
+    <button
+      class="btn btn-outline-secondary"
+      type="button"
+      [disabled]="!rows().length"
+      [appLoading]="saving()"
+      (click)="download()"
+    >
+      <app-icon name="download" />{{ t('exportCsv') }}
+    </button>
+    <button
+      class="btn btn-outline-secondary"
+      type="button"
+      [disabled]="!rows().length"
+      (click)="print()"
+    >
+      <app-icon name="print" />{{ t('print') }}
+    </button>
+  </div>
+</div>
+<p class="text-body-secondary mb-0 noprint">{{ t('reportLine') }} {{ t('noShowNote') }}</p>
+<div class="card card-body noprint">
+  <div class="filters row g-2">
+    <app-select-field
+      class="col-12 col-sm-6"
+      [label]="t('festival')"
+      inputId="rf"
+      [options]="festivals()"
+      [ngModel]="festivalId()"
+      (ngModelChange)="pickFestival($event)"
+    />
+    <app-select-field
+      class="col-12 col-sm-6"
+      [label]="t('date')"
+      inputId="rd"
+      [options]="dates()"
+      [(ngModel)]="date"
+    />
+  </div>
+</div>
+<dl class="kpis row g-3 noprint">
+  @for (key of cards; track key) {
+    <div class="col-6 col-xl-3">
+      <div class="card card-body h-100">
+        <dt class="small text-body-secondary">{{ t(key) }}</dt>
+        <dd class="fs-3 fw-semibold mb-0">{{ totals()[key] }}</dd>
+      </div>
+    </div>
+  }
+</dl>
+<app-data-grid class="noprint" [rows]="rows()" [columns]="columns()" [rowKey]="rowKey" />
+<!-- The grid shows one page at a time, so paper gets a plain table with every row. -->
+<section class="printsheet">
+  <h1>{{ festival() ? b(festival()!.name) : '' }}</h1>
+  <p>
+    {{ b(db.temple.name) }}, {{ b(db.temple.place) }}
+    @if (date()) {
+      · {{ i.date(date()) }}
+    }
+  </p>
+  <table class="table table-bordered table-sm">
+    <thead>
+      <tr>
+        <th scope="col">{{ t('date') }}</th>
+        <th scope="col">{{ t('time') }}</th>
+        @for (key of counts; track key) {
+          <th scope="col">{{ t(key === 'cancelled' ? 's_cancelled' : key) }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.slot.id) {
+        <tr>
+          <td>{{ i.shortDate(row.slot.date) }}</td>
+          <td>{{ i.slot(row.slot) }}</td>
+          @for (key of counts; track key) {
+            <td>{{ shownCount(row, key) }}</td>
+          }
+        </tr>
+      }
+      <tr>
+        <th scope="row" colspan="2">{{ t('totalRow') }}</th>
+        @for (key of counts; track key) {
+          <th>{{ totals()[key] }}</th>
+        }
+      </tr>
+    </tbody>
+  </table>
+  <p>{{ t('noShowNote') }}</p>
+</section>

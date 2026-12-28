@@ -229,7 +229,10 @@ test('custom roles: checked when saved, kept while someone has them', () => {
   assert.throws(() => save({ name: { en: 'gate STAFF', ta: 'x' } }), code('role_name'));
   const db = save();
   assert.deepEqual(R.roleOf(db, { role: 'r1' })?.areas, ['bookings', 'gate']);
-  const used = { ...db, users: [{ id: 'x', name: 'A B', role: 'r1', active: true }] };
+  const used = {
+    ...db,
+    users: [{ id: 'x', name: 'A B', username: 'ab', role: 'r1', active: true }],
+  };
   assert.throws(() => R.deleteRole(used, 'r1', NOW, 'Test'), code('role_used'));
   assert.equal(R.deleteRole(db, 'r1', NOW, 'Test').roles.length, 0);
 });
@@ -243,4 +246,77 @@ test('people can only manage roles that open less than their own', () => {
   assert.ok(!R.canManage(admin, top));
   assert.ok(!R.canManage(staff, staff));
   assert.ok(!R.canManage(helper, staff)); // the helper cannot open the gate
+});
+
+test('usernames: plain letters, and one person each', () => {
+  const db = load();
+  const check =
+    (username: string, id = 'new') =>
+    () =>
+      R.checkUsername(db, { id, username });
+  const code = (c: string) => (e: unknown) => (e as R.RuleError).code === c;
+  for (const bad of ['', 'ab', 'Two Words', 'கவிதா'])
+    assert.throws(check(bad), code('bad_username'));
+  assert.throws(check('kavitha'), code('username_taken'));
+  check('kavitha', 'u1')();
+  check('new.person-1')();
+});
+
+test('changing the time keeps the number and moves the places', () => {
+  const code = (c: string) => (e: unknown) => (e as R.RuleError).code === c;
+  const { db, booking } = R.createBooking(load(), input(), NOW, 'OAT-T1');
+  const other = db.slots.find(
+    (s) =>
+      s.festivalId === booking.festivalId &&
+      s.id !== FREE &&
+      R.slotState(db, s, NOW) === 'open' &&
+      R.placesLeft(db, s) >= booking.people,
+  )!;
+  const move = (slotId: string, from = db, now = NOW) =>
+    R.changeSlot(from, 'OAT-T1', slotId, now, 'Devotee');
+  const next = move(other.id);
+  const moved = next.bookings.find((b) => b.ref === 'OAT-T1')!;
+  assert.equal(moved.slotId, other.id);
+  assert.equal(moved.date, other.date);
+  assert.equal(R.bookedCount(next, FREE), R.bookedCount(db, FREE) - booking.people);
+  assert.equal(R.bookedCount(next, other.id), R.bookedCount(db, other.id) + booking.people);
+  assert.throws(() => move(FREE), code('same_slot'));
+  assert.throws(() => move(FULL), code('slot_full'));
+  assert.throws(() => move(other.id, db, '2027-01-17T13:59'), code('cancel_late'));
+  const gone = R.cancelBooking(db, 'OAT-T1', NOW, 'Devotee', '', false);
+  assert.throws(() => move(other.id, gone), code('not_active'));
+});
+test('changing the time waits for approval again, and allows one booking a day', () => {
+  const code = (c: string) => (e: unknown) => (e as R.RuleError).code === c;
+  const start = load();
+  const [first, second] = start.slots.filter(
+    (s) => s.festivalId === 'annual' && s.date === '2027-01-17' && s.id !== FREE,
+  );
+  const { db } = R.createBooking(start, input(), NOW, 'OAT-T1');
+  const strict = {
+    ...db,
+    festivals: db.festivals.map((f) => ({ ...f, needsApproval: true })),
+  };
+  const moved = R.changeSlot(strict, 'OAT-T1', first.id, NOW, 'Devotee');
+  assert.equal(moved.bookings.find((b) => b.ref === 'OAT-T1')!.status, 'pending');
+  const twin = { ...db.bookings[0], ref: 'OAT-T2', key: 'k2', slotId: second.id };
+  const two = { ...db, bookings: [twin, ...db.bookings] };
+  assert.throws(
+    () => R.changeSlot(two, 'OAT-T1', first.id, NOW, 'Devotee'),
+    code('duplicate_mobile'),
+  );
+});
+test('temple details: complete, with a real phone number, link and hours', () => {
+  const db = load();
+  const code = (c: string) => (e: unknown) => (e as R.RuleError).code === c;
+  const save = (change: object) => R.saveTemple(db, { ...db.temple, ...change }, NOW, 'Test');
+  const [morning, evening] = db.temple.hours;
+  assert.equal(save({ phone: '04298 123456' }).temple.phone, '04298 123456');
+  assert.ok(save({}).templeEdited);
+  assert.deepEqual(save({ hours: [evening, morning] }).temple.hours, [morning, evening]);
+  assert.throws(() => save({ phone: '12' }), code('bad_phone'));
+  assert.throws(() => save({ mapUrl: 'javascript:alert(1)' }), code('bad_link'));
+  assert.throws(() => save({ name: { ta: '', en: 'x' } }), code('required'));
+  assert.throws(() => save({ hours: [] }), code('required'));
+  assert.throws(() => save({ hours: [{ ...morning, to: '05:00' }] }), code('bad_time'));
 });

@@ -44,6 +44,7 @@ const PATHS = {
   gate: 'M4 21V7l8-4 8 4v14M2 21h20M9 21v-9h6v9',
   picture: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 8.500v.5',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 20h2M20 18v2h-2',
+  lock: 'M6 11h12v10H6zM8.500 11V7.500a3.500 3.500 0 017 0V11',
   menu: 'M4 7h16M4 12h16M4 17h16',
   chevron: 'M14 6l-6 6 6 6',
   down: 'M6 9l6 6 6-6',

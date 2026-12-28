@@ -1,0 +1,80 @@
+@switch (step()) {
+  @case ('mobile') {
+    <form class="sheet lift" novalidate (ngSubmit)="send()">
+      <h2>{{ t('forgotRef') }}</h2>
+      <p>{{ t('forgotLine') }}</p>
+      <app-phone-field
+        [label]="t('mobile')"
+        inputId="fm"
+        required
+        [placeholder]="t('ph_mobile')"
+        [focusPlaceholder]="t('eg_mobile')"
+        name="fm"
+        [(ngModel)]="mobile"
+      />
+      @if (error()) {
+        <p class="err" role="alert">{{ error() }}</p>
+      }
+      <div class="next">
+        <button class="btn big" [appLoading]="busy()">{{ t('getCode') }}</button>
+        <button class="btn big line" type="button" (click)="back.emit()">
+          {{ t('haveRef') }}
+        </button>
+      </div>
+    </form>
+  }
+  @case ('code') {
+    <form class="sheet lift" novalidate (ngSubmit)="check()">
+      <h2>{{ t('forgotRef') }}</h2>
+      <p>{{ t('codeFor', shownMobile()) }}</p>
+      @if (demoCode()) {
+        <p class="hintbox" role="status">{{ t('demoCode', demoCode()) }}</p>
+      }
+      <app-text-field
+        [label]="t('code')"
+        inputId="otp"
+        required
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        [placeholder]="t('ph_code')"
+        focusPlaceholder="123456"
+        name="otp"
+        [(ngModel)]="code"
+      />
+      @if (error()) {
+        <p class="err" role="alert">{{ error() }}</p>
+      }
+      <div class="next">
+        <button class="btn big" [appLoading]="busy()">{{ t('showBookings') }}</button>
+        <button class="btn big line" type="button" [disabled]="busy()" (click)="send()">
+          {{ t('newCode') }}
+        </button>
+      </div>
+      <button class="link" type="button" (click)="step.set('mobile'); error.set('')">
+        {{ t('back') }}
+      </button>
+    </form>
+  }
+  @case ('list') {
+    <div class="sheet lift">
+      <h2 id="yourBookings" tabindex="-1">{{ t('yourBookings') }}</h2>
+      <ul class="mybookings">
+        @for (x of bookings(); track x.ref) {
+          <li>
+            <button type="button" (click)="chosen.emit(x.ref)">
+              <span
+                ><b>{{ b(x.festival) }}</b
+                ><small>{{ i.date(x.date) }}, {{ i.slot(x.slot) }}</small
+                ><small>{{ x.ref }} · {{ t($any('s_' + x.status)) }}</small></span
+              ><app-icon name="arrow" />
+            </button>
+          </li>
+        } @empty {
+          <li class="empty"><app-icon name="ticket" />{{ t('noneForMobile') }}</li>
+        }
+      </ul>
+      <button class="btn line" type="button" (click)="back.emit()">{{ t('back') }}</button>
+    </div>
+  }
+}

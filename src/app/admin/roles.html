@@ -8,7 +8,15 @@
 @if (error() && !draft()) {
   <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
 }
-<app-data-grid [rows]="rows()" [columns]="columns()" [rowKey]="rowKey" />
+<app-list-filter
+  [nameLabel]="t('role')"
+  [nameExample]="t('eg_roleEn')"
+  [choiceLabel]="t('canOpen')"
+  [choices]="areaChoices()"
+  [(name)]="nameFilter"
+  [(choice)]="choiceFilter"
+/>
+<app-data-grid [rows]="shown()" [columns]="columns()" [rowKey]="rowKey" />
 <app-drawer #panel [heading]="t(isNew() ? 'addRole' : 'editRole')" (closed)="closed()">
   @if (draft(); as role) {
     <form class="offcanvas-body" novalidate (ngSubmit)="save()">

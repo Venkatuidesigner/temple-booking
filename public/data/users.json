@@ -1,6 +1,6 @@
 [
-  {"id":"u1","name":"Kavitha R","role":"super","active":true},
-  {"id":"u2","name":"Murugesan P","role":"admin","active":true},
-  {"id":"u3","name":"Selvi K","role":"staff","active":true},
-  {"id":"u4","name":"Arun S","role":"staff","active":true}
+  {"id":"u1","name":"Kavitha R","username":"kavitha","role":"super","active":true},
+  {"id":"u2","name":"Murugesan P","username":"murugesan","role":"admin","active":true},
+  {"id":"u3","name":"Selvi K","username":"selvi","role":"staff","active":true},
+  {"id":"u4","name":"Arun S","username":"arun","role":"staff","active":true}
 ]

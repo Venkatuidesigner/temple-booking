@@ -10,6 +10,7 @@ export type Area =
   | 'pictures'
   | 'slots'
   | 'bookings'
+  | 'reports'
   | 'services'
   | 'notices'
   | 'settings'
@@ -42,6 +43,8 @@ export interface Settings {
 export interface User {
   id: string;
   name: string;
+  /** What they type to sign in. The password is never part of this record. */
+  username: string;
   /** Id of a built-in or custom role. */
   role: string;
   active: boolean;
@@ -71,6 +74,8 @@ export interface Picture {
   /** A file address, or a data URL while pictures are kept in the browser. */
   src: string;
   credit: string;
+  /** Shown on the public Photos page. */
+  gallery?: boolean;
 }
 export interface Slot {
   id: string;
@@ -139,6 +144,8 @@ export interface AuditEntry {
 /** Everything the dummy JSON holds. The real API keeps this in SQL Server. */
 export interface Db {
   temple: Temple;
+  /** Set once an administrator saves the temple details, so the sample file no longer replaces them. */
+  templeEdited?: boolean;
   settings: Settings;
   users: User[];
   /** Custom roles only; the built-in ones are part of the rules. */

@@ -2,7 +2,7 @@
   <header class="fest-hero">
     <div class="in">
       <div class="words">
-        <a class="crumb" routerLink="/festivals"><app-icon name="back" />{{ t('festivals') }}</a>
+        <app-trail [page]="b(f.name)" [parent]="{ label: t('festivals'), path: '/festivals' }" />
         <h1>{{ b(f.name) }}</h1>
         <p class="lead">{{ b(f.desc) }}</p>
         <p class="when">
@@ -78,6 +78,7 @@
           <h2><app-icon name="alert" />{{ t('instructions') }}</h2>
           <p>{{ b(f.instructions) }}</p>
         </div>
+        <app-whatsapp-link [lines]="shareLines()" />
       </div>
     </div>
   </section>

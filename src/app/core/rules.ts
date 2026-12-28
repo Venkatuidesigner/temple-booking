@@ -13,6 +13,7 @@ import type {
   SlotState,
   Area,
   Role,
+  Temple,
   User,
 } from './models';
 
@@ -36,10 +37,21 @@ export type RuleCode =
   | 'bad_time'
   | 'date_exists'
   | 'picture_used'
+  | 'sign_in'
+  | 'switched_off'
+  | 'bad_username'
+  | 'username_taken'
+  | 'bad_password'
   | 'role_used'
   | 'role_name'
   | 'role_areas'
   | 'storage_full'
+  | 'bad_code'
+  | 'bad_phone'
+  | 'bad_link'
+  | 'same_slot'
+  | 'password_match'
+  | 'password_wrong'
   | 'required';
 
 export class RuleError extends Error {
@@ -72,6 +84,15 @@ export function slotState(db: Db, s: Slot, now: string): SlotState {
   if (!f || f.status !== 'published' || !d?.open) return 'notopen';
   if (!s.open || d.closesAt <= now) return 'closed';
   return placesLeft(db, s) <= 0 ? 'full' : 'open';
+}
+
+/** Dates of a festival that people can still see when booking, also the full ones. */
+export function bookingDates(db: Db, festivalId: string, now: string): string[] {
+  const shown = db.slots.filter(
+    (s) =>
+      s.festivalId === festivalId && ['open', 'full', 'closed'].includes(slotState(db, s, now)),
+  );
+  return [...new Set(shown.map((s) => s.date))].sort();
 }
 
 export function cancelDeadline(db: Db, s: Slot): string {
@@ -184,6 +205,39 @@ export function cancelBooking(
     ref,
     b.status,
     `cancelled: ${reason}`,
+  );
+}
+
+/** Moves a booking to another time of the same festival. The booking number stays the same. */
+export function changeSlot(db: Db, ref: string, slotId: string, now: string, who: string): Db {
+  const b = bookingOf(db, ref);
+  const from = slotOf(db, b.slotId);
+  const to = slotOf(db, slotId);
+  if (b.status !== 'pending' && b.status !== 'confirmed') throw new RuleError('not_active');
+  if (now > cancelDeadline(db, from)) throw new RuleError('cancel_late');
+  if (to.id === from.id) throw new RuleError('same_slot');
+  if (to.festivalId !== b.festivalId) throw new RuleError('not_found');
+  const state = slotState(db, to, now);
+  if (state !== 'open') throw new RuleError(state === 'full' ? 'slot_full' : 'slot_closed');
+  const sameDay = (x: Booking) =>
+    x.ref !== ref && x.mobile === b.mobile && x.date === to.date && x.festivalId === b.festivalId;
+  if (db.bookings.some((x) => sameDay(x) && isActive(x))) throw new RuleError('duplicate_mobile');
+  const left = placesLeft(db, to);
+  if (b.people > left) throw new RuleError('slot_full', String(left));
+  const needsApproval = db.festivals.find((f) => f.id === b.festivalId)!.needsApproval;
+  const change: Partial<Booking> = {
+    slotId: to.id,
+    date: to.date,
+    status: needsApproval ? 'pending' : 'confirmed',
+  };
+  return log(
+    { ...db, bookings: patch(db.bookings, (x) => x.ref === ref, change) },
+    now,
+    who,
+    'Booking time changed',
+    ref,
+    label(from),
+    label(to),
   );
 }
 
@@ -328,6 +382,36 @@ export function saveFestival(db: Db, f: Festival, now: string, who: string): Db 
   );
 }
 
+export function saveTemple(db: Db, temple: Temple, now: string, who: string): Db {
+  const filled = (text: { ta: string; en: string }) => !!text.ta.trim() && !!text.en.trim();
+  const { name, place, address, history, hours } = temple;
+  if (![name, place, address, history, ...hours.map((h) => h.label)].every(filled))
+    throw new RuleError('required');
+  if (!hours.length || hours.some((h) => !h.from || !h.to)) throw new RuleError('required');
+  if (hours.some((h) => h.to <= h.from)) throw new RuleError('bad_time');
+  const phone = temple.phone.trim();
+  // Temple offices often have a landline, so this is looser than the mobile check.
+  if (!/^\+?[\d\s-]+$/.test(phone) || !/^\d{8,13}$/.test(phone.replace(/\D/g, '')))
+    throw new RuleError('bad_phone');
+  const mapUrl = temple.mapUrl.trim();
+  if (!/^https:\/\/\S+\.\S+/.test(mapUrl)) throw new RuleError('bad_link');
+  const saved = {
+    ...temple,
+    phone,
+    mapUrl,
+    hours: [...hours].sort((a, b) => a.from.localeCompare(b.from)),
+  };
+  return log(
+    { ...db, temple: saved, templeEdited: true },
+    now,
+    who,
+    'Temple details changed',
+    name.en,
+    db.temple.phone,
+    phone,
+  );
+}
+
 export function savePicture(db: Db, picture: Picture, now: string, who: string): Db {
   const { name, src } = picture;
   if (!src || !name.ta.trim() || !name.en.trim()) throw new RuleError('required');
@@ -446,6 +530,17 @@ export function bookService(
   };
 }
 
+// Sign-in
+
+export const PASSWORD_LENGTH = 8;
+
+/** Small letters, numbers, dot, dash or underscore, and nobody else has it. */
+export function checkUsername(db: Db, user: Pick<User, 'id' | 'username'>) {
+  if (!/^[a-z0-9._-]{3,30}$/.test(user.username)) throw new RuleError('bad_username');
+  if (db.users.some((x) => x.id !== user.id && x.username === user.username))
+    throw new RuleError('username_taken');
+}
+
 // Roles
 
 /** Every area a custom role can be given. Managing roles stays with the super administrator. */
@@ -455,6 +550,7 @@ export const CHOOSABLE_AREAS: readonly Area[] = [
   'pictures',
   'slots',
   'bookings',
+  'reports',
   'services',
   'notices',
   'settings',

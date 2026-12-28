@@ -5,13 +5,22 @@
       >{{ b(db.temple.name) }}<small>{{ b(db.temple.place) }}</small></span
     ></a
   >
-  <nav class="topnav">
+  <nav class="topnav" [attr.aria-label]="t('menu')">
+    <a
+      class="tohome"
+      routerLink="/"
+      [attr.aria-label]="t('home')"
+      routerLinkActive="on"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ><app-icon name="home" /><span>{{ t('home') }}</span></a
+    >
     <a routerLink="/festivals" routerLinkActive="on">{{ t('festivals') }}</a>
     <a routerLink="/my-booking" routerLinkActive="on">{{ t('myBooking') }}</a>
     @if (db.settings.servicesEnabled) {
       <a routerLink="/services" routerLinkActive="on">{{ t('services') }}</a>
     }
     <a routerLink="/temple" routerLinkActive="on">{{ t('templeInfo') }}</a>
+    <a routerLink="/gallery" routerLinkActive="on">{{ t('photos') }}</a>
   </nav>
   <button
     class="lang"
@@ -32,22 +41,61 @@
         <strong>{{ b(db.temple.name) }}</strong>{{ b(db.temple.place) }}
       </p>
     </div>
-    <p>
-      <app-icon name="pin" /> {{ b(db.temple.address) }}<br /><app-icon name="phone" />
-      {{ db.temple.phone }}
-    </p>
-    <p>
-      <a routerLink="/temple">{{ t('templeInfo') }}</a><br /><a routerLink="/login">{{
-        t('staffIn')
-      }}</a>
-    </p>
+    <nav aria-labelledby="footPages">
+      <h2 id="footPages">{{ t('siteMap') }}</h2>
+      <ul>
+        @for (page of pages(); track page.path) {
+          <li>
+            <a [routerLink]="page.path">{{ t(page.label) }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+    @if (festivals().length) {
+      <nav aria-labelledby="footFests">
+        <h2 id="footFests">{{ t('upcoming') }}</h2>
+        <ul>
+          @for (f of festivals(); track f.id) {
+            <li>
+              <a [routerLink]="['/festivals', f.id]">{{ b(f.name) }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+    <div>
+      <h2>{{ t('contact') }}</h2>
+      <address>
+        <span><app-icon name="pin" />{{ b(db.temple.address) }}</span>
+        <a [href]="'tel:' + db.temple.phone.replaceAll(' ', '')"
+          ><app-icon name="phone" />{{ db.temple.phone }}</a
+        >
+        @for (h of db.temple.hours; track h.from) {
+          <span
+            ><app-icon name="clock" />{{ b(h.label) }}: {{ i.time(h.from) }} –
+            {{ i.time(h.to) }}</span
+          >
+        }
+        <a [href]="db.temple.mapUrl" target="_blank" rel="noopener"
+          ><app-icon name="globe" />{{ t('openMap') }}</a
+        >
+      </address>
+    </div>
   </div>
   <p class="legal">
-    {{ t('sample', i.dateTime(api.now())) }}
+    <span>{{ t('copyright', year, b(db.temple.name)) }}</span>
+    <a routerLink="/privacy">{{ t('privacy') }}</a>
     <a routerLink="/temple" fragment="credits">{{ t('credits') }}</a>
+    <a class="signin-link" [routerLink]="access.home()"
+      ><app-icon name="user" />{{ t(staffLink()) }}</a
+    >
+    <span>{{ t('sample', i.dateTime(api.now())) }}</span>
   </p>
 </footer>
 <nav class="tabbar noprint" [attr.aria-label]="t('menu')">
+  <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }"
+    ><app-icon name="home" /><span>{{ t('home') }}</span></a
+  >
   <a routerLink="/festivals" routerLinkActive="on"
     ><app-icon name="festival" /><span>{{ t('festivals') }}</span></a
   >
@@ -62,7 +110,4 @@
       ><app-icon name="lotus" /><span>{{ t('services') }}</span></a
     >
   }
-  <a routerLink="/temple" routerLinkActive="on"
-    ><app-icon name="temple" /><span>{{ t('templeInfo') }}</span></a
-  >
 </nav>

@@ -53,8 +53,6 @@
         <app-icon name="print" />{{ t('print') }}
       </button>
     }
-    <a class="btn line" [href]="share()" target="_blank" rel="noopener"
-      ><app-icon name="share" />{{ t('whatsapp') }}</a
-    >
+    <app-whatsapp-link [lines]="shareLines()" />
   </div>
 }

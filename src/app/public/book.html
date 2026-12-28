@@ -1,5 +1,6 @@
 <section class="band booking">
   <div class="in" [class.narrow]="step() !== 1">
+    <app-trail [page]="t('bookVisit')" />
     @if (step() < 4) {
       <ol class="stepper" [attr.aria-label]="t('step', step())">
         @for (label of stepNames; track label; let k = $index) {
@@ -51,52 +52,7 @@
                 }
               </section>
               @if (fest()) {
-                <section class="sheet enter">
-                  <h2><app-icon name="calendar" />{{ t('chooseDate') }}</h2>
-                  <app-calendar
-                    [days]="calendarDays()"
-                    [value]="date()"
-                    (valueChange)="date.set($event); slotId.set('')"
-                    [label]="t('chooseDate')"
-                  />
-                </section>
-                @if (date()) {
-                  @for (d of [date()]; track d) {
-                    <section class="sheet enter">
-                      <h2><app-icon name="clock" />{{ t('chooseTime') }}</h2>
-                      <p class="sub">{{ i.date(d) }}</p>
-                      <app-radio-group
-                        class="choice slots"
-                        name="s"
-                        [label]="t('chooseTime')"
-                        [ngModel]="slotId()"
-                        (ngModelChange)="slotId.set($event)"
-                      >
-                        @for (s of slots(); track s.id; let k = $index) {
-                          <label
-                            appRadio
-                            [value]="s.id"
-                            [disabled]="s.state !== 'open'"
-                            [class.off]="s.state !== 'open'"
-                            [class.hot]="s.state === 'open' && s.pct >= 75"
-                            [style.--k]="k"
-                            ><app-icon
-                              class="when"
-                              [name]="
-                                s.start < '09:00' ? 'sunrise' : s.start < '17:00' ? 'sun' : 'moon'
-                              " /><b>{{ i.slot(s) }}</b
-                            ><em>{{ s.state === 'open' ? t('left', s.left) : t(s.state) }}</em
-                            ><i class="meter"><i [style.width.%]="s.pct"></i></i>
-                            @if (s.state === 'open' && s.pct >= 75) {
-                              <small>{{ t('filling') }}</small>
-                            }
-                            <app-icon class="mark" name="check"
-                          /></label>
-                        }
-                      </app-radio-group>
-                    </section>
-                  }
-                }
+                <app-slot-picker [festivalId]="festId()" [(date)]="date" [(slotId)]="slotId" />
               }
             </div>
             <aside class="summary" [class.ready]="slot()">
@@ -238,7 +194,10 @@
               }
             </dl>
           </div>
-          <p class="sub">{{ t('consent', db.settings.retentionDays) }}</p>
+          <p class="sub">
+            {{ t('consent', db.settings.retentionDays) }}
+            <a href="#/privacy" target="_blank">{{ t('privacy') }}</a>
+          </p>
           @if (error()) {
             <p class="err" role="alert">{{ error() }}</p>
           }

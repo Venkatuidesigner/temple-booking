@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { saveFile } from '../core/files';
+import { saveCsv } from '../core/files';
 import type { ColDef } from 'ag-grid-community';
 import type { Booking, BookingStatus } from '../core/models';
 import { Icon } from '../shared/icon';
@@ -27,7 +27,6 @@ type BookingRow = Booking & { festival: string; start: string };
 })
 export class AdminBookings extends Filtered {
   status = input<BookingStatus>();
-  query = input<string>(undefined, { alias: 'q' });
   private panel = viewChild.required(Drawer);
   q = signal('');
   ref = signal('');
@@ -103,10 +102,6 @@ export class AdminBookings extends Filtered {
       const s = this.status();
       if (s) this.statusFilter.set(s);
     });
-    effect(() => {
-      const q = this.query();
-      if (q) this.q.set(q);
-    });
   }
   /** Counts ignore the status filter itself, so every chip shows what choosing it would list. */
   countOf(s: BookingStatus) {
@@ -133,11 +128,6 @@ export class AdminBookings extends Filtered {
   saving = signal(false);
   async csv() {
     this.saving.set(true);
-    // A leading = + - @ would run as a formula in Excel, so it is quoted as text.
-    const cell = (v: unknown) => {
-      const s = String(v ?? '');
-      return `"${(/^[=+\-@\t]/.test(s) ? "'" + s : s).replaceAll('"', '""')}"`;
-    };
     // The export follows what is on screen, including the sort order.
     const rows = this.shown().map((b) => {
       const s = this.slotOf(b);
@@ -155,26 +145,20 @@ export class AdminBookings extends Filtered {
         b.reason,
       ];
     });
-    const text = [
-      [
-        'Booking number',
-        'Name',
-        'Mobile',
-        'Festival',
-        'Date',
-        'Slot',
-        'People',
-        'Status',
-        'Arrived',
-        'Booked at',
-        'Cancel reason',
-      ],
-      ...rows,
-    ]
-      .map((r) => r.map(cell).join(','))
-      .join('\r\n');
-    if (!(await saveFile('bookings.csv', new Blob(['\ufeff' + text], { type: 'text/csv' }))))
-      this.toast.show(this.t('cantSave'));
+    const headings = [
+      'Booking number',
+      'Name',
+      'Mobile',
+      'Festival',
+      'Date',
+      'Slot',
+      'People',
+      'Status',
+      'Arrived',
+      'Booked at',
+      'Cancel reason',
+    ];
+    if (!(await saveCsv('bookings.csv', [headings, ...rows]))) this.toast.show(this.t('cantSave'));
     this.saving.set(false);
   }
 }

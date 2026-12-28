@@ -1,20 +1,35 @@
 <app-page-head photo="hall" [heading]="t('loginTitle')" [line]="t('loginLine')" />
 <section class="band">
   <div class="in narrow">
-    @if (denied() && auth.user(); as u) {
-      <p class="err" role="alert">{{ t('denied', role(u)) }}</p>
-    }
-    <ul class="people">
-      @for (u of users(); track u.id; let k = $index) {
-        <li [appReveal]="k">
-          <button type="button" (click)="enter(u)">
-            <app-avatar [name]="u.name" [photo]="u.photo" /><span class="who"
-              ><b>{{ u.name }}</b
-              ><small>{{ role(u) }}</small></span
-            ><app-icon name="arrow" />
-          </button>
-        </li>
+    <form class="sheet signin" novalidate (ngSubmit)="signIn()">
+      @if (denied() && auth.user(); as user) {
+        <p class="err" role="alert">{{ t('denied', role(user)) }}</p>
       }
-    </ul>
+      <app-text-field
+        [label]="t('username')"
+        inputId="user"
+        name="user"
+        required
+        autocomplete="username"
+        autocapitalize="none"
+        [placeholder]="t('ph_username')"
+        [focusPlaceholder]="t('eg_username')"
+        [(ngModel)]="username"
+      />
+      <app-text-field
+        [label]="t('password')"
+        inputId="pass"
+        name="pass"
+        type="password"
+        required
+        autocomplete="current-password"
+        [placeholder]="t('ph_password')"
+        [(ngModel)]="password"
+      />
+      @if (error()) {
+        <p class="err" role="alert">{{ error() }}</p>
+      }
+      <button class="btn big" [appLoading]="busy()">{{ t('signIn') }}</button>
+    </form>
   </div>
 </section>

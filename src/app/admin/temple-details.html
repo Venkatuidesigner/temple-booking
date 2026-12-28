@@ -1,0 +1,198 @@
+<h1>{{ t('templeDetails') }}</h1>
+<p class="text-body-secondary mb-0">{{ t('templeDetailsLine') }}</p>
+@let temple = draft();
+<form class="templeform" novalidate (ngSubmit)="save()">
+  <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+  <section class="card card-body gap-3">
+    <h2>{{ t('nameAndPlace') }}</h2>
+    <div class="row g-3">
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('nameTa')"
+        inputId="nameTa"
+        required
+        name="nameTa"
+        lang="ta"
+        [placeholder]="t('ph_templeTa')"
+        [(ngModel)]="temple.name.ta"
+      />
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('nameEn')"
+        inputId="nameEn"
+        required
+        name="nameEn"
+        lang="en"
+        [placeholder]="t('ph_templeEn')"
+        [(ngModel)]="temple.name.en"
+      />
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('placeTa')"
+        inputId="placeTa"
+        required
+        name="placeTa"
+        lang="ta"
+        [placeholder]="t('ph_place')"
+        [(ngModel)]="temple.place.ta"
+      />
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('placeEn')"
+        inputId="placeEn"
+        required
+        name="placeEn"
+        lang="en"
+        [placeholder]="t('ph_place')"
+        [(ngModel)]="temple.place.en"
+      />
+    </div>
+  </section>
+  <section class="card card-body gap-3">
+    <h2>{{ t('contact') }}</h2>
+    <div class="row g-3">
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('addressTa')"
+        inputId="addressTa"
+        required
+        name="addressTa"
+        lang="ta"
+        rows="2"
+        [placeholder]="t('ph_address')"
+        [(ngModel)]="temple.address.ta"
+      />
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('addressEn')"
+        inputId="addressEn"
+        required
+        name="addressEn"
+        lang="en"
+        rows="2"
+        [placeholder]="t('ph_address')"
+        [(ngModel)]="temple.address.en"
+      />
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('phone')"
+        inputId="tphone"
+        required
+        name="tphone"
+        inputmode="tel"
+        maxlength="20"
+        [placeholder]="t('ph_phone')"
+        [focusPlaceholder]="t('eg_phone')"
+        [(ngModel)]="temple.phone"
+      />
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('mapLink')"
+        inputId="tmap"
+        required
+        name="tmap"
+        inputmode="url"
+        [placeholder]="t('ph_mapLink')"
+        [(ngModel)]="mapUrl"
+      />
+    </div>
+    @if (hasMap()) {
+      <app-place-map [link]="mapUrl().trim()" />
+    } @else if (mapUrl().trim()) {
+      <p class="text-body-secondary mb-0">{{ t('noMap') }}</p>
+    }
+  </section>
+  <section class="card card-body gap-3">
+    <h2>{{ t('openHours') }}</h2>
+    @for (h of temple.hours; track h; let k = $index) {
+      <div class="row g-3 align-items-end hoursrow">
+        <app-text-field
+          class="col-12 col-sm-6 col-xl-3"
+          [label]="t('nameTa')"
+          [inputId]="'hta' + k"
+          required
+          [name]="'hta' + k"
+          lang="ta"
+          [placeholder]="t('ph_hoursName')"
+          [focusPlaceholder]="t('eg_hoursTa')"
+          [(ngModel)]="h.label.ta"
+        />
+        <app-text-field
+          class="col-12 col-sm-6 col-xl-3"
+          [label]="t('nameEn')"
+          [inputId]="'hen' + k"
+          required
+          [name]="'hen' + k"
+          lang="en"
+          [placeholder]="t('ph_hoursName')"
+          [focusPlaceholder]="t('eg_hoursEn')"
+          [(ngModel)]="h.label.en"
+        />
+        <app-date-field
+          class="col-6 col-xl-2"
+          mode="time"
+          [label]="t('from')"
+          [inputId]="'hf' + k"
+          required
+          [name]="'hf' + k"
+          [(ngModel)]="h.from"
+        />
+        <app-date-field
+          class="col-6 col-xl-2"
+          mode="time"
+          [label]="t('to')"
+          [inputId]="'ht' + k"
+          required
+          [name]="'ht' + k"
+          [(ngModel)]="h.to"
+        />
+        @if (temple.hours.length > 1) {
+          <div class="col-12 col-xl-2">
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              [attr.aria-label]="t('remove') + ': ' + b(h.label)"
+              (click)="removeHours(k)"
+            >
+              {{ t('remove') }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+    <button class="btn btn-outline-secondary align-self-start" type="button" (click)="addHours()">
+      <app-icon name="plus" />{{ t('addHours') }}
+    </button>
+  </section>
+  <section class="card card-body gap-3">
+    <h2>{{ t('history') }}</h2>
+    <div class="row g-3">
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('historyTa')"
+        inputId="historyTa"
+        required
+        name="historyTa"
+        lang="ta"
+        rows="7"
+        [placeholder]="t('ph_history')"
+        [(ngModel)]="temple.history.ta"
+      />
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('historyEn')"
+        inputId="historyEn"
+        required
+        name="historyEn"
+        lang="en"
+        rows="7"
+        [placeholder]="t('ph_history')"
+        [(ngModel)]="temple.history.en"
+      />
+    </div>
+  </section>
+  @if (error()) {
+    <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+  }
+  <button class="btn btn-primary align-self-start" [appLoading]="busy()">{{ t('save') }}</button>
+</form>

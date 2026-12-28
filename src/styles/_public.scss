@@ -248,6 +248,13 @@ a.more:hover app-icon {
   opacity: 0.84;
   transition: opacity var(--t);
 }
+.topnav a {
+  flex: none;
+}
+.topnav .tohome app-icon {
+  display: none;
+  --icon: 20px;
+}
 .topnav a::after {
   content: '';
   position: absolute;
@@ -521,65 +528,7 @@ html:lang(ta) .scrollcue {
   color: rgb(247 245 239/0.6);
 }
 
-/* Home: heritage */
-.heritage .in {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 36px 28px;
-}
-.heritage .in > * {
-  margin-top: 0;
-}
-.heritage header {
-  grid-column: 1/7;
-  grid-row: 1;
-  align-self: end;
-}
-.heritage header > * + * {
-  margin-top: 18px;
-}
-.heritage .tall {
-  grid-column: 8/13;
-  grid-row: 1/3;
-}
-.heritage .wide {
-  grid-column: 2/8;
-  grid-row: 2;
-  aspect-ratio: 4/3;
-  border-radius: var(--r-sm);
-}
-.heritage .story {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
-  margin-top: 20px;
-}
-.heritage .source {
-  grid-column: 1/-1;
-}
-.source {
-  font-size: 13.5px;
-}
-.source a {
-  color: var(--soft);
-}
-.story li {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-}
-.story b {
-  font: 500 14px var(--display);
-  color: var(--accent);
-  letter-spacing: 0.1em;
-}
-.story p {
-  color: var(--soft);
-  margin-top: 8px;
-}
+/* Photographs with a credit */
 figure {
   position: relative;
   overflow: hidden;
@@ -598,18 +547,6 @@ figcaption {
   font-size: 11px;
   color: #f7f5ef;
   background: rgb(23 28 53/0.66);
-}
-.arch {
-  border-radius: 999px 999px var(--r-sm) var(--r-sm);
-  aspect-ratio: 3/4;
-  outline: 1px solid var(--gold);
-  outline-offset: 12px;
-  margin: 12px 12px 0;
-}
-.arch figcaption {
-  right: 50%;
-  translate: 50%;
-  white-space: nowrap;
 }
 
 /* Home: next festival */
@@ -928,14 +865,6 @@ a:hover > figure app-art img {
 }
 .fest-hero .when {
   color: var(--gold-soft);
-}
-.crumb {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--gold-soft);
-  min-height: 44px;
-  text-decoration: none;
 }
 .daytabs {
   display: flex;
@@ -1743,30 +1672,6 @@ app-ticket .row {
 }
 
 /* Staff sign-in */
-.people {
-  display: grid;
-  gap: 12px;
-}
-.people button {
-  width: 100%;
-  min-height: 80px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--card);
-  cursor: pointer;
-  text-align: left;
-  box-shadow: var(--sh-1);
-  transition: all var(--t) var(--ease);
-}
-.people button:hover {
-  border-color: var(--gold);
-  translate: 6px 0;
-  box-shadow: var(--sh-2);
-}
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -1779,15 +1684,6 @@ app-ticket .row {
   font: 600 17px/1 var(--display);
   text-transform: uppercase;
 }
-.people .who {
-  display: grid;
-  margin-right: auto;
-  line-height: 1.6;
-}
-.people small {
-  color: var(--soft);
-  font-size: 14px;
-}
 
 /* Footer and phone tab bar */
 .foot {
@@ -1799,13 +1695,33 @@ app-ticket .row {
 }
 .foot .in {
   display: grid;
-  grid-template-columns: 1.3fr 1fr auto;
-  gap: 32px;
+  grid-template-columns: 1.4fr 1fr 1.2fr 1.3fr;
+  gap: 32px 40px;
+  align-items: start;
 }
 .foot .id {
   display: flex;
   gap: 16px;
   align-items: center;
+}
+.public .foot h2 {
+  margin-bottom: 10px;
+  font: 600 15px/1.6 var(--display);
+  color: var(--gold);
+}
+html:lang(ta) .public .foot h2 {
+  font-size: 16px;
+}
+.foot :is(ul, address) {
+  display: grid;
+  gap: 4px;
+  font-style: normal;
+}
+.foot address > span,
+.foot address > a {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
 }
 .foot app-brand {
   color: var(--gold);
@@ -1822,6 +1738,10 @@ app-ticket .row {
   min-height: 32px;
 }
 .foot .legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
   max-width: 1200px;
   margin: 36px auto 0;
   padding-top: 18px;
@@ -1829,23 +1749,64 @@ app-ticket .row {
   font-size: 13px;
   color: rgb(247 245 239/0.6);
 }
+.foot .legal a {
+  display: inline-flex;
+  align-items: center;
+}
+.foot .signin-link {
+  gap: 6px;
+}
+.foot .legal span:first-child {
+  margin-right: auto;
+}
 .tabbar {
   display: none;
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1680px) {
   html:lang(ta) .masthead a.cta {
     display: none;
   }
   html:lang(ta) .topnav {
     gap: 0;
   }
+  html:lang(ta) .topnav .tohome {
+    app-icon {
+      display: inline-flex;
+    }
+    span {
+      display: none;
+    }
+  }
   html:lang(ta) .topnav a {
     font-size: 14.5px;
     padding-inline: 8px;
   }
 }
-@media (max-width: 1050px) {
+@media (max-width: 1280px) {
+  .topnav .tohome {
+    app-icon {
+      display: inline-flex;
+    }
+    span {
+      display: none;
+    }
+  }
+  html:lang(ta) .topnav a {
+    padding-inline: 5px;
+    font-size: 13.5px;
+  }
+  html:lang(ta) .lang app-icon {
+    display: none;
+  }
+}
+@media (max-width: 1160px) {
+  html:lang(ta) .topnav a {
+    padding-inline: 4px;
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 1280px) {
   .topnav {
     gap: 0;
   }
@@ -1886,7 +1847,11 @@ app-ticket .row {
     position: static;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
+  /* Phone and tablet: the menu moves to the bottom. */
+  .foot .in {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .topnav {
     display: none;
   }
@@ -1901,7 +1866,8 @@ app-ticket .row {
     z-index: 20;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, auto);
+    grid-auto-columns: minmax(min-content, auto);
+    column-gap: 4px;
     justify-content: space-around;
     align-items: end;
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
@@ -1920,7 +1886,7 @@ app-ticket .row {
     font-size: 11.5px;
     line-height: 1.35;
     text-align: center;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
   }
   .tabbar app-icon {
     --icon: 23px;
@@ -1945,27 +1911,6 @@ app-ticket .row {
   }
   .public .toast {
     bottom: 92px;
-  }
-  .heritage header {
-    grid-column: 1/-1;
-    grid-row: auto;
-  }
-  .heritage .tall {
-    grid-column: 1/-1;
-    grid-row: auto;
-    width: min(100% - 24px, 440px);
-    justify-self: center;
-  }
-  .heritage .wide {
-    grid-column: 1/-1;
-    grid-row: auto;
-    margin-top: 16px;
-  }
-  .heritage .story {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .foot .in {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 760px) {
@@ -2038,6 +1983,9 @@ app-ticket .row {
   }
 }
 @media (max-width: 560px) {
+  .foot .in {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .ticket .body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2114,4 +2062,201 @@ app-ticket .row {
   .tabbar a {
     font-size: 10.5px;
   }
+}
+.signin {
+  max-width: 460px;
+  margin-inline: auto;
+
+  .btn {
+    width: 100%;
+  }
+}
+/* Tamil tab names are long words that must not break. */
+@media (max-width: 480px) {
+  html:lang(ta) .tabbar a {
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 380px) {
+  html:lang(ta) .tabbar a {
+    font-size: 10px;
+  }
+}
+@media (max-width: 340px) {
+  html:lang(ta) .tabbar {
+    column-gap: 1px;
+  }
+  html:lang(ta) .tabbar a {
+    font-size: 9px;
+  }
+}
+
+/* Bookings found by mobile number */
+.mybookings {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.mybookings button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.mybookings button:hover {
+  border-color: var(--gold);
+}
+.mybookings b,
+.mybookings small {
+  display: block;
+}
+.mybookings small {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+/* Temple history keeps the paragraphs typed in the admin form. */
+.historytext {
+  white-space: pre-line;
+}
+
+/* Help and privacy pages */
+.textpage {
+  display: grid;
+  gap: 28px;
+}
+.textpage > section > * + * {
+  margin-top: 8px;
+}
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary app-icon {
+  flex: none;
+  transition: rotate var(--t) var(--ease);
+}
+.faq [open] summary app-icon {
+  rotate: 180deg;
+}
+.faq details p {
+  padding-bottom: 18px;
+  color: var(--soft);
+}
+
+/* Home: a row of gallery photos */
+.photorow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 18px;
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+}
+.photorow a {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.photorow app-art {
+  border-radius: var(--r-md);
+}
+.photorow span {
+  display: block;
+  margin-top: 8px;
+}
+
+/* Photo gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+}
+.gallery .empty {
+  grid-column: 1 / -1;
+}
+.gallery button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.gallery button:hover {
+  border-color: var(--gold);
+}
+.gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
+.gallery span {
+  display: block;
+  padding: 12px 14px;
+  font-weight: 600;
+}
+dialog.viewer {
+  width: fit-content;
+  max-width: min(1100px, 94vw);
+  padding: 14px;
+}
+.viewer figure {
+  margin: 0;
+}
+.viewer img {
+  display: block;
+  max-width: 100%;
+  max-height: 68vh;
+  margin-inline: auto;
+  border-radius: var(--r-sm);
+}
+.viewer figcaption {
+  position: static;
+  margin-top: 10px;
+  padding: 0;
+  font-size: 15px;
+  color: var(--ink);
+  background: none;
+}
+.viewer small {
+  display: block;
+  color: var(--soft);
+}
+.viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }

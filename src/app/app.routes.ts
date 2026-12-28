@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { cardsSkeleton, dashboardSkeleton, formSkeleton, tableSkeleton } from './admin/skeletons';
-import { areaGuard } from './core/access';
+import { areaGuard, signedInGuard } from './core/access';
 import { adminPage } from './core/page-loading';
 
 export const routes: Routes = [
@@ -36,6 +36,23 @@ export const routes: Routes = [
       {
         path: 'temple',
         loadComponent: () => import('./public/temple').then((m) => m.TemplePage),
+      },
+      {
+        path: 'gallery',
+        loadComponent: () => import('./public/gallery').then((m) => m.Gallery),
+      },
+      {
+        path: 'help',
+        loadComponent: () => import('./public/help').then((m) => m.Help),
+      },
+      {
+        path: 'privacy',
+        loadComponent: () => import('./public/privacy').then((m) => m.Privacy),
+      },
+      {
+        path: 'change-password',
+        canActivate: [signedInGuard],
+        loadComponent: () => import('./public/change-password').then((m) => m.ChangePassword),
       },
       {
         path: 'login',
@@ -83,6 +100,13 @@ export const routes: Routes = [
         ),
       },
       {
+        path: 'reports',
+        canActivate: [areaGuard('reports')],
+        loadComponent: adminPage(tableSkeleton, () =>
+          import('./admin/reports').then((m) => m.AdminReports),
+        ),
+      },
+      {
         path: 'services',
         canActivate: [areaGuard('services')],
         loadComponent: adminPage(cardsSkeleton, () =>
@@ -101,6 +125,13 @@ export const routes: Routes = [
         canActivate: [areaGuard('settings')],
         loadComponent: adminPage(formSkeleton, () =>
           import('./admin/settings').then((m) => m.AdminSettings),
+        ),
+      },
+      {
+        path: 'settings/temple',
+        canActivate: [areaGuard('settings')],
+        loadComponent: adminPage(formSkeleton, () =>
+          import('./admin/temple-details').then((m) => m.AdminTempleDetails),
         ),
       },
       {

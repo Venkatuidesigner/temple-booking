@@ -12,6 +12,7 @@ import type {
   Role,
   Settings,
   Slot,
+  Temple,
   TempleService,
   User,
 } from './models';
@@ -33,6 +34,14 @@ const FILES = [
 const KEY = 'temple-demo-v2';
 /** Space kept free for bookings when a picture is stored. */
 const SPARE = 300_000;
+/** Demo sign-in only. A real server keeps password hashes and never sends them to the browser. */
+const LOGINS_KEY = 'temple-demo-logins';
+const DEMO_PASSWORDS: Record<string, string> = {
+  u1: 'Temple@101',
+  u2: 'Temple@102',
+  u3: 'Gate@103',
+  u4: 'Gate@104',
+};
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
 /** Reads public/data/*.json, applies the booking rules in memory, keeps changes in this browser. */
@@ -41,6 +50,8 @@ export class DummyTempleApi extends TempleApi {
   private http = inject(HttpClient);
   private auth = inject(Auth);
   private state = signal<Db | null>(null);
+  /** Passwords by user id, kept apart from the data the screens read. */
+  private passwords = this.savedPasswords();
   readonly db = this.state.asReadonly();
   readonly failed = signal(false);
 
@@ -56,6 +67,16 @@ export class DummyTempleApi extends TempleApi {
         // Copies saved before pictures had their own page.
         db.pictures ??= await firstValueFrom(this.http.get<Picture[]>('data/pictures.json'));
         db.roles ??= []; // saved before custom roles
+        // Until someone edits the temple details, the file is right.
+        if (!db.templeEdited)
+          db.temple = await firstValueFrom(this.http.get<Temple>('data/temple.json'));
+        if (db.users.some((user) => user.username === undefined)) {
+          const samples = await firstValueFrom(this.http.get<User[]>('data/users.json'));
+          db.users = db.users.map((user) => ({
+            ...user,
+            username: user.username ?? samples.find((x) => x.id === user.id)?.username ?? '',
+          }));
+        }
         this.state.set(db);
         return;
       }
@@ -73,6 +94,25 @@ export class DummyTempleApi extends TempleApi {
     } catch {
       this.failed.set(true);
     }
+  }
+
+  private savedPasswords(): Record<string, string> {
+    try {
+      return { ...DEMO_PASSWORDS, ...JSON.parse(localStorage.getItem(LOGINS_KEY) ?? '{}') };
+    } catch {
+      return { ...DEMO_PASSWORDS };
+    }
+  }
+  signIn(username: string, password: string) {
+    return this.run((d) => {
+      const name = username.trim().toLowerCase();
+      const user = d.users.find((x) => x.username === name);
+      // One message for both mistakes, so nobody can find out which usernames exist.
+      if (!name || !user || !password || this.passwords[user.id] !== password)
+        throw new R.RuleError('sign_in');
+      if (!user.active) throw new R.RuleError('switched_off');
+      return { db: d, result: user };
+    });
   }
 
   /** Waits like a network would, then reads and writes in one step, so two requests can never both take the last place. */
@@ -128,6 +168,27 @@ export class DummyTempleApi extends TempleApi {
     return this.do((d, n) =>
       R.cancelBooking(d, this.mine(d, ref, mobile).ref, n, 'Devotee', 'Devotee request', false),
     );
+  }
+  changeMine(ref: string, mobile: string, slotId: string) {
+    return this.do((d, n) => R.changeSlot(d, this.mine(d, ref, mobile).ref, slotId, n, 'Devotee'));
+  }
+  /** Stand-in for the SMS. Expiry and a limit on tries belong to the server. */
+  private sent = { mobile: '', code: '' };
+  sendCode(mobile: string) {
+    return this.run((d) => {
+      if (!R.MOBILE.test(mobile)) throw new R.RuleError('bad_mobile');
+      const [number] = crypto.getRandomValues(new Uint32Array(1));
+      this.sent = { mobile, code: String(number % 1_000_000).padStart(6, '0') };
+      return { db: d, result: this.sent.code };
+    });
+  }
+  findByMobile(mobile: string, code: string) {
+    return this.run((d) => {
+      if (!code || mobile !== this.sent.mobile || code !== this.sent.code)
+        throw new R.RuleError('bad_code');
+      this.sent = { mobile: '', code: '' };
+      return { db: d, result: d.bookings.filter((b) => b.mobile === mobile) };
+    });
   }
   bookService(input: {
     key: string;
@@ -247,6 +308,9 @@ export class DummyTempleApi extends TempleApi {
       };
     });
   }
+  saveTemple(temple: Temple) {
+    return this.do((d, n, w) => R.saveTemple(d, temple, n, w));
+  }
   saveSettings(s: Settings) {
     return this.do((d, n, w) => {
       if (
@@ -266,10 +330,23 @@ export class DummyTempleApi extends TempleApi {
       };
     });
   }
-  saveUser(u: User) {
+  changePassword(current: string, next: string) {
     return this.do((d, n, w) => {
+      const id = this.auth.user()?.id;
+      if (!id || this.passwords[id] !== current) throw new R.RuleError('password_wrong');
+      if (next.length < R.PASSWORD_LENGTH) throw new R.RuleError('bad_password');
+      this.keepPassword(id, next);
+      return { ...d, audit: [this.entry(n, w, 'Password changed', w, '', ''), ...d.audit] };
+    });
+  }
+  saveUser(u: User, password = '') {
+    return this.do((d, n, w) => {
+      const old = d.users.find((x) => x.id === u.id);
       if (u.name.trim().length < 2) throw new R.RuleError('bad_name');
       if (!R.roleOf(d, u)) throw new R.RuleError('required');
+      if (!old || old.username !== u.username) R.checkUsername(d, u);
+      if ((password || !old) && password.length < R.PASSWORD_LENGTH)
+        throw new R.RuleError('bad_password');
       const next = {
         ...d,
         users: this.upsert(d.users, u),
@@ -279,8 +356,17 @@ export class DummyTempleApi extends TempleApi {
         ],
       };
       if (u.photo) this.checkSpace(next);
+      if (password) this.keepPassword(u.id, password);
       return next;
     });
+  }
+  private keepPassword(id: string, password: string) {
+    this.passwords = { ...this.passwords, [id]: password };
+    try {
+      localStorage.setItem(LOGINS_KEY, JSON.stringify(this.passwords));
+    } catch {
+      /* lasts until reload */
+    }
   }
   saveRole(role: Role) {
     return this.do((d, n, w) => R.saveRole(d, role, n, w));
@@ -289,8 +375,10 @@ export class DummyTempleApi extends TempleApi {
     return this.do((d, n, w) => R.deleteRole(d, id, n, w));
   }
   async reset() {
+    this.passwords = { ...DEMO_PASSWORDS };
     try {
       localStorage.removeItem(KEY);
+      localStorage.removeItem(LOGINS_KEY);
     } catch {
       /* nothing saved */
     }

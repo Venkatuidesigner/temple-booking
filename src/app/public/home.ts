@@ -11,18 +11,21 @@ import { Screen } from '../core/base';
 import { Art } from '../shared/art';
 import { Icon } from '../shared/icon';
 import { Count, Reveal } from '../shared/motion';
+import { PlaceMap } from '../shared/place-map';
 import { PHOTOS } from '../shared/photos';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Art, Icon, Reveal, Count],
+  imports: [RouterLink, Art, Icon, Reveal, Count, PlaceMap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:scroll)': 'parallax()' },
   templateUrl: './home.html',
 })
 export class Home extends Screen {
-  readonly photos = PHOTOS;
-  private hero = viewChild<ElementRef<HTMLElement>>('hero');
+  readonly hero = PHOTOS.hero;
+  private banner = viewChild<ElementRef<HTMLElement>>('banner');
+  /** The first few pictures of the photo gallery. */
+  photos = computed(() => this.db.pictures.filter((picture) => picture.gallery).slice(0, 4));
   private host: HTMLElement = inject(ElementRef).nativeElement;
   private still =
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,11 +73,11 @@ export class Home extends Screen {
   /** Moves the hero photograph more slowly than the page. */
   parallax() {
     if (!this.still && window.scrollY < 1200)
-      this.hero()?.nativeElement.style.setProperty('--scroll', `${window.scrollY}px`);
+      this.banner()?.nativeElement.style.setProperty('--scroll', `${window.scrollY}px`);
   }
   scrollOn() {
     this.host
-      .querySelector('#heritage')
-      ?.scrollIntoView({ behavior: this.still ? 'auto' : 'smooth' });
+      .querySelector('.hero')
+      ?.nextElementSibling?.scrollIntoView({ behavior: this.still ? 'auto' : 'smooth' });
   }
 }

@@ -15,6 +15,7 @@ const PATHS: Record<Area, string> = {
   pictures: '/admin/pictures',
   slots: '/admin/slots',
   bookings: '/admin/bookings',
+  reports: '/admin/reports',
   services: '/admin/services',
   notices: '/admin/notices',
   settings: '/admin/settings',
@@ -34,7 +35,8 @@ export class Access {
     const db = this.api.db();
     const signedIn = this.auth.user();
     if (!db || !signedIn) return undefined;
-    return roleOf(db, db.users.find((u) => u.id === signedIn.id) ?? signedIn);
+    const user = db.users.find((u) => u.id === signedIn.id);
+    return user?.active ? roleOf(db, user) : undefined;
   });
   /** The page to open after signing in. */
   home = computed(() => {
@@ -53,6 +55,14 @@ export class Access {
     return firstValueFrom(this.loaded.pipe(filter(Boolean)));
   }
 }
+
+/** For pages that anyone with a login may open. */
+export const signedInGuard: CanActivateFn = async () => {
+  const access = inject(Access);
+  const router = inject(Router);
+  await access.ready();
+  return !!access.role() || router.createUrlTree(['/login']);
+};
 
 /** Lets a person in only when their role includes the area. */
 export const areaGuard =

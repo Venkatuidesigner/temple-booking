@@ -17,13 +17,6 @@ export const PHOTOS = {
     source:
       'https://commons.wikimedia.org/wiki/File:Ranganathaswamy_Temple,_Srirangam_(49997987601).jpg',
   },
-  horses: {
-    by: 'Haneeshkm',
-    licence: 'CC BY-SA 4.0',
-    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
-    source:
-      'https://commons.wikimedia.org/wiki/File:Hall_of_1000_pillars_with_sculptures_of_riding_horses,_Ranganathaswamy_Temple,_Srirangam.jpg',
-  },
   hall: {
     by: 'IM3847',
     licence: 'CC BY-SA 4.0',

@@ -1,3 +1,14 @@
+/** Saves rows as a CSV file that opens correctly in Excel, Tamil text included. */
+export function saveCsv(filename: string, rows: unknown[][]): Promise<boolean> {
+  // A leading = + - @ would run as a formula in Excel, so it is quoted as text.
+  const cell = (value: unknown) => {
+    const text = String(value ?? '');
+    return `"${(/^[=+\-@\t]/.test(text) ? "'" + text : text).replaceAll('"', '""')}"`;
+  };
+  const lines = rows.map((row) => row.map(cell).join(','));
+  return saveFile(filename, new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' }));
+}
+
 /** Saves a generated file: normal download on a website, or the host's save dialog inside a Claude preview. */
 type Host = {
   use(

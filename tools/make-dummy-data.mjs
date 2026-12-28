@@ -13,8 +13,8 @@ const save = (n, d) =>
   );
 
 save('temple', {
-  name: { ta: 'அருள்மிகு ஸ்ரீ ரங்கநாதர் திருக்கோயில்', en: 'Arulmigu Sri Ranganathar Temple' },
-  place: { ta: 'மாதிரியூர், தமிழ்நாடு', en: 'Mathiriyur, Tamil Nadu' },
+  name: { ta: 'ஸ்ரீ ரங்கநாதர் திருக்கோயில்', en: 'Sri Ranganathar Temple' },
+  place: { ta: 'மேச்சேரி, தமிழ்நாடு', en: 'Mecheri, Tamil Nadu' },
   history: {
     ta: 'கோயில் வரலாறு, கோயில் நிர்வாகம் தரும் தகவலின்படி இங்கே இடம்பெறும்.',
     en: 'The temple history will appear here, in the words supplied by temple management.',
@@ -24,11 +24,11 @@ save('temple', {
     { label: { ta: 'மாலை', en: 'Evening' }, from: '16:00', to: '20:30' },
   ],
   address: {
-    ta: 'கோயில் தெரு, மாதிரியூர், தமிழ்நாடு 600 000',
-    en: 'Kovil Street, Mathiriyur, Tamil Nadu 600 000',
+    ta: 'VW3X+GXM, மேச்சேரி, தமிழ்நாடு 636451',
+    en: 'VW3X+GXM, Mecheri, Tamil Nadu 636451',
   },
   phone: '+91 90000 00000',
-  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Tamil+Nadu',
+  mapUrl: 'https://www.google.com/maps?cid=1331867440365934016',
 });
 save('settings', {
   demoNow: '2026-12-28T06:40',
@@ -38,10 +38,10 @@ save('settings', {
   retentionDays: 90,
 });
 save('users', [
-  { id: 'u1', name: 'Kavitha R', role: 'super', active: true },
-  { id: 'u2', name: 'Murugesan P', role: 'admin', active: true },
-  { id: 'u3', name: 'Selvi K', role: 'staff', active: true },
-  { id: 'u4', name: 'Arun S', role: 'staff', active: true },
+  { id: 'u1', name: 'Kavitha R', username: 'kavitha', role: 'super', active: true },
+  { id: 'u2', name: 'Murugesan P', username: 'murugesan', role: 'admin', active: true },
+  { id: 'u3', name: 'Selvi K', username: 'selvi', role: 'staff', active: true },
+  { id: 'u4', name: 'Arun S', username: 'arun', role: 'staff', active: true },
 ]);
 
 const D = (date, open, closesAt) => ({ date, open, closesAt });

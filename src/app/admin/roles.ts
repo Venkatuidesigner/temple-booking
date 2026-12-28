@@ -9,13 +9,14 @@ import { Icon } from '../shared/icon';
 import { LoadingButton } from '../shared/loading-button';
 import { DataGrid, actionButtons } from './data-grid';
 import { Drawer } from './drawer';
+import { ListFilter } from './list-filter';
 
 type RoleRow = Role & { people: number };
 
 /** The roles a user can have, and the pages each role opens. */
 @Component({
   selector: 'app-admin-roles',
-  imports: [FormsModule, DataGrid, Icon, TextField, Checkbox, LoadingButton, Drawer],
+  imports: [FormsModule, DataGrid, Icon, TextField, Checkbox, LoadingButton, Drawer, ListFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './roles.html',
 })
@@ -32,6 +33,21 @@ export class AdminRoles extends Screen {
       people: this.db.users.filter((user) => user.role === role.id).length,
     })),
   );
+  nameFilter = signal('');
+  choiceFilter = signal('');
+  areaChoices = computed(() => [
+    { value: '', label: this.t('all') },
+    ...this.areas.map((area) => ({ value: area as string, label: this.areaName(area) })),
+  ]);
+  shown = computed(() => {
+    const name = this.nameFilter().trim().toLowerCase();
+    const area = this.choiceFilter();
+    return this.rows().filter(
+      (role) =>
+        (!area || role.areas.some((x) => x === area)) &&
+        (role.name.en.toLowerCase().includes(name) || role.name.ta.includes(name)),
+    );
+  });
   columns = computed<ColDef<RoleRow>[]>(() => {
     this.i.lang(); // headings are rebuilt when the language changes
     const isCustom = (role: RoleRow) => !this.R.isBuiltIn(role.id);

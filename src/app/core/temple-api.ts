@@ -11,6 +11,7 @@ import type {
   ServiceBooking,
   Settings,
   Slot,
+  Temple,
   TempleService,
   User,
 } from './models';
@@ -28,6 +29,10 @@ export abstract class TempleApi {
   abstract book(input: BookingInput): Promise<Booking>;
   abstract find(ref: string, mobile: string): Promise<Booking>;
   abstract cancelMine(ref: string, mobile: string): Promise<void>;
+  abstract changeMine(ref: string, mobile: string, slotId: string): Promise<void>;
+  /** Sends a one-time code. Only the sample data returns the code; a real server sends it by SMS. */
+  abstract sendCode(mobile: string): Promise<string | undefined>;
+  abstract findByMobile(mobile: string, code: string): Promise<Booking[]>;
   abstract bookService(input: {
     key: string;
     serviceId: string;
@@ -48,8 +53,13 @@ export abstract class TempleApi {
   abstract emergencyStop(festivalId: string, date: string, text: Bi): Promise<void>;
   abstract saveAnnouncement(a: Announcement): Promise<void>;
   abstract saveService(s: TempleService): Promise<void>;
+  abstract saveTemple(temple: Temple): Promise<void>;
   abstract saveSettings(s: Settings): Promise<void>;
-  abstract saveUser(u: User): Promise<void>;
+  abstract signIn(username: string, password: string): Promise<User>;
+  /** For the person signed in. */
+  abstract changePassword(current: string, next: string): Promise<void>;
+  /** Leave the password out to keep the present one. */
+  abstract saveUser(u: User, password?: string): Promise<void>;
   abstract saveRole(role: Role): Promise<void>;
   abstract deleteRole(id: string): Promise<void>;
   abstract reset(): Promise<void>;

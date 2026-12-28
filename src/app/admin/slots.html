@@ -42,7 +42,7 @@
         <button class="btn btn-danger" type="button" (click)="ask()">{{ t('stop') }}</button>
       }
     </div>
-    @if (error() && !draft()) {
+    @if (error() && !draft() && !stopping()) {
       <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
     }
     <div class="daysum">
@@ -118,10 +118,13 @@
     </ul>
   </section>
 }
-<dialog #dlg (close)="draft.set(null); error.set('')">
+<app-drawer
+  #slotPanel
+  [heading]="t(isNew() ? 'addSlot' : 'editSlot')"
+  (closed)="draft.set(null); error.set('')"
+>
   @if (draft(); as s) {
-    <form novalidate (ngSubmit)="save()">
-      <h2>{{ t(isNew() ? 'addSlot' : 'editSlot') }}</h2>
+    <form class="offcanvas-body" novalidate (ngSubmit)="save()">
       <p class="text-body-secondary mb-0">{{ i.date(date()) }}</p>
       <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
       <div class="row g-3">
@@ -168,47 +171,53 @@
       @if (error()) {
         <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
       }
-      <div class="d-flex flex-wrap gap-2">
+      <div class="drawer-foot d-flex flex-wrap justify-content-end gap-2">
         <button class="btn btn-primary" [appLoading]="busy()">{{ t('save') }}</button><button
           class="btn btn-outline-secondary"
           type="button"
-          (click)="dlg.close()"
+          (click)="slotPanel.close()"
         >
           {{ t('close') }}
         </button>
       </div>
     </form>
   }
-</dialog>
-<dialog #stop>
-  <h2>{{ t('stop') }}</h2>
-  <p>{{ t('stopLine', date() ? i.date(date()) : '') }}</p>
-  <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
-  <app-text-field
-    [label]="t('textTa')"
-    inputId="e1"
-    required
-    [placeholder]="t('ph_noticeTa')"
-    [focusPlaceholder]="t('eg_noticeTa')"
-    rows="2"
-    [(ngModel)]="ta"
-  /><app-text-field
-    [label]="t('textEn')"
-    inputId="e2"
-    required
-    [placeholder]="t('ph_noticeEn')"
-    [focusPlaceholder]="t('eg_noticeEn')"
-    rows="2"
-    [(ngModel)]="en"
-  />
-  <div class="d-flex flex-wrap gap-2">
-    <button class="btn btn-danger" type="button" [appLoading]="busy()" (click)="doStop()">
-      {{ t('stop') }}</button><button
-      class="btn btn-outline-secondary"
-      type="button"
-      (click)="stop.close()"
-    >
-      {{ t('close') }}
-    </button>
-  </div>
-</dialog>
+</app-drawer>
+<app-drawer #stopPanel [heading]="t('stop')" (closed)="stopping.set(false); error.set('')">
+  <form class="offcanvas-body" novalidate (ngSubmit)="doStop()">
+    <p>{{ t('stopLine', date() ? i.date(date()) : '') }}</p>
+    <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+    <app-text-field
+      [label]="t('textTa')"
+      inputId="e1"
+      required
+      [placeholder]="t('ph_noticeTa')"
+      [focusPlaceholder]="t('eg_noticeTa')"
+      rows="2"
+      name="e1"
+      [(ngModel)]="ta"
+    /><app-text-field
+      [label]="t('textEn')"
+      inputId="e2"
+      required
+      [placeholder]="t('ph_noticeEn')"
+      [focusPlaceholder]="t('eg_noticeEn')"
+      rows="2"
+      name="e2"
+      [(ngModel)]="en"
+    />
+    @if (error() && stopping()) {
+      <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+    }
+    <div class="drawer-foot d-flex flex-wrap justify-content-end gap-2">
+      <button class="btn btn-danger" [appLoading]="busy()">
+        {{ t('stop') }}</button><button
+        class="btn btn-outline-secondary"
+        type="button"
+        (click)="stopPanel.close()"
+      >
+        {{ t('close') }}
+      </button>
+    </div>
+  </form>
+</app-drawer>

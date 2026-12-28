@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
   effect,
   input,
@@ -17,17 +16,19 @@ import type { Slot } from '../core/models';
 import { STRINGS } from '../core/strings';
 import { Icon } from '../shared/icon';
 import { Reveal } from '../shared/motion';
+import { Drawer } from './drawer';
 @Component({
   selector: 'app-admin-slots',
-  imports: [FormsModule, Icon, Reveal, TextField, DateField, SelectField, LoadingButton],
+  imports: [FormsModule, Icon, Reveal, TextField, DateField, SelectField, LoadingButton, Drawer],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './slots.html',
 })
 export class AdminSlots extends Screen {
   festival = input<string>();
   dateParam = input<string>(undefined, { alias: 'date' });
-  dlg = viewChild.required<ElementRef<HTMLDialogElement>>('dlg');
-  stop = viewChild.required<ElementRef<HTMLDialogElement>>('stop');
+  private slotPanel = viewChild.required<Drawer>('slotPanel');
+  private stopPanel = viewChild.required<Drawer>('stopPanel');
+  stopping = signal(false);
   fest = signal('');
   date = signal('');
   draft = signal<Slot | null>(null);
@@ -100,11 +101,11 @@ export class AdminSlots extends Screen {
             open: true,
           },
     );
-    this.dlg().nativeElement.showModal();
+    this.slotPanel().open();
   }
   async save() {
     if (await this.act(() => this.api.saveSlot({ ...this.draft()! }), this.t('saved')))
-      this.dlg().nativeElement.close();
+      this.slotPanel().close();
   }
   async toggle(s: Slot) {
     const question = this.t('askSlotOff', this.i.time(s.start));
@@ -122,13 +123,15 @@ export class AdminSlots extends Screen {
   ask() {
     this.ta.set(STRINGS.stopTa[1]);
     this.en.set(STRINGS.stopEn[0]);
-    this.stop().nativeElement.showModal();
+    this.error.set('');
+    this.stopping.set(true);
+    this.stopPanel().open();
   }
   async doStop() {
-    await this.act(
+    const stopped = await this.act(
       () => this.api.emergencyStop(this.fest(), this.date(), { ta: this.ta(), en: this.en() }),
       this.t('saved'),
     );
-    this.stop().nativeElement.close();
+    if (stopped) this.stopPanel().close();
   }
 }

@@ -271,18 +271,6 @@
     rotate: 180deg;
   }
 
-  .results {
-    right: auto;
-    left: 0;
-    width: 100%;
-    min-width: min(340px, calc(100vw - 32px));
-
-    small {
-      display: block;
-      color: var(--soft);
-    }
-  }
-
   .profile {
     color: var(--ink);
   }
@@ -305,12 +293,6 @@
   @media (max-width: 900px) {
     .collapse-side {
       display: none !important;
-    }
-  }
-
-  @media (max-width: 700px) {
-    .results {
-      min-width: 0;
     }
   }
 }

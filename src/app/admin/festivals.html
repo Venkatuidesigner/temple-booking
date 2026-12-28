@@ -4,7 +4,17 @@
     <app-icon name="plus" />{{ t('addFest') }}
   </button>
 </div>
-<app-data-grid [rows]="rows()" [columns]="columns()" [rowKey]="rowKey" />
+<app-list-filter
+  [nameLabel]="t('festival')"
+  [nameExample]="t('eg_festEn')"
+  [choiceLabel]="t('status')"
+  [choices]="statusChoices()"
+  [allLabel]="t('showAllFests')"
+  [(name)]="nameFilter"
+  [(choice)]="statusFilter"
+  [(all)]="showAll"
+/>
+<app-data-grid [rows]="shown()" [columns]="columns()" [rowKey]="rowKey" />
 <app-drawer #panel [heading]="t(isNew() ? 'addFest' : 'editFest')">
   @if (d(); as f) {
     <form class="offcanvas-body" novalidate (ngSubmit)="save()">

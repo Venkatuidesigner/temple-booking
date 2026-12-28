@@ -5,8 +5,16 @@
   </button>
 </div>
 <p class="text-body-secondary mb-0">{{ t('picturesLine') }}</p>
+<app-list-filter
+  [nameLabel]="t('picture')"
+  [nameExample]="t('eg_pictureEn')"
+  [choiceLabel]="t('pictureUse')"
+  [choices]="uses()"
+  [(name)]="nameFilter"
+  [(choice)]="choiceFilter"
+/>
 <ul class="picturegrid">
-  @for (picture of list(); track picture.id) {
+  @for (picture of shown(); track picture.id) {
     <li class="card">
       <app-art [type]="picture.id" />
       <div class="card-body">
@@ -14,6 +22,11 @@
         <p class="text-body-secondary mb-0">
           {{ picture.usedBy ? t('usedBy', picture.usedBy) : t('notUsed') }}
         </p>
+        @if (picture.gallery) {
+          <p class="mb-0">
+            <span class="badge confirmed">{{ t('galleryTag') }}</span>
+          </p>
+        }
         <div class="d-flex flex-wrap gap-2">
           <button
             class="btn btn-outline-secondary btn-sm"
@@ -37,7 +50,9 @@
       </div>
     </li>
   } @empty {
-    <li class="empty"><app-icon name="picture" />{{ t('noPictures') }}</li>
+    <li class="empty">
+      <app-icon name="picture" />{{ t(list().length ? 'noData' : 'noPictures') }}
+    </li>
   }
 </ul>
 <app-drawer
@@ -91,6 +106,7 @@
         [focusPlaceholder]="t('eg_credit')"
         [(ngModel)]="picture.credit"
       />
+      <app-checkbox [label]="t('inGallery')" name="pg" [(ngModel)]="picture.gallery" />
       @if (error()) {
         <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
       }

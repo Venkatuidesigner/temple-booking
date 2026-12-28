@@ -1,17 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Access } from '../core/access';
 import { Auth } from '../core/auth';
 import { Screen } from '../core/base';
 import type { User } from '../core/models';
-import { Avatar } from '../shared/avatar';
-import { Icon } from '../shared/icon';
-import { Reveal } from '../shared/motion';
+import { TextField } from '../shared/forms';
+import { LoadingButton } from '../shared/loading-button';
 import { PageHead } from '../shared/page-head';
 
 @Component({
   selector: 'app-login',
-  imports: [Avatar, Icon, Reveal, PageHead],
+  imports: [FormsModule, TextField, LoadingButton, PageHead],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
 })
@@ -20,13 +20,20 @@ export class Login extends Screen {
   private access = inject(Access);
   private router = inject(Router);
   denied = input<string>();
-  users = computed(() => this.db.users.filter((u) => u.active));
+  username = signal('');
+  password = signal('');
+
   role(u: User) {
     const role = this.R.roleOf(this.db, u);
     return role ? this.b(role.name) : '';
   }
-  enter(u: User) {
-    this.auth.set(u);
+  async signIn() {
+    const done = await this.act(() => this.api.signIn(this.username(), this.password()));
+    if (!done) {
+      this.password.set('');
+      return;
+    }
+    this.auth.set(done.value);
     void this.router.navigate([this.access.home()]);
   }
 }

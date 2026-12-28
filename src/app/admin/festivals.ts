@@ -17,6 +17,7 @@ import type { Bi, Festival } from '../core/models';
 import { Art } from '../shared/art';
 import { Icon } from '../shared/icon';
 import { Drawer } from './drawer';
+import { ListFilter } from './list-filter';
 import { DataGrid, actionButtons, dateColumn } from './data-grid';
 type FestivalRow = Festival & {
   first?: string;
@@ -41,6 +42,7 @@ type FestivalRow = Festival & {
     RadioGroup,
     LoadingButton,
     Drawer,
+    ListFilter,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './festivals.html',
@@ -66,6 +68,27 @@ export class AdminFestivals extends Screen {
       };
     }),
   );
+
+  nameFilter = signal('');
+  statusFilter = signal('');
+  /** Off: festivals whose last day has passed are left out. */
+  showAll = signal(false);
+  statusChoices = computed(() => [
+    { value: '', label: this.t('all') },
+    { value: 'published', label: this.t('published') },
+    { value: 'draft', label: this.t('draft') },
+  ]);
+  shown = computed(() => {
+    const name = this.nameFilter().trim().toLowerCase();
+    const status = this.statusFilter();
+    const today = this.api.now().slice(0, 10);
+    return this.rows().filter(
+      (row) =>
+        (this.showAll() || !row.last || row.last >= today) &&
+        (!status || row.status === status) &&
+        (row.name.en.toLowerCase().includes(name) || row.name.ta.includes(name)),
+    );
+  });
 
   columns = computed<ColDef<FestivalRow>[]>(() => {
     this.i.lang(); // headings are rebuilt when the language changes

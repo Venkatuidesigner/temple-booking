@@ -10,21 +10,21 @@ Angular app for festival-day time-slot booking at a Sri Ranganathar temple: devo
     npm run build
     npm run data     # writes the dummy JSON again
 
-Sign in from the page footer by choosing a person. Bookings to try: `OAT-DEMO2` with `9000000001` (My booking) and `OAT-GATE2` (Gate).
+Staff sign in at `/#/login` ("Login" at the bottom of every public page). Demo users, as username / password: `kavitha` / `Temple@101` (super administrator), `murugesan` / `Temple@102` (temple administrator), `selvi` / `Gate@103` and `arun` / `Gate@104` (gate staff). Bookings to try: `OAT-DEMO2` with `9000000001` (My booking) and `OAT-GATE2` (Gate).
 
 ## Dummy data
 
 Photographs in `public/images` come from Wikimedia Commons under Creative Commons licences. Keep the credits in `src/app/shared/photos.ts` and `public/data/pictures.json` visible.
 
-| File in `public/data` | Holds |
-| --- | --- |
-| `temple.json` | Name, address, hours |
-| `settings.json` | Booking rules, and `demoNow`, the fixed clock the app runs on |
-| `festivals.json` | Festivals with their dates, booking switch and closing time |
-| `pictures.json` | The first festival pictures. Administrators add more under Pictures; those are kept in the browser too |
-| `slots.json` | Time slots with capacity and walk-in quota |
-| `bookings.json` | Bookings; places left are always counted from these |
-| `services.json`, `announcements.json`, `users.json`, `audit.json` | As named |
+| File in `public/data`                                             | Holds                                                                                                  |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `temple.json`                                                     | Name, address, hours                                                                                   |
+| `settings.json`                                                   | Booking rules, and `demoNow`, the fixed clock the app runs on                                          |
+| `festivals.json`                                                  | Festivals with their dates, booking switch and closing time                                            |
+| `pictures.json`                                                   | The first festival pictures. Administrators add more under Pictures; those are kept in the browser too |
+| `slots.json`                                                      | Time slots with capacity and walk-in quota                                                             |
+| `bookings.json`                                                   | Bookings; places left are always counted from these                                                    |
+| `services.json`, `announcements.json`, `users.json`, `audit.json` | As named                                                                                               |
 
 All names, numbers and amounts are invented. Changes made in the app are kept in the browser's localStorage. Settings > Reset sample data brings the JSON back. After editing a JSON file, reset once to see it.
 
@@ -41,6 +41,6 @@ All names, numbers and amounts are invented. Changes made in the app are kept in
 
 1. Write `HttpTempleApi extends TempleApi` (`core/temple-api.ts`) that calls the REST API.
 2. Swap the provider in `app.config.ts`.
-3. Replace `core/auth.ts` with password sign-in and JWT.
+3. Check passwords on the server in `signIn`, return a token, and remove the demo passwords from `core/dummy-temple-api.ts`.
 
 The rules in `core/rules.ts` describe what the API must enforce. The browser copy only helps the user; the server must check again inside a database transaction. The API must also send each user only the bookings they may see. The dummy version loads all of them.

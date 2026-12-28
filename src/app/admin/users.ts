@@ -12,11 +12,12 @@ import { Access } from '../core/access';
 import { Auth } from '../core/auth';
 import { Screen } from '../core/base';
 import type { User } from '../core/models';
-import { Checkbox, ImageField, SelectField, TextField } from '../shared/forms';
+import { ImageField, SelectField, TextField } from '../shared/forms';
 import { Icon } from '../shared/icon';
 import { LoadingButton } from '../shared/loading-button';
 import { DataGrid, actionButtons } from './data-grid';
 import { Drawer } from './drawer';
+import { ListFilter } from './list-filter';
 import { UserCell } from './user-cell';
 
 /** Who can sign in, and what each person may do. */
@@ -24,7 +25,7 @@ import { UserCell } from './user-cell';
   selector: 'app-admin-users',
   imports: [
     FormsModule,
-    Checkbox,
+    ListFilter,
     DataGrid,
     Icon,
     ImageField,
@@ -42,6 +43,7 @@ export class AdminUsers extends Screen {
   private panel = viewChild.required(Drawer);
   draft = signal<User | null>(null);
   isNew = signal(false);
+  password = signal('');
   /** Roles this person may give to others, the one with the least access first. */
   roles = computed(() =>
     this.R.allRoles(this.db)
@@ -83,6 +85,7 @@ export class AdminUsers extends Screen {
         cellRenderer: UserCell,
         ...redraw,
       },
+      { headerName: this.t('username'), field: 'username', minWidth: 130 },
       {
         colId: 'role',
         headerName: this.t('role'),
@@ -139,6 +142,7 @@ export class AdminUsers extends Screen {
     return u.id === this.auth.user()?.id;
   }
   open(user?: User) {
+    this.password.set('');
     this.error.set('');
     this.isNew.set(!user);
     this.draft.set(
@@ -147,6 +151,7 @@ export class AdminUsers extends Screen {
         : {
             id: 'u' + crypto.randomUUID().slice(0, 8),
             name: '',
+            username: '',
             role: this.roles()[0].value,
             active: true,
           },
@@ -155,8 +160,13 @@ export class AdminUsers extends Screen {
   }
   async save() {
     const draft = this.draft()!;
-    const user: User = { ...draft, name: draft.name.trim(), photo: draft.photo || undefined };
-    if (!(await this.act(() => this.api.saveUser(user), this.t('saved')))) return;
+    const user: User = {
+      ...draft,
+      name: draft.name.trim(),
+      username: draft.username.trim().toLowerCase(),
+      photo: draft.photo || undefined,
+    };
+    if (!(await this.act(() => this.api.saveUser(user, this.password()), this.t('saved')))) return;
     if (this.isMe(user)) this.auth.set(user);
     this.panel().close();
   }

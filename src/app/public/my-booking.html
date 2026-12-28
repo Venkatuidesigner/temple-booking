@@ -1,9 +1,16 @@
 @if (!found()) {
-  <app-page-head photo="vimana" [heading]="t('findTitle')" [line]="t('findLine')" />
+  <app-page-head
+    [page]="t('myBooking')"
+    photo="vimana"
+    [heading]="t('findTitle')"
+    [line]="t('findLine')"
+  />
 }
 <section class="band">
   <div class="in narrow">
-    @if (!found()) {
+    @if (!found() && forgot()) {
+      <app-forgot-ref (chosen)="show($event)" (back)="forgot.set(false)" />
+    } @else if (!found()) {
       <form class="sheet lift" novalidate (ngSubmit)="find()">
         <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
         <app-text-field
@@ -34,9 +41,44 @@
             <app-icon name="search" />{{ busy() ? t('saving') : t('find') }}
           </button>
         </div>
+        <button class="link" type="button" (click)="forgot.set(true); error.set('')">
+          {{ t('forgotRef') }}
+        </button>
         <p class="hintbox">{{ t('tryIt', 'OAT-DEMO2', '9000000001') }}</p>
       </form>
+    } @else if (changing()) {
+      <app-trail [page]="t('myBooking')" />
+      <h1 id="changeTitle" tabindex="-1">{{ t('changeTime') }}</h1>
+      <p>{{ t('changeLine', i.date(slot()!.date), i.slot(slot()!)) }}</p>
+      @if (festival()!.needsApproval) {
+        <p class="note"><app-icon name="alert" />{{ t('approvalNote') }}</p>
+      }
+      <app-slot-picker
+        [festivalId]="festival()!.id"
+        [people]="bk()!.people"
+        [current]="slot()!.id"
+        [(date)]="newDate"
+        [(slotId)]="newSlot"
+      />
+      @if (error()) {
+        <p class="err" role="alert">{{ error() }}</p>
+      }
+      <div class="next">
+        <button
+          class="btn big"
+          type="button"
+          [disabled]="!newSlot()"
+          [appLoading]="busy()"
+          (click)="saveChange()"
+        >
+          {{ t('changeSave') }}
+        </button>
+        <button class="btn big line" type="button" (click)="changing.set(false); error.set('')">
+          {{ t('back') }}
+        </button>
+      </div>
     } @else {
+      <app-trail [page]="t('myBooking')" />
       <h1 class="center">{{ t('myBooking') }}</h1>
       <app-ticket [ref]="found()" />
       @if (error()) {
@@ -44,6 +86,9 @@
       }
       <div class="row noprint after">
         @if (canCancel()) {
+          <button class="btn" type="button" (click)="startChange()">
+            {{ t('changeTime') }}
+          </button>
           <button class="btn line" type="button" (click)="ask.showModal()">
             {{ t('cancelBk') }}
           </button>

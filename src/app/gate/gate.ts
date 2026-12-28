@@ -57,6 +57,8 @@ export class Gate extends Screen implements OnDestroy {
       this.slots().find((s) => this.R.slotEnd(s) > this.api.now()) ??
       this.slots()[0],
   );
+  /** Two festivals can share a day; then each time slot also says which one it belongs to. */
+  manyFestivals = computed(() => new Set(this.slots().map((s) => s.festivalId)).size > 1);
   private inSlot = computed(() =>
     this.db.bookings.filter((b) => b.slotId === this.slot()?.id && this.R.isActive(b)),
   );
@@ -81,6 +83,10 @@ export class Gate extends Screen implements OnDestroy {
       ? { kind: 'yes', text: this.t('okEnter') }
       : { kind: 'warn', text: this.t('otherSlot', this.i.slot(this.slotOf(b))) };
   });
+  festivalOf(id: string) {
+    const festival = this.db.festivals.find((f) => f.id === id);
+    return festival ? this.b(festival.name) : '';
+  }
   slotOf(b: Booking) {
     return this.db.slots.find((s) => s.id === b.slotId)!;
   }

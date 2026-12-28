@@ -12,154 +12,171 @@
       ><app-icon name="grid"
     /></a>
   }
+  <a
+    routerLink="/change-password"
+    [attr.aria-label]="t('changePassword')"
+    [title]="t('changePassword')"
+    ><app-icon name="lock"
+  /></a>
   <button type="button" (click)="out()" [attr.aria-label]="t('signOut')" [title]="t('signOut')">
     <app-icon name="logout" />
   </button>
 </header>
 <main>
-  @if (slot(); as s) {
-    <app-radio-group
-      class="tabs"
-      name="slot"
-      [label]="t('slotNow')"
-      [ngModel]="s.id"
-      (ngModelChange)="slotId.set($event)"
-    >
-      @for (x of slots(); track x.id) {
-        <label appRadio [value]="x.id"
-          >{{ i.slot(x)
-          }}<small>{{ t('seats', R.bookedCount(db, x.id), x.capacity) }}</small></label
-        >
-      }
-    </app-radio-group>
-    <div class="nums">
-      <section class="arrive">
-        <div class="ring" [style.--p]="booked() ? (came() / booked()) * 100 : 0">
-          <b [appCount]="came()"></b>
-        </div>
-        <div>
-          <h2>{{ t('arrived') }}</h2>
-          <p>{{ t('expected', booked()) }}</p>
-        </div>
-      </section>
-      <section>
-        <h2>{{ t('walkins') }}</h2>
-        <p><b [appCount]="s.walkIns"></b> {{ t('ofQuota', s.walkInQuota) }}</p>
-        <i class="meter"
-          ><i [style.width.%]="s.walkInQuota ? (s.walkIns / s.walkInQuota) * 100 : 0"></i
-        ></i>
-        <div class="row">
-          <button
-            type="button"
-            class="pm"
-            [disabled]="!s.walkIns"
-            [appLoading]="busy()"
-            (click)="walk(-1)"
-            [attr.aria-label]="t('less')"
+  <div class="desk">
+    @if (slot(); as s) {
+      <h2 class="fest"><app-icon name="festival" />{{ festivalOf(s.festivalId) }}</h2>
+      <app-radio-group
+        class="tabs"
+        name="slot"
+        [label]="t('slotNow')"
+        [ngModel]="s.id"
+        (ngModelChange)="slotId.set($event)"
+      >
+        @for (x of slots(); track x.id) {
+          <label appRadio [value]="x.id"
+            >{{ i.slot(x) }}
+            @if (manyFestivals()) {
+              <small>{{ festivalOf(x.festivalId) }}</small>
+            }
+            <small>{{ t('seats', R.bookedCount(db, x.id), x.capacity) }}</small></label
           >
-            −1</button
-          ><button type="button" class="pm" [appLoading]="busy()" (click)="walk(1)">+1</button
-          ><button type="button" class="pm" [appLoading]="busy()" (click)="walk(5)">+5</button>
-        </div>
-      </section>
-    </div>
-    @if (werr()) {
-      <p class="err" role="alert">{{ werr() }}</p>
+        }
+      </app-radio-group>
+      <div class="nums">
+        <section class="arrive">
+          <div class="ring" [style.--p]="booked() ? (came() / booked()) * 100 : 0">
+            <b [appCount]="came()"></b>
+          </div>
+          <div>
+            <h2>{{ t('arrived') }}</h2>
+            <p>{{ t('expected', booked()) }}</p>
+          </div>
+        </section>
+        <section>
+          <h2>{{ t('walkins') }}</h2>
+          <p><b [appCount]="s.walkIns"></b> {{ t('ofQuota', s.walkInQuota) }}</p>
+          <i class="meter"
+            ><i [style.width.%]="s.walkInQuota ? (s.walkIns / s.walkInQuota) * 100 : 0"></i
+          ></i>
+          <div class="row">
+            <button
+              type="button"
+              class="pm"
+              [disabled]="!s.walkIns"
+              [appLoading]="busy()"
+              (click)="walk(-1)"
+              [attr.aria-label]="t('less')"
+            >
+              −1</button
+            ><button type="button" class="pm" [appLoading]="busy()" (click)="walk(1)">+1</button
+            ><button type="button" class="pm" [appLoading]="busy()" (click)="walk(5)">+5</button>
+          </div>
+        </section>
+      </div>
+      @if (werr()) {
+        <p class="err" role="alert">{{ werr() }}</p>
+      }
+    } @else {
+      <p class="empty"><app-icon name="clock" />{{ t('noSlots') }}</p>
     }
-  } @else {
-    <p class="empty"><app-icon name="clock" />{{ t('noSlots') }}</p>
-  }
 
-  @if (!cur()) {
-    <form class="find" novalidate (ngSubmit)="look(q())">
-      <app-text-field
-        [label]="t('enterRef')"
-        inputId="q"
-        [placeholder]="t('ph_gate')"
-        [focusPlaceholder]="t('eg_gate')"
-        name="q"
-        autocomplete="off"
-        autocapitalize="characters"
-        [(ngModel)]="q"
-      /><button class="go"><app-icon name="search" />{{ t('check') }}</button
-      ><button class="alt" type="button" (click)="cam() ? stop() : scan()">
-        <app-icon [name]="cam() ? 'cross' : 'qr'" />{{ t(cam() ? 'stopScan' : 'scan') }}
-      </button>
-    </form>
-    <div class="scanner" [class.on]="cam()">
-      <video #v playsinline muted></video><i aria-hidden="true"></i><span aria-hidden="true"></span>
-    </div>
-    @if (hits().length) {
-      <h2>{{ t('pick') }}</h2>
-      <ul class="hits">
-        @for (h of hits(); track h.ref) {
+    @if (!cur()) {
+      <form class="find" novalidate (ngSubmit)="look(q())">
+        <app-text-field
+          [label]="t('enterRef')"
+          inputId="q"
+          [placeholder]="t('ph_gate')"
+          [focusPlaceholder]="t('eg_gate')"
+          name="q"
+          autocomplete="off"
+          autocapitalize="characters"
+          [(ngModel)]="q"
+        /><button class="go"><app-icon name="search" />{{ t('check') }}</button
+        ><button class="alt" type="button" (click)="cam() ? stop() : scan()">
+          <app-icon [name]="cam() ? 'cross' : 'qr'" />{{ t(cam() ? 'stopScan' : 'scan') }}
+        </button>
+      </form>
+      <div class="scanner" [class.on]="cam()">
+        <video #v playsinline muted></video><i aria-hidden="true"></i
+        ><span aria-hidden="true"></span>
+      </div>
+      @if (hits().length) {
+        <h2>{{ t('pick') }}</h2>
+        <ul class="hits">
+          @for (h of hits(); track h.ref) {
+            <li>
+              <button type="button" (click)="pick(h)">
+                <b>{{ h.name }}</b><span
+                  >{{ festivalOf(h.festivalId) }}, {{ i.shortDate(h.date) }},
+                  {{ i.time(slotOf(h).start) }}, {{ i.people(h.people) }},
+                  {{ t($any('s_' + h.status)) }}</span
+                >
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @if (error()) {
+        <p class="big bad" role="alert"><app-icon name="alert" />{{ error() }}</p>
+      } @else if (!hits().length) {
+        <p class="sub">{{ t('tryIt', 'OAT-GATE2', '9000000002') }}</p>
+      }
+    }
+    @if (cur(); as x) {
+      <section class="card {{ verdict().kind }}" role="status">
+        <span class="mark" aria-hidden="true"
+          ><app-icon
+            [name]="
+              verdict().kind === 'yes' ? 'check' : verdict().kind === 'warn' ? 'alert' : 'cross'
+            "
+        /></span>
+        <h2>{{ verdict().text }}</h2>
+        <p class="nm">{{ x.name }}</p>
+        <p>{{ x.ref }}, {{ mask(x.mobile) }}</p>
+        <p>{{ festivalOf(x.festivalId) }}</p>
+        <p>{{ i.shortDate(x.date) }}, {{ i.slot(slotOf(x)) }}, {{ i.people(x.people) }}</p>
+        @if (x.assist) {
+          <p class="help">{{ t('needsHelp') }}</p>
+        }
+        @if (verdict().kind === 'yes' || verdict().kind === 'warn') {
+          <div class="cnt">
+            <span>{{ t('came') }}</span><app-qty
+              [(value)]="actual"
+              [max]="x.people"
+              [less]="t('less')"
+              [more]="t('moreP')"
+            />
+          </div>
+          @if (error()) {
+            <p class="err" role="alert">{{ error() }}</p>
+          }
+          <button class="go" type="button" [appLoading]="busy()" (click)="enter(x)">
+            <app-icon name="check" />{{ t('checkinBtn', actual()) }}
+          </button>
+        }
+        <button class="alt" type="button" (click)="next()">
+          {{ t('nextDev') }}<app-icon name="arrow" />
+        </button>
+      </section>
+    }
+  </div>
+  <aside>
+    <section class="log">
+      <h2><app-icon name="history" />{{ t('todayIn') }}</h2>
+      <ul>
+        @for (b of arrivals(); track b.ref) {
           <li>
-            <button type="button" (click)="pick(h)">
-              <b>{{ h.name }}</b><span
-                >{{ i.shortDate(h.date) }}, {{ i.time(slotOf(h).start) }}, {{ i.people(h.people) }},
-                {{ t($any('s_' + h.status)) }}</span
-              >
-            </button>
+            <span class="avatar">{{ b.name.charAt(0) }}</span><span
+              ><b>{{ b.name }}</b
+              ><small>{{ b.ref }}, {{ i.time(b.checkedInAt!.slice(11, 16)) }}</small></span
+            ><strong>{{ i.people(b.actual ?? 0) }}</strong>
           </li>
+        } @empty {
+          <li class="sub">{{ t('noneIn') }}</li>
         }
       </ul>
-    }
-    @if (error()) {
-      <p class="big bad" role="alert"><app-icon name="alert" />{{ error() }}</p>
-    } @else if (!hits().length) {
-      <p class="sub">{{ t('tryIt', 'OAT-GATE2', '9000000002') }}</p>
-    }
-  }
-  @if (cur(); as x) {
-    <section class="card {{ verdict().kind }}" role="status">
-      <span class="mark" aria-hidden="true"
-        ><app-icon
-          [name]="
-            verdict().kind === 'yes' ? 'check' : verdict().kind === 'warn' ? 'alert' : 'cross'
-          "
-      /></span>
-      <h2>{{ verdict().text }}</h2>
-      <p class="nm">{{ x.name }}</p>
-      <p>{{ x.ref }}, {{ mask(x.mobile) }}</p>
-      <p>{{ i.shortDate(x.date) }}, {{ i.slot(slotOf(x)) }}, {{ i.people(x.people) }}</p>
-      @if (x.assist) {
-        <p class="help">{{ t('needsHelp') }}</p>
-      }
-      @if (verdict().kind === 'yes' || verdict().kind === 'warn') {
-        <div class="cnt">
-          <span>{{ t('came') }}</span><app-qty
-            [(value)]="actual"
-            [max]="x.people"
-            [less]="t('less')"
-            [more]="t('moreP')"
-          />
-        </div>
-        @if (error()) {
-          <p class="err" role="alert">{{ error() }}</p>
-        }
-        <button class="go" type="button" [appLoading]="busy()" (click)="enter(x)">
-          <app-icon name="check" />{{ t('checkinBtn', actual()) }}
-        </button>
-      }
-      <button class="alt" type="button" (click)="next()">
-        {{ t('nextDev') }}<app-icon name="arrow" />
-      </button>
     </section>
-  }
-  <section class="log">
-    <h2><app-icon name="history" />{{ t('todayIn') }}</h2>
-    <ul>
-      @for (b of arrivals(); track b.ref) {
-        <li>
-          <span class="avatar">{{ b.name.charAt(0) }}</span><span
-            ><b>{{ b.name }}</b
-            ><small>{{ b.ref }}, {{ i.time(b.checkedInAt!.slice(11, 16)) }}</small></span
-          ><strong>{{ i.people(b.actual ?? 0) }}</strong>
-        </li>
-      } @empty {
-        <li class="sub">{{ t('noneIn') }}</li>
-      }
-    </ul>
-  </section>
-  <p class="sampleline">{{ t('sample', i.dateTime(api.now())) }}</p>
+    <p class="sampleline">{{ t('sample', i.dateTime(api.now())) }}</p>
+  </aside>
 </main>

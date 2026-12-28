@@ -1,7 +1,7 @@
 @for (n of urgent(); track n.id) {
   <p class="alert" role="alert"><app-icon name="alert" />{{ b(n.text) }}</p>
 }
-<section class="hero" #hero>
+<section class="hero" #banner>
   <div class="backdrop" aria-hidden="true">
     <img src="images/hero.jpg" alt="" fetchpriority="high" />
   </div>
@@ -34,60 +34,11 @@
       ><app-icon name="arrow"
     /></a>
   }
-  <a class="scrollcue" href="#heritage" (click)="$event.preventDefault(); scrollOn()"
+  <a class="scrollcue" href="#next" (click)="$event.preventDefault(); scrollOn()"
     ><span>{{ t('scroll') }}</span
     ><i></i
   ></a>
-  <small class="credit">© {{ photos.hero.by }} · {{ photos.hero.licence }}</small>
-</section>
-
-<section class="band heritage" id="heritage">
-  <div class="in">
-    <header appReveal>
-      <p class="eyebrow dark"><i></i>{{ t('heritage') }}</p>
-      <h2>{{ t('hTitle') }}</h2>
-      <p class="lead">{{ t('hIntro') }}</p>
-    </header>
-    <figure class="tall arch" appReveal="1">
-      <img src="images/night.jpg" alt="" loading="lazy" />
-      <figcaption>© {{ photos.night.by }} · {{ photos.night.licence }}</figcaption>
-    </figure>
-    <figure class="wide" appReveal="2">
-      <img src="images/horses.jpg" alt="" loading="lazy" />
-      <figcaption>© {{ photos.horses.by }} · {{ photos.horses.licence }}</figcaption>
-    </figure>
-    <ol class="story">
-      <li appReveal="0">
-        <b>01</b>
-        <div>
-          <h3>{{ t('h1Title') }}</h3>
-          <p>{{ t('h1') }}</p>
-        </div>
-      </li>
-      <li appReveal="1">
-        <b>02</b>
-        <div>
-          <h3>{{ t('h2Title') }}</h3>
-          <p>{{ t('h2') }}</p>
-        </div>
-      </li>
-      <li appReveal="2">
-        <b>03</b>
-        <div>
-          <h3>{{ t('h3Title') }}</h3>
-          <p>{{ t('h3') }}</p>
-        </div>
-      </li>
-    </ol>
-    <p class="source">
-      <a
-        href="https://en.wikipedia.org/wiki/Ranganathaswamy_Temple,_Srirangam"
-        target="_blank"
-        rel="noopener"
-        >{{ t('source') }}</a
-      >
-    </p>
-  </div>
+  <small class="credit">© {{ hero.by }} · {{ hero.licence }}</small>
 </section>
 
 @if (next(); as f) {
@@ -154,6 +105,26 @@
   </div>
 </section>
 
+@if (photos().length) {
+  <section class="band tint">
+    <div class="in">
+      <header class="sectionhead" appReveal>
+        <h2 class="title">{{ t('photosTitle') }}</h2>
+        <a class="more" routerLink="/gallery">{{ t('viewAll') }}<app-icon name="arrow" /></a>
+      </header>
+      <ul class="photorow">
+        @for (p of photos(); track p.id) {
+          <li>
+            <a routerLink="/gallery"
+              ><app-art [type]="p.id" /><span>{{ b(p.name) }}</span></a
+            >
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+}
+
 <section class="band how-band">
   <div class="in">
     <h2 class="title" appReveal>{{ t('howTitle') }}</h2>
@@ -218,6 +189,7 @@
           <dd>{{ db.temple.phone }}</dd>
         </div>
       </dl>
+      <app-place-map [link]="db.temple.mapUrl" />
     </div>
   </div>
 </section>

@@ -1,0 +1,25 @@
+<app-page-head [page]="t('help')" photo="vimana" [heading]="t('help')" [line]="t('helpLine')" />
+<section class="band">
+  <div class="in narrow textpage">
+    <div class="faq">
+      @for (q of questions(); track q.ask; let first = $first) {
+        <details [open]="first">
+          <summary>{{ t(q.ask) }}<app-icon name="down" /></summary>
+          <p>{{ t(q.answer, q.value ?? '') }}</p>
+        </details>
+      }
+    </div>
+    <div class="sheet">
+      <h2>{{ t('helpMore') }}</h2>
+      <p>{{ t('helpCall') }}</p>
+      <div class="row">
+        <a class="btn" [href]="'tel:' + db.temple.phone.replaceAll(' ', '')"
+          ><app-icon name="phone" />{{ db.temple.phone }}</a
+        >
+        <a class="btn line" routerLink="/my-booking"
+          ><app-icon name="ticket" />{{ t('myBooking') }}</a
+        >
+      </div>
+    </div>
+  </div>
+</section>

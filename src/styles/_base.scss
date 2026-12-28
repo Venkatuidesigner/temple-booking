@@ -554,6 +554,10 @@ button.loading > app-icon {
   }
 }
 @media print {
+  /* Paper is white, so dark mode must not print pale text. */
+  :root:root {
+    color-scheme: light;
+  }
   .noprint {
     display: none !important;
   }

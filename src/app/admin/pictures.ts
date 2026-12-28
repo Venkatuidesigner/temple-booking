@@ -10,15 +10,26 @@ import { FormsModule } from '@angular/forms';
 import { Screen } from '../core/base';
 import type { Picture } from '../core/models';
 import { Art } from '../shared/art';
-import { ImageField, TextField } from '../shared/forms';
+import { Checkbox, ImageField, TextField } from '../shared/forms';
 import { Icon } from '../shared/icon';
 import { LoadingButton } from '../shared/loading-button';
+import { ListFilter } from './list-filter';
 import { Drawer } from './drawer';
 
 /** The pictures a festival can use. What is added here appears in the festival form. */
 @Component({
   selector: 'app-admin-pictures',
-  imports: [FormsModule, Art, Icon, TextField, ImageField, LoadingButton, Drawer],
+  imports: [
+    FormsModule,
+    Art,
+    Icon,
+    TextField,
+    ImageField,
+    Checkbox,
+    LoadingButton,
+    Drawer,
+    ListFilter,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pictures.html',
 })
@@ -39,6 +50,24 @@ export class AdminPictures extends Screen {
     })),
   );
 
+  nameFilter = signal('');
+  choiceFilter = signal('');
+  uses = computed(() => [
+    { value: '', label: this.t('all') },
+    { value: 'used', label: this.t('inUse') },
+    { value: 'free', label: this.t('notUsed') },
+    { value: 'gallery', label: this.t('galleryTag') },
+  ]);
+  shown = computed(() => {
+    const name = this.nameFilter().trim().toLowerCase();
+    const use = this.choiceFilter();
+    return this.list().filter(
+      (picture) =>
+        (!use || (use === 'gallery' ? picture.gallery : (use === 'used') === !!picture.usedBy)) &&
+        (picture.name.en.toLowerCase().includes(name) || picture.name.ta.includes(name)),
+    );
+  });
+
   open(id?: string) {
     const picture = this.db.pictures.find((x) => x.id === id);
     this.error.set('');
@@ -51,6 +80,7 @@ export class AdminPictures extends Screen {
             name: { ta: '', en: '' },
             src: '',
             credit: '',
+            gallery: false,
           },
     );
     this.panel().open();

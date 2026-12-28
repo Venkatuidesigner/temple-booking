@@ -5,10 +5,11 @@ import type { Key } from '../core/strings';
 import { Icon } from './icon';
 import { LoadingButton } from './loading-button';
 import { Qr, qrCells } from './qr';
+import { WhatsappLink } from './whatsapp-link';
 
 @Component({
   selector: 'app-ticket',
-  imports: [Qr, Icon, LoadingButton],
+  imports: [Qr, Icon, LoadingButton, WhatsappLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ticket.html',
 })
@@ -30,16 +31,12 @@ export class Ticket extends Screen {
       this.t(this.st()),
     ];
   }
-  share() {
-    return (
-      'https://wa.me/?text=' +
-      encodeURIComponent(
-        [this.b(this.db.temple.name), ...this.lines(), `${this.t('ref')}: ${this.ref()}`].join(
-          '\n',
-        ),
-      )
-    );
-  }
+  shareLines = computed(() => [
+    this.b(this.db.temple.name),
+    ...this.lines(),
+    `${this.t('ref')}: ${this.ref()}`,
+    this.db.temple.mapUrl,
+  ]);
   print() {
     window.print();
   }

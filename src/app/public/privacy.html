@@ -1,0 +1,21 @@
+<app-page-head [page]="t('privacy')" photo="vimana" [heading]="t('privacy')" />
+<section class="band">
+  <div class="in narrow textpage">
+    <p class="note"><app-icon name="alert" />{{ t('pvDraft') }}</p>
+    @for (part of parts; track part.title) {
+      <section>
+        <h2>{{ t(part.title) }}</h2>
+        <p>{{ t(part.text, db.settings.retentionDays) }}</p>
+      </section>
+    }
+    <section>
+      <h2>{{ t('contact') }}</h2>
+      <p>
+        {{ b(db.temple.name) }}<br />{{ b(db.temple.address) }}<br /><a
+          [href]="'tel:' + db.temple.phone.replaceAll(' ', '')"
+          >{{ db.temple.phone }}</a
+        >
+      </p>
+    </section>
+  </div>
+</section>

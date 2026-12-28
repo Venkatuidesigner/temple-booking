@@ -7,8 +7,18 @@
 @if (error() && !adding()) {
   <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
 }
+<app-list-filter
+  [nameLabel]="t('announcement')"
+  [nameExample]="t('eg_noticeFind')"
+  [choiceLabel]="t('kind')"
+  [choices]="kinds()"
+  [allLabel]="t('showHidden')"
+  [(name)]="nameFilter"
+  [(choice)]="choiceFilter"
+  [(all)]="showAll"
+/>
 <ul class="noticelist">
-  @for (n of db.announcements; track n.id; let k = $index) {
+  @for (n of shown(); track n.id; let k = $index) {
     <li
       class="card card-body flex-row flex-wrap align-items-center gap-3"
       [class.urgent]="n.urgent"
@@ -36,6 +46,8 @@
         {{ t(n.active ? 'hide' : 'show') }}
       </button>
     </li>
+  } @empty {
+    <li class="empty"><app-icon name="megaphone" />{{ t('noData') }}</li>
   }
 </ul>
 <app-drawer #panel [heading]="t('newNotice')" (closed)="closed()">

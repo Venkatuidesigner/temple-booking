@@ -88,39 +88,6 @@
       <a [routerLink]="access.home()">{{ t('crumb') }}</a><span aria-hidden="true">/</span
       ><b aria-current="page">{{ t(here()) }}</b>
     </nav>
-    <div class="finder">
-      <app-text-field
-        #search
-        type="search"
-        inputId="gs"
-        [focusPlaceholder]="t('eg_findAll')"
-        icon="search"
-        autocomplete="off"
-        [placeholder]="t('findAll')"
-        [ariaLabel]="t('findAll')"
-        [ngModel]="query()"
-        (ngModelChange)="query.set($event)"
-        (keydown.enter)="first()"
-      />
-      @if (query().trim()) {
-        <div class="dropdown-menu show results">
-          @for (h of hits(); track h.title + h.note) {
-            <a
-              class="dropdown-item"
-              [routerLink]="h.path"
-              [queryParams]="h.query ?? {}"
-              (click)="query.set('')"
-              ><app-icon [name]="h.icon" /><span
-                ><b>{{ h.title }}</b
-                ><small>{{ h.note }}</small></span
-              ></a
-            >
-          } @empty {
-            <p class="dropdown-item-text text-body-secondary mb-0">{{ t('noMatch') }}</p>
-          }
-        </div>
-      }
-    </div>
     <button class="btn btn-outline-secondary" type="button" (click)="i.toggle()">
       {{ i.lang() === 'ta' ? 'EN' : 'த'
       }}<span class="d-none">{{ i.lang() === 'ta' ? 'English' : 'தமிழ்' }}</span>
@@ -165,6 +132,9 @@
             ><app-icon name="gear" />{{ t('settings') }}</a
           >
         }
+        <a class="dropdown-item" routerLink="/change-password"
+          ><app-icon name="lock" />{{ t('changePassword') }}</a
+        >
         <a class="dropdown-item" routerLink="/"><app-icon name="globe" />{{ t('website') }}</a
         ><button class="dropdown-item" type="button" (click)="out()">
           <app-icon name="logout" />{{ t('signOut') }}

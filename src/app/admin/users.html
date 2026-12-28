@@ -9,35 +9,16 @@
 @if (error() && !draft()) {
   <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
 }
-<div class="card card-body">
-  <div class="filters row g-2 align-items-end">
-    <app-text-field
-      class="col-12 col-lg-5"
-      type="search"
-      icon="search"
-      [label]="t('name')"
-      inputId="fn"
-      [placeholder]="t('ph_find')"
-      [focusPlaceholder]="t('eg_name')"
-      name="fn"
-      [(ngModel)]="nameFilter"
-    />
-    <app-select-field
-      class="col-12 col-sm-6 col-lg-4"
-      [label]="t('role')"
-      inputId="fr"
-      name="fr"
-      [options]="roleChoices()"
-      [(ngModel)]="roleFilter"
-    />
-    <app-checkbox
-      class="col-12 col-sm-6 col-lg-3"
-      [label]="t('showAllUsers')"
-      name="fa"
-      [(ngModel)]="showAll"
-    />
-  </div>
-</div>
+<app-list-filter
+  [nameLabel]="t('name')"
+  [nameExample]="t('eg_name')"
+  [choiceLabel]="t('role')"
+  [choices]="roleChoices()"
+  [allLabel]="t('showAllUsers')"
+  [(name)]="nameFilter"
+  [(choice)]="roleFilter"
+  [(all)]="showAll"
+/>
 <app-data-grid [rows]="rows()" [columns]="columns()" [rowKey]="rowKey" />
 <app-drawer #panel [heading]="t(isNew() ? 'addUser' : 'editUser')" (closed)="closed()">
   @if (draft(); as user) {
@@ -61,6 +42,32 @@
         name="un"
         [(ngModel)]="user.name"
       />
+      <div class="row g-3">
+        <app-text-field
+          class="col-12 col-sm-6"
+          [label]="t('username')"
+          inputId="uu"
+          name="uu"
+          required
+          maxlength="30"
+          autocomplete="off"
+          autocapitalize="none"
+          [placeholder]="t('ph_username')"
+          [focusPlaceholder]="t('eg_username')"
+          [(ngModel)]="user.username"
+        />
+        <app-text-field
+          class="col-12 col-sm-6"
+          [label]="t('password')"
+          inputId="uw"
+          name="uw"
+          type="password"
+          [required]="isNew()"
+          autocomplete="new-password"
+          [placeholder]="t(isNew() ? 'ph_newPassword' : 'keepPassword')"
+          [(ngModel)]="password"
+        />
+      </div>
       @if (user.role !== 'super' && (isNew() || may(user))) {
         <app-select-field
           [label]="t('role')"

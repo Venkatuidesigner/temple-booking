@@ -1,0 +1,53 @@
+<app-page-head [page]="t('photos')" photo="vimana" [heading]="t('photosTitle')" />
+<section class="band">
+  <div class="in">
+    <ul class="gallery">
+      @for (p of photos(); track p.id; let k = $index) {
+        <li>
+          <button type="button" [attr.aria-label]="t('photoOpen', b(p.name))" (click)="open(k)">
+            <img [src]="p.src" alt="" loading="lazy" decoding="async" /><span>{{ b(p.name) }}</span>
+          </button>
+        </li>
+      } @empty {
+        <li class="empty"><app-icon name="picture" />{{ t('photosNone') }}</li>
+      }
+    </ul>
+  </div>
+</section>
+<dialog
+  #viewer
+  class="viewer"
+  [attr.aria-label]="t('photosTitle')"
+  (keydown.arrowleft)="move(-1)"
+  (keydown.arrowright)="move(1)"
+  (click)="$event.target === viewer && viewer.close()"
+>
+  @if (photo(); as p) {
+    <figure>
+      <img [src]="p.src" [alt]="b(p.name)" />
+      <figcaption aria-live="polite">
+        <b>{{ b(p.name) }}</b>
+        @if (p.credit) {
+          <small>{{ p.credit }}</small>
+        }
+      </figcaption>
+    </figure>
+    <div class="viewer-bar">
+      @if (photos().length > 1) {
+        <button
+          class="btn line"
+          type="button"
+          [attr.aria-label]="t('photoPrev')"
+          (click)="move(-1)"
+        >
+          <app-icon name="back" />
+        </button>
+        <span>{{ at() + 1 }} / {{ photos().length }}</span>
+        <button class="btn line" type="button" [attr.aria-label]="t('photoNext')" (click)="move(1)">
+          <app-icon name="arrow" />
+        </button>
+      }
+      <button class="btn line" type="button" (click)="viewer.close()">{{ t('close') }}</button>
+    </div>
+  }
+</dialog>

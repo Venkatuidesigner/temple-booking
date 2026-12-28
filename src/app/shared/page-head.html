@@ -1,5 +1,6 @@
 <img [src]="url()" alt="" decoding="async" />
 <div class="in">
+  <app-trail [page]="page() || heading()" />
   <i class="rule"></i>
   <h1 tabindex="-1">{{ heading() }}</h1>
   @if (line()) {

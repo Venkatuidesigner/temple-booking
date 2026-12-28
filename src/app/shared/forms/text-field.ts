@@ -28,11 +28,13 @@ export class TextField extends TypedControl<string | number> implements AfterVie
   /** Marks the label with a star. The screens and booking rules do the checking. */
   required = input(false, { transform: booleanAttribute });
   name = input('');
-  type = input<'text' | 'number' | 'email' | 'search'>('text');
+  type = input<'text' | 'number' | 'email' | 'search' | 'password'>('text');
   rows = input(0, { transform: numberAttribute });
   icon = input<IconName>();
   autocomplete = input('');
   autocapitalize = input('');
+  /** Which keyboard a phone shows. */
+  inputmode = input('');
   maxlength = input<string | number>();
   min = input<string | number>();
   invalid = input(false);
