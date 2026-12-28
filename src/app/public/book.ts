@@ -86,16 +86,16 @@ export class Book extends Screen {
       const id = this.id(),
         d = this.dateParam();
       untracked(() => {
-        this.setFest(
-          id && this.fests().some((f) => f.id === id)
-            ? id
-            : this.fests().length === 1
-              ? this.fests()[0].id
-              : '',
-        );
+        this.setFest(id && this.fests().some((f) => f.id === id) ? id : this.nextFest());
         if (d && this.dates().includes(d)) this.date.set(d);
       });
     });
+  }
+  /** The next festival to begin, so the calendar shows at once. One already under way comes last. */
+  private nextFest() {
+    const today = this.api.now().slice(0, 10);
+    const list = this.fests();
+    return (list.find((f) => f.dates[0].date > today) ?? list[0])?.id ?? '';
   }
   private openDates(id: string) {
     return this.R.bookingDates(this.db, id, this.api.now());
