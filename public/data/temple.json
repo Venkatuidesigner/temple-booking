@@ -1,0 +1,38 @@
+{
+  "name": {
+    "ta": "அருள்மிகு ஸ்ரீ ரங்கநாதர் திருக்கோயில்",
+    "en": "Arulmigu Sri Ranganathar Temple"
+  },
+  "place": {
+    "ta": "மாதிரியூர், தமிழ்நாடு",
+    "en": "Mathiriyur, Tamil Nadu"
+  },
+  "history": {
+    "ta": "கோயில் வரலாறு, கோயில் நிர்வாகம் தரும் தகவலின்படி இங்கே இடம்பெறும்.",
+    "en": "The temple history will appear here, in the words supplied by temple management."
+  },
+  "hours": [
+    {
+      "label": {
+        "ta": "காலை",
+        "en": "Morning"
+      },
+      "from": "06:00",
+      "to": "12:00"
+    },
+    {
+      "label": {
+        "ta": "மாலை",
+        "en": "Evening"
+      },
+      "from": "16:00",
+      "to": "20:30"
+    }
+  ],
+  "address": {
+    "ta": "கோயில் தெரு, மாதிரியூர், தமிழ்நாடு 600 000",
+    "en": "Kovil Street, Mathiriyur, Tamil Nadu 600 000"
+  },
+  "phone": "+91 90000 00000",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=Tamil+Nadu"
+}
