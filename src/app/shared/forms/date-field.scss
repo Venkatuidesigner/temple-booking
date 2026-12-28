@@ -1,0 +1,98 @@
+.panel {
+  width: min(312px, calc(100vw - 12px));
+  padding: 14px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header strong {
+  font: 600 15px/1.6 var(--display);
+}
+
+.panel button:not(.finish) {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--tint);
+    border-color: var(--gold);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--indigo);
+    border-color: var(--gold);
+    color: #f7f5ef;
+    font-weight: 700;
+  }
+}
+
+.panel .days [aria-disabled='true'] {
+  background: none;
+  border-color: transparent;
+  color: var(--soft);
+  opacity: 0.5;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+header button {
+  width: 38px;
+}
+
+.week,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.week {
+  margin: 8px 0 4px;
+  color: var(--soft);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.panel .days .today {
+  border-color: var(--gold);
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+
+  > div {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    max-height: 160px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.days + .times,
+.times:not(:first-child) {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.finish {
+  width: 100%;
+  margin-top: 10px;
+}

@@ -1,0 +1,18 @@
+<!-- Rebuilt when the language changes, so headings and cell text follow it. -->
+@for (lang of [i.lang()]; track lang) {
+  <ag-grid-angular
+    [theme]="theme"
+    [rowData]="rows()"
+    [columnDefs]="columns()"
+    [defaultColDef]="defaults"
+    [getRowId]="getRowId"
+    [localeText]="lang === 'ta' ? tamil : undefined"
+    [pagination]="true"
+    [paginationPageSize]="25"
+    [paginationPageSizeSelector]="[10, 25, 50, 100]"
+    [suppressCellFocus]="true"
+    domLayout="autoHeight"
+    (gridReady)="ready($event)"
+    (modelUpdated)="emitShown()"
+  />
+}

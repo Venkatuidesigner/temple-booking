@@ -1,0 +1,156 @@
+<div class="d-flex flex-wrap align-items-center gap-2">
+  <h1 class="me-auto">{{ t('bookings') }}</h1>
+  <button class="btn btn-outline-secondary" type="button" [appLoading]="saving()" (click)="csv()">
+    <app-icon name="download" />{{ t('exportCsv') }}
+  </button>
+</div>
+<div class="statuschips nav nav-pills gap-1" role="group" [attr.aria-label]="t('status')">
+  <button
+    class="btn btn-outline-secondary btn-sm"
+    type="button"
+    [class.active]="!statusFilter()"
+    [attr.aria-pressed]="!statusFilter()"
+    (click)="statusFilter.set('')"
+  >
+    {{ t('all') }}
+  </button>
+  @for (s of statuses; track s) {
+    <button
+      class="btn btn-outline-secondary btn-sm"
+      type="button"
+      [class.active]="statusFilter() === s"
+      [attr.aria-pressed]="statusFilter() === s"
+      (click)="statusFilter.set(s)"
+    >
+      {{ t($any('s_' + s)) }}<span class="badge">{{ countOf(s) }}</span>
+    </button>
+  }
+</div>
+<div class="card card-body gap-2">
+  <app-text-field
+    class="searchbox"
+    type="search"
+    icon="search"
+    [label]="t('search')"
+    inputId="q"
+    [placeholder]="t('ph_find')"
+    [focusPlaceholder]="t('eg_find')"
+    name="search"
+    [(ngModel)]="q"
+  /><app-filter-bar [page]="this" />
+</div>
+<p class="text-body-secondary mb-0" role="status">{{ t('found', shown().length, peopleN()) }}</p>
+<app-data-grid
+  [rows]="list()"
+  [columns]="columns()"
+  [rowKey]="rowKey"
+  (shown)="shown.set($event)"
+/>
+<app-drawer #panel [heading]="ref()" (closed)="ref.set(''); error.set('')">
+  @if (cur(); as x) {
+    <div class="offcanvas-body">
+      <p>
+        <span class="badge {{ x.status }}">{{ t($any('s_' + x.status)) }}</span>
+      </p>
+      <dl class="facts">
+        <div>
+          <dt>{{ t('name') }}</dt>
+          <dd>{{ x.name }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('mobile') }}</dt>
+          <dd>{{ x.mobile }}</dd>
+        </div>
+        @if (x.email) {
+          <div>
+            <dt>{{ t('email') }}</dt>
+            <dd>{{ x.email }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ t('festival') }}</dt>
+          <dd>{{ festivalName(x.festivalId) }}, {{ i.date(x.date) }}, {{ i.slot(slotOf(x)) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('count') }}</dt>
+          <dd>
+            {{ i.people(x.people) }}
+            @if (x.assist) {
+              , {{ t('needsHelp') }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ t('made') }}</dt>
+          <dd>{{ i.dateTime(x.createdAt) }}</dd>
+        </div>
+        @if (x.checkedInAt) {
+          <div>
+            <dt>{{ t('checkedAt') }}</dt>
+            <dd>{{ i.dateTime(x.checkedInAt) }}, {{ i.people(x.actual!) }}</dd>
+          </div>
+        }
+        @if (x.note) {
+          <div>
+            <dt>{{ t('note') }}</dt>
+            <dd>{{ x.note }}</dd>
+          </div>
+        }
+        @if (x.reason) {
+          <div>
+            <dt>{{ t('reason') }}</dt>
+            <dd>{{ x.reason }}</dd>
+          </div>
+        }
+      </dl>
+      @if (x.status === 'pending' || x.status === 'confirmed') {
+        <app-text-field
+          [label]="t('reason')"
+          inputId="why"
+          [placeholder]="t('ph_reason')"
+          [focusPlaceholder]="t('eg_reason')"
+          [(ngModel)]="why"
+        />
+      }
+      @if (error()) {
+        <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+      }
+      <div class="drawer-foot d-flex flex-wrap justify-content-end gap-2">
+        @if (x.status === 'pending') {
+          <button
+            class="btn btn-primary"
+            type="button"
+            [appLoading]="busy()"
+            (click)="decide(x, true)"
+          >
+            {{ t('approve') }}</button><button
+            class="btn btn-outline-secondary"
+            type="button"
+            [appLoading]="busy()"
+            (click)="decide(x, false)"
+          >
+            {{ t('reject') }}
+          </button>
+        }
+        @if (x.status === 'checkedin') {
+          <button
+            class="btn btn-outline-secondary"
+            type="button"
+            [appLoading]="busy()"
+            (click)="again(x)"
+          >
+            {{ t('again') }}
+          </button>
+        }
+        @if (x.status === 'pending' || x.status === 'confirmed') {
+          <button class="btn btn-danger" type="button" [appLoading]="busy()" (click)="cancel(x)">
+            {{ t('cancelBk') }}
+          </button>
+        }
+        <button class="btn btn-outline-secondary" type="button" (click)="panel.close()">
+          {{ t('close') }}
+        </button>
+      </div>
+    </div>
+  }
+</app-drawer>

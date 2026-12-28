@@ -1,0 +1,60 @@
+<h1>{{ t('services') }}</h1>
+<p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+@if (!db.settings.servicesEnabled) {
+  <p class="alert alert-warning">{{ t('servOff') }}</p>
+}
+@if (error()) {
+  <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+}
+<div class="servadmin">
+  @for (s of list(); track s.id; let k = $index) {
+    <form class="card card-body gap-3" novalidate (ngSubmit)="save(s)" [appReveal]="k">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <h2><app-icon name="lotus" />{{ b(s.name) }}</h2>
+        <span class="badge {{ s.enabled ? 'confirmed' : 'cancelled' }}">{{
+          t(s.enabled ? 'open' : 'closed')
+        }}</span>
+      </div>
+      <div class="d-flex flex-wrap align-items-end gap-3">
+        <app-text-field
+          [label]="t('contribution') + ' (₹)'"
+          type="number"
+          min="0"
+          name="c"
+          [inputId]="s.id + 'c'"
+          [placeholder]="t('ph_amount')"
+          [focusPlaceholder]="t('eg_amount')"
+          [(ngModel)]="s.contribution"
+        /><app-text-field
+          [label]="t('perDay')"
+          type="number"
+          min="1"
+          name="p"
+          [inputId]="s.id + 'p'"
+          required
+          [placeholder]="t('ph_perDay')"
+          [focusPlaceholder]="t('eg_perDay')"
+          [(ngModel)]="s.capacity"
+        /><app-checkbox [label]="t('offered')" name="e" [(ngModel)]="s.enabled" /><button
+          class="btn btn-primary"
+          [appLoading]="busy()"
+        >
+          {{ t('save') }}
+        </button>
+      </div>
+      <ul class="datechips">
+        @for (d of s.dates; track d) {
+          <li>
+            <span
+              ><b>{{ i.shortDate(d) }}</b
+              ><span>{{ t('left', R.serviceLeft(db, s.id, d)) }}</span></span
+            >
+          </li>
+        }
+      </ul>
+    </form>
+  }
+</div>
+@if (db.serviceBookings.length) {
+  <app-data-grid [rows]="bookings()" [columns]="columns()" [rowKey]="rowKey" />
+}

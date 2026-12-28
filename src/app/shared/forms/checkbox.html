@@ -1,0 +1,11 @@
+<label class="tick"
+  ><input
+    #box
+    type="checkbox"
+    [name]="name()"
+    [checked]="!!value()"
+    [disabled]="disabled()"
+    (change)="toggled(box.checked)"
+    (blur)="blurred()"
+  /><span>{{ label() }}</span></label
+>

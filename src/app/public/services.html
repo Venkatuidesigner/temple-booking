@@ -1,0 +1,105 @@
+<app-page-head
+  photo="colonnade"
+  [heading]="t('services')"
+  [line]="list().length ? t('servLine') : ''"
+/>
+<section class="band">
+  <div class="in">
+    @if (!list().length) {
+      <div class="empty">
+        <app-icon name="lotus" />
+        <p class="lead">{{ t('servOff') }}</p>
+      </div>
+    } @else {
+      <div class="servgrid">
+        @for (s of list(); track s.id; let k = $index) {
+          <article class="serv" [class.open]="openId() === s.id" [appReveal]="k">
+            <header>
+              <span class="seal"><app-icon name="lotus" /></span>
+              <h2>{{ b(s.name) }}</h2>
+            </header>
+            <p class="sub">{{ b(s.desc) }}</p>
+            <p class="price">
+              {{ s.contribution ? t('atTemple', s.contribution) : t('noFee') }}
+            </p>
+            <p class="chips">
+              @for (d of s.dates; track d) {
+                <span [class.full]="left(s.id, d) <= 0">{{ i.shortDate(d) }}</span>
+              }
+            </p>
+            @if (openId() !== s.id) {
+              <button class="btn line" type="button" (click)="start(s.id)">
+                {{ t('bookServ') }}<app-icon name="arrow" />
+              </button>
+            } @else if (ref()) {
+              <div class="success small" role="status">
+                <div class="seal" aria-hidden="true">
+                  <svg viewBox="0 0 52 52">
+                    <circle cx="26" cy="26" r="24" />
+                    <path d="M14 27l8 8 16-17" />
+                  </svg>
+                </div>
+                <p class="ok">{{ t('servDone', ref()) }}</p>
+              </div>
+            } @else {
+              <form class="enter" novalidate (ngSubmit)="book()">
+                <app-radio-group
+                  class="choice dates"
+                  name="d"
+                  [label]="t('chooseDate')"
+                  [(ngModel)]="date"
+                >
+                  @for (d of s.dates; track d) {
+                    <label
+                      appRadio
+                      [value]="d"
+                      [disabled]="left(s.id, d) <= 0"
+                      [class.off]="left(s.id, d) <= 0"
+                      ><b>{{ i.day(d) }}</b
+                      >{{ i.month(d)
+                      }}<small>{{
+                        left(s.id, d) > 0 ? t('left', left(s.id, d)) : t('full')
+                      }}</small></label
+                    >
+                  }
+                </app-radio-group>
+                <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+                <app-text-field
+                  [label]="t('name')"
+                  inputId="sn"
+                  required
+                  [placeholder]="t('ph_name')"
+                  [focusPlaceholder]="t('eg_name')"
+                  name="n"
+                  autocomplete="name"
+                  [(ngModel)]="name"
+                /><app-phone-field
+                  [label]="t('mobile')"
+                  inputId="sm"
+                  required
+                  [placeholder]="t('ph_mobile')"
+                  [focusPlaceholder]="t('eg_mobile')"
+                  name="m"
+                  [(ngModel)]="mobile"
+                />
+                @if (error()) {
+                  <p class="err" role="alert">{{ error() }}</p>
+                }
+                <div class="next">
+                  <button class="btn" [disabled]="!date()" [appLoading]="busy()">
+                    {{ busy() ? t('saving') : t('confirm') }}</button><button
+                    class="btn line"
+                    type="button"
+                    (click)="openId.set('')"
+                  >
+                    {{ t('close') }}
+                  </button>
+                </div>
+              </form>
+            }
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

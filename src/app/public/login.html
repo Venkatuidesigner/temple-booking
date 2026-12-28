@@ -1,0 +1,20 @@
+<app-page-head photo="hall" [heading]="t('loginTitle')" [line]="t('loginLine')" />
+<section class="band">
+  <div class="in narrow">
+    @if (denied() && auth.user(); as u) {
+      <p class="err" role="alert">{{ t('denied', role(u)) }}</p>
+    }
+    <ul class="people">
+      @for (u of users(); track u.id; let k = $index) {
+        <li [appReveal]="k">
+          <button type="button" (click)="enter(u)">
+            <app-avatar [name]="u.name" [photo]="u.photo" /><span class="who"
+              ><b>{{ u.name }}</b
+              ><small>{{ role(u) }}</small></span
+            ><app-icon name="arrow" />
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

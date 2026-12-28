@@ -1,0 +1,17 @@
+// The grid builds its own elements, so these rules have to reach past this component.
+:host {
+  display: block;
+
+  ::ng-deep ag-grid-angular {
+    display: block;
+    width: 100%;
+  }
+
+  // base.scss styles every input for large public forms; the page number box needs to stay small.
+  ::ng-deep input:not([type='checkbox'], [type='radio']) {
+    min-height: 30px;
+    padding-block: 2px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}

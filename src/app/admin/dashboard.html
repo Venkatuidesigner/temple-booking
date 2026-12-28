@@ -1,0 +1,247 @@
+<div class="d-flex flex-wrap align-items-center gap-2">
+  <h1 class="me-auto">{{ t('dashboard') }}</h1>
+  <nav class="d-flex flex-wrap gap-2" [attr.aria-label]="t('quick')">
+    @if (access.can('festivals')) {
+      <a class="btn btn-primary" routerLink="/admin/festivals"
+        ><app-icon name="plus" />{{ t('addFest') }}</a
+      >
+    }
+    @if (access.can('slots')) {
+      <a class="btn btn-outline-secondary" routerLink="/admin/slots"
+        ><app-icon name="clock" />{{ t('slots') }}</a
+      >
+    }
+    @if (access.can('notices')) {
+      <a class="btn btn-outline-secondary" routerLink="/admin/notices"
+        ><app-icon name="megaphone" />{{ t('addNotice') }}</a
+      >
+    }
+    @if (access.can('gate')) {
+      <a class="btn btn-outline-secondary" routerLink="/gate"
+        ><app-icon name="gate" />{{ t('gate') }}</a
+      >
+    }
+  </nav>
+</div>
+<div class="card card-body"><app-filter-bar [page]="this" /></div>
+<dl class="kpis row g-3">
+  @for (k of kpis(); track k[0]; let n = $index) {
+    <div class="col-6 col-xl-3">
+      <div class="card card-body h-100 position-relative">
+        <dt class="small text-body-secondary pe-4">{{ t($any(k[0])) }}</dt>
+        <dd class="fs-3 fw-semibold mb-0" [appCount]="k[1]"></dd>
+        <app-icon [name]="kpiIcon[k[0]]" />
+      </div>
+    </div>
+  }
+</dl>
+<section class="card card-body attn gap-2" [class.calm]="!pending() && !nearly().length">
+  <h2><app-icon name="bell" />{{ t('attention') }}</h2>
+  <ul>
+    @if (pending()) {
+      <li>
+        <a routerLink="/admin/bookings" [queryParams]="{ status: 'pending' }"
+          >{{ t('pendingN', pending()) }}<app-icon name="arrow"
+        /></a>
+      </li>
+    }
+    @for (s of nearly(); track s.id) {
+      <li>
+        <a routerLink="/admin/slots" [queryParams]="{ festival: s.festivalId, date: s.date }"
+          >{{
+            t(
+              'nearlyN',
+              festivalName(s.festivalId) + ', ' + i.shortDate(s.date) + ', ' + i.time(s.start),
+              s.pct
+            )
+          }}<app-icon name="arrow"
+        /></a>
+      </li>
+    }
+    @if (!pending() && !nearly().length) {
+      <li>{{ t('nothing') }}</li>
+    }
+  </ul>
+</section>
+<div class="row g-3">
+  <div class="col-12">
+    <section class="card card-body h-100 gap-2">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h2>{{ t('trend') }}</h2>
+          <p class="small text-body-secondary mb-0">
+            {{ t('total', trendTotal()) }} · {{ t('lastDays', range()) }}
+          </p>
+        </div>
+      </div>
+      <div
+        class="trend"
+        role="img"
+        [attr.aria-label]="t('trend') + ': ' + t('total', trendTotal())"
+      >
+        <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="trendfill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--s2)" stop-opacity=".32" />
+              <stop offset="1" stop-color="var(--s2)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path class="area" [attr.d]="trend().area" fill="url(#trendfill)" />
+          <path class="line" [attr.d]="trend().line" pathLength="1" />
+        </svg>
+        <p>
+          <span>{{ i.shortDate(daily()[0].date) }}</span><span>{{
+            i.shortDate(daily()[daily().length - 1].date)
+          }}</span>
+        </p>
+      </div>
+    </section>
+  </div>
+  <div class="col-12">
+    <section class="card card-body h-100 gap-2">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h2>{{ t('c_daily') }}</h2>
+          <p class="small text-body-secondary mb-0">{{ t('lastDays', range()) }}</p>
+        </div>
+        <div class="btn-group" role="group" [attr.aria-label]="t('date')">
+          @for (r of ranges; track r[0]) {
+            <button
+              class="btn btn-outline-secondary btn-sm"
+              type="button"
+              [class.active]="range() === r[0]"
+              [attr.aria-pressed]="range() === r[0]"
+              (click)="range.set(r[0])"
+            >
+              {{ t(r[1]) }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="cols" [class.dense]="range() > 14">
+        @for (d of daily(); track d.date) {
+          <div tabindex="0" [attr.data-tip]="i.shortDate(d.date) + ': ' + d.n">
+            <b>{{ d.n || '' }}</b><i [style.height.%]="d.h"></i><span>{{ i.day(d.date) }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+  <div class="col-12 col-lg-6">
+    <section class="card card-body h-100 gap-2">
+      <h2>{{ t('c_status') }}</h2>
+      <div class="donutwrap">
+        <div
+          class="donut"
+          [style.background]="statusRing()"
+          role="img"
+          [attr.aria-label]="t('c_status')"
+        >
+          <b [appCount]="rows().length"></b>
+        </div>
+        <ul class="keys">
+          @for (s of byStatus(); track s.status) {
+            <li>
+              <i [style.background]="s.color"></i><span>{{ t($any('s_' + s.status)) }}</span
+              ><b>{{ s.n }}</b>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+  </div>
+  <div class="col-12 col-lg-6">
+    <section class="card card-body h-100 gap-2">
+      <h2>{{ t('arrivalRate') }}</h2>
+      <div class="donutwrap">
+        <div
+          class="donut"
+          [style.background]="
+            'conic-gradient(var(--s2) ' +
+            arrival() +
+            '%, color-mix(in srgb, var(--s2) 16%, transparent) 0)'
+          "
+          role="img"
+          [attr.aria-label]="t('arrivalRate') + ' ' + arrival() + '%'"
+        >
+          <b>{{ arrival() }}%</b>
+        </div>
+      </div>
+      <p class="text-body-secondary text-center mb-0">{{ t('c_att') }}</p>
+    </section>
+  </div>
+  <div class="col-12 col-lg-6">
+    <section class="card card-body h-100 gap-2">
+      <h2>{{ t('c_fest') }}</h2>
+      @for (f of byFest(); track f.id) {
+        <div class="hbar" tabindex="0" [attr.data-tip]="f.name + ': ' + f.n">
+          <span>{{ f.name }}</span><i><i [style.width.%]="f.w"></i></i
+          ><b>{{ f.n.toLocaleString('en-IN') }}</b>
+        </div>
+      } @empty {
+        <p class="small text-body-secondary mb-0">{{ t('noData') }}</p>
+      }
+    </section>
+  </div>
+  <div class="col-12 col-lg-6">
+    <section class="card card-body h-100 gap-2">
+      <h2>{{ t('c_slot') }}</h2>
+      @for (s of bySlot(); track s.start) {
+        <div class="hbar" tabindex="0" [attr.data-tip]="i.slot(s) + ': ' + s.n + ' / ' + s.cap">
+          <span>{{ i.slot(s) }}</span><i class="track"
+            ><i [style.width.%]="(s.n / s.cap) * 100"></i></i
+          ><b>{{ s.n }} / {{ s.cap }}</b>
+        </div>
+      } @empty {
+        <p class="small text-body-secondary mb-0">{{ t('noData') }}</p>
+      }
+    </section>
+  </div>
+  <div class="col-12">
+    <section class="card card-body h-100 gap-2">
+      <h2>{{ t('c_att') }}</h2>
+      <p class="legend">
+        <span class="k1">{{ t('booked') }}</span><span class="k2">{{ t('came2') }}</span>
+      </p>
+      @for (s of attend(); track s.id) {
+        <div
+          class="hbar pair"
+          tabindex="0"
+          [attr.data-tip]="i.shortDate(s.date) + ', ' + i.slot(s) + ': ' + s.n + ' / ' + s.came"
+        >
+          <span>{{ i.shortDate(s.date) }}, {{ i.time(s.start) }}</span
+          ><i
+            ><i [style.width.%]="(s.n / attMax()) * 100"></i
+            ><i class="c2" [style.width.%]="(s.came / attMax()) * 100"></i></i
+          ><b>{{ s.n }} / {{ s.came }}</b>
+        </div>
+      } @empty {
+        <p class="small text-body-secondary mb-0">{{ t('noData') }}</p>
+      }
+    </section>
+  </div>
+  <div class="col-12">
+    <section class="card card-body h-100 gap-2">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2>{{ t('recentBk') }}</h2>
+        @if (access.can('bookings')) {
+          <a routerLink="/admin/bookings">{{ t('viewAll') }}</a>
+        }
+      </div>
+      <ul class="feed">
+        @for (x of recent(); track x.ref) {
+          <li>
+            <span class="avatar">{{ x.name.charAt(0) }}</span><span
+              ><b>{{ x.name }}</b
+              ><small
+                >{{ x.ref }}, {{ i.people(x.people) }}, {{ i.dateTime(x.createdAt) }}</small
+              ></span
+            ><span class="badge {{ x.status }}">{{ t($any('s_' + x.status)) }}</span>
+          </li>
+        } @empty {
+          <li class="small text-body-secondary mb-0">{{ t('noData') }}</li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+<label class="form-label" [for]="inputId()"
+  >{{ label() }}
+  @if (required()) {
+    <span class="star" aria-hidden="true">*</span>
+  }
+  @if (hint()) {
+    <small>{{ hint() }}</small>
+  }
+</label>
+<div class="box">
+  <span class="code" aria-hidden="true">+91</span>
+  <input
+    #box
+    class="form-control"
+    type="tel"
+    inputmode="numeric"
+    autocomplete="tel-national"
+    [placeholder]="shownPlaceholder()"
+    [id]="inputId()"
+    [name]="name()"
+    [disabled]="disabled()"
+    [attr.aria-required]="required() || null"
+    [attr.aria-invalid]="invalid()"
+    (input)="typed()"
+    (focus)="focused.set(true)"
+    (blur)="blurred()"
+  />
+</div>

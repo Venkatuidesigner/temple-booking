@@ -1,0 +1,42 @@
+<span class="form-label"
+  >{{ label() }}
+  @if (required()) {
+    <span class="star" role="img" [attr.aria-label]="i.t('mandatory')">*</span>
+  }
+  @if (hint()) {
+    <small>{{ hint() }}</small>
+  }
+</span>
+<label
+  class="drop"
+  [class.over]="over()"
+  [class.round]="round()"
+  (dragover)="dragged($event)"
+  (dragleave)="over.set(false)"
+  (drop)="dropped($event)"
+>
+  <input
+    #box
+    type="file"
+    [id]="inputId()"
+    [accept]="accept"
+    [disabled]="disabled() || reading()"
+    [attr.aria-label]="label() + ', ' + i.t(value() ? 'changePicture' : 'choosePicture')"
+    (change)="picked(box)"
+    (blur)="blurred()"
+  />
+  @if (value(); as image) {
+    <img [src]="image" alt="" />
+  }
+  <span class="ask"
+    ><app-icon name="picture" />{{
+      i.t(reading() ? 'saving' : value() ? 'changePicture' : 'choosePicture')
+    }}<small>{{ i.t('pictureTypes') }}</small></span
+  >
+</label>
+@if (value() && !required()) {
+  <button type="button" class="clear" (click)="clear()">{{ i.t('removePhoto') }}</button>
+}
+@if (failed()) {
+  <p class="problem" role="alert">{{ i.t('badPicture') }}</p>
+}

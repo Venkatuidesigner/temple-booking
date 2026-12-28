@@ -1,0 +1,118 @@
+<label class="form-label" [for]="inputId()" [id]="inputId() + '-label'"
+  >{{ label() }}
+  @if (required()) {
+    <span class="star" role="img" [attr.aria-label]="i.t('mandatory')">*</span>
+  }
+</label>
+<div class="box">
+  <button
+    #button
+    type="button"
+    class="form-control picker"
+    [class.wrong]="invalid()"
+    aria-haspopup="dialog"
+    [id]="inputId()"
+    [disabled]="disabled()"
+    [attr.popovertarget]="inputId() + '-panel'"
+    [attr.aria-labelledby]="inputId() + '-label ' + inputId()"
+    [attr.aria-describedby]="invalid() ? inputId() + '-error' : null"
+  >
+    <span [class.blank]="!text()">{{
+      text() || i.t(hasDate() ? 'pickDate' : 'pickTime')
+    }}</span><app-icon [name]="hasDate() ? 'calendar' : 'clock'" />
+  </button>
+</div>
+<div
+  #panel
+  class="panel"
+  popover="auto"
+  role="dialog"
+  [id]="inputId() + '-panel'"
+  [attr.aria-label]="label()"
+  (beforetoggle)="beforeToggle($event)"
+  (toggle)="toggled($event)"
+>
+  @if (open()) {
+    @if (hasDate()) {
+      <header>
+        <button type="button" [attr.aria-label]="i.t('prev')" (click)="move(-1)">
+          <app-icon name="back" />
+        </button>
+        <strong aria-live="polite">{{ title() }}</strong>
+        <button type="button" [attr.aria-label]="i.t('nextPg')" (click)="move(1)">
+          <app-icon name="arrow" />
+        </button>
+      </header>
+      <div class="week" aria-hidden="true">
+        @for (weekday of weekdays(); track $index) {
+          <span>{{ weekday }}</span>
+        }
+      </div>
+      <div class="days" role="group" [attr.aria-label]="title()" (keydown)="key($event)">
+        @for (day of days(); track day ?? $index) {
+          @if (day) {
+            <button
+              type="button"
+              [class.today]="day === today()"
+              [attr.aria-label]="i.date(day)"
+              [attr.aria-pressed]="day === date()"
+              [attr.aria-disabled]="taken().includes(day) || null"
+              [attr.title]="taken().includes(day) ? i.t('dateTaken') : null"
+              [tabIndex]="day === cursor() ? 0 : -1"
+              (click)="pickDate(day)"
+            >
+              {{ i.day(day) }}
+            </button>
+          } @else {
+            <span></span>
+          }
+        }
+      </div>
+    }
+    @if (hasTime()) {
+      <div class="times">
+        <div role="group" [attr.aria-label]="i.t('hour')">
+          @for (hour of hours; track hour) {
+            <button
+              type="button"
+              [attr.aria-pressed]="!!time() && clock().hour === hour"
+              (click)="pickTime({ hour })"
+            >
+              {{ hour }}
+            </button>
+          }
+        </div>
+        <div role="group" [attr.aria-label]="i.t('minute')">
+          @for (minute of minutes(); track minute) {
+            <button
+              type="button"
+              [attr.aria-pressed]="!!time() && clock().minute === minute"
+              (click)="pickTime({ minute })"
+            >
+              {{ minute < 10 ? '0' + minute : minute }}
+            </button>
+          }
+        </div>
+        <div role="group" [attr.aria-label]="i.t('amPm')">
+          <button
+            type="button"
+            [attr.aria-pressed]="!!time() && !clock().pm"
+            (click)="pickTime({ pm: false })"
+          >
+            {{ i.t('am') }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="!!time() && clock().pm"
+            (click)="pickTime({ pm: true })"
+          >
+            {{ i.t('pm') }}
+          </button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary finish" (click)="close()">
+        {{ i.t('finish') }}
+      </button>
+    }
+  }
+</div>

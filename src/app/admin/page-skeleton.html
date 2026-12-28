@@ -1,0 +1,15 @@
+@if (frame()) {
+  <div class="sk-side"></div>
+}
+<div class="sk-page">
+  @for (block of blocks(); track $index) {
+    <app-skeleton
+      [rows]="block.rows ?? 1"
+      [columns]="block.columns ?? 1"
+      [height]="block.height ?? '20px'"
+      [width]="block.width ?? '100%'"
+      [gap]="block.gap ?? '12px'"
+      [minWidth]="block.minWidth ?? '0px'"
+    />
+  }
+</div>

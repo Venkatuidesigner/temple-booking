@@ -1,0 +1,182 @@
+<aside [class.show]="open()">
+  <div class="who">
+    <app-brand />
+    <p>
+      <strong>{{ b(db.temple.name) }}</strong><span>{{ t('crumb') }}</span>
+    </p>
+  </div>
+  <nav class="nav nav-pills flex-column gap-1">
+    @for (link of links(); track link.path) {
+      <a
+        class="nav-link"
+        [routerLink]="link.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: link.path === '/admin' }"
+        [title]="t(link.label)"
+        (click)="open.set(false)"
+        ><app-icon [name]="link.icon" /><span>{{ t(link.label) }}</span></a
+      >
+    }
+    @if (settingsLinks().length) {
+      <button
+        class="nav-link"
+        type="button"
+        aria-controls="settingsMenu"
+        [class.current]="inSettings()"
+        [attr.aria-expanded]="settingsOpen()"
+        [title]="t('settings')"
+        (click)="settingsOpen.set(!settingsOpen())"
+      >
+        <app-icon name="gear" /><span class="flex-grow-1">{{ t('settings') }}</span
+        ><app-icon class="caret" name="down" />
+      </button>
+      <div class="submenu" id="settingsMenu" [hidden]="!settingsOpen()">
+        @for (link of settingsLinks(); track link.path) {
+          <a
+            class="nav-link"
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [title]="t(link.label)"
+            (click)="open.set(false)"
+            ><app-icon [name]="link.icon" /><span>{{ t(link.label) }}</span></a
+          >
+        }
+      </div>
+    }
+  </nav>
+  <div class="foot2">
+    @if (access.can('gate')) {
+      <a class="nav-link" routerLink="/gate" [title]="t('gate')"
+        ><app-icon name="gate" /><span>{{ t('gate') }}</span></a
+      >
+    }
+    <a class="nav-link" routerLink="/" [title]="t('website')"
+      ><app-icon name="globe" /><span>{{ t('website') }}</span></a
+    >
+    <button
+      class="nav-link collapse-side"
+      type="button"
+      (click)="toggleSide()"
+      [attr.aria-pressed]="narrow()"
+      [title]="t('collapse')"
+    >
+      <app-icon name="chevron" /><span>{{ t('collapse') }}</span>
+    </button>
+  </div>
+</aside>
+@if (open()) {
+  <button
+    class="shade"
+    type="button"
+    (click)="open.set(false)"
+    [attr.aria-label]="t('close')"
+  ></button>
+}
+<div class="work">
+  <header class="topbar">
+    <button
+      class="btn btn-outline-secondary menu-toggle"
+      type="button"
+      (click)="open.set(!open())"
+      [attr.aria-expanded]="open()"
+      [attr.aria-label]="t('menu')"
+    >
+      <app-icon name="menu" />
+    </button>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a [routerLink]="access.home()">{{ t('crumb') }}</a><span aria-hidden="true">/</span
+      ><b aria-current="page">{{ t(here()) }}</b>
+    </nav>
+    <div class="finder">
+      <app-text-field
+        #search
+        type="search"
+        inputId="gs"
+        [focusPlaceholder]="t('eg_findAll')"
+        icon="search"
+        autocomplete="off"
+        [placeholder]="t('findAll')"
+        [ariaLabel]="t('findAll')"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+        (keydown.enter)="first()"
+      />
+      @if (query().trim()) {
+        <div class="dropdown-menu show results">
+          @for (h of hits(); track h.title + h.note) {
+            <a
+              class="dropdown-item"
+              [routerLink]="h.path"
+              [queryParams]="h.query ?? {}"
+              (click)="query.set('')"
+              ><app-icon [name]="h.icon" /><span
+                ><b>{{ h.title }}</b
+                ><small>{{ h.note }}</small></span
+              ></a
+            >
+          } @empty {
+            <p class="dropdown-item-text text-body-secondary mb-0">{{ t('noMatch') }}</p>
+          }
+        </div>
+      }
+    </div>
+    <button class="btn btn-outline-secondary" type="button" (click)="i.toggle()">
+      {{ i.lang() === 'ta' ? 'EN' : 'த'
+      }}<span class="d-none">{{ i.lang() === 'ta' ? 'English' : 'தமிழ்' }}</span>
+    </button>
+    <details class="menuwrap" #bell>
+      <summary class="btn btn-outline-secondary" [attr.aria-label]="t('notifications')">
+        <app-icon name="bell" />
+        @if (count()) {
+          <b class="count">{{ count() }}</b>
+        }
+      </summary>
+      <div class="dropdown-menu show" (click)="bell.open = false">
+        <h2 class="dropdown-header">{{ t('notifications') }}</h2>
+        @if (pending()) {
+          <a
+            class="dropdown-item"
+            routerLink="/admin/bookings"
+            [queryParams]="{ status: 'pending' }"
+            ><app-icon name="ticket" />{{ t('pendingN', pending()) }}</a
+          >
+        }
+        @for (n of urgent(); track n.id) {
+          <a class="dropdown-item" routerLink="/admin/notices"
+            ><app-icon name="alert" />{{ b(n.text) }}</a
+          >
+        }
+        @if (!count()) {
+          <p class="dropdown-item-text text-body-secondary mb-0">{{ t('nothing') }}</p>
+        }
+      </div>
+    </details>
+    <details class="menuwrap" #profile>
+      <summary class="profile" [attr.aria-label]="t('profile')">
+        <app-avatar [name]="me()?.name ?? ''" [photo]="me()?.photo" /><span class="who-name"
+          ><b>{{ me()?.name }}</b
+          ><small>{{ role() }}</small></span
+        ><app-icon name="down" />
+      </summary>
+      <div class="dropdown-menu show" (click)="profile.open = false">
+        @if (access.can('settings')) {
+          <a class="dropdown-item" routerLink="/admin/settings"
+            ><app-icon name="gear" />{{ t('settings') }}</a
+          >
+        }
+        <a class="dropdown-item" routerLink="/"><app-icon name="globe" />{{ t('website') }}</a
+        ><button class="dropdown-item" type="button" (click)="out()">
+          <app-icon name="logout" />{{ t('signOut') }}
+        </button>
+      </div>
+    </details>
+  </header>
+  <main [class.page-loading]="page.active()">
+    @if (page.active()) {
+      <app-page-skeleton [blocks]="page.blocks()" />
+    }
+    <router-outlet />
+    <p class="sampleline">{{ t('sample', i.dateTime(api.now())) }}</p>
+  </main>
+</div>

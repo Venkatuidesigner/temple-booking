@@ -1,0 +1,11 @@
+@if (loadingAdmin()) {
+  <app-page-skeleton [blocks]="page.blocks()" [frame]="true" />
+} @else if (!api.db()) {
+  <div class="boot" role="status">
+    <p>{{ i.t(api.failed() ? 'loadFail' : 'loading') }}</p>
+  </div>
+}
+@if (api.db()) {
+  <router-outlet />
+}
+<div class="toast" role="status" [class.on]="toast.text()">{{ toast.text() }}</div>

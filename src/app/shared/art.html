@@ -1,0 +1,6 @@
+@if (picture(); as p) {
+  <img [src]="p.src" alt="" loading="lazy" decoding="async" />
+  @if (p.credit) {
+    <small>{{ p.credit }}</small>
+  }
+}

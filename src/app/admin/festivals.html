@@ -1,0 +1,184 @@
+<div class="d-flex flex-wrap align-items-center gap-2">
+  <h1 class="me-auto">{{ t('festivals') }}</h1>
+  <button class="btn btn-primary" type="button" (click)="open()">
+    <app-icon name="plus" />{{ t('addFest') }}
+  </button>
+</div>
+<app-data-grid [rows]="rows()" [columns]="columns()" [rowKey]="rowKey" />
+<app-drawer #panel [heading]="t(isNew() ? 'addFest' : 'editFest')">
+  @if (d(); as f) {
+    <form class="offcanvas-body" novalidate (ngSubmit)="save()">
+      <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+      <fieldset>
+        <legend>{{ t('basics') }}</legend>
+        <div class="row g-3">
+          <app-text-field
+            class="col-12 col-sm-6"
+            [label]="t('nameTa')"
+            inputId="nt"
+            required
+            [placeholder]="t('ph_festTa')"
+            [focusPlaceholder]="t('eg_festTa')"
+            name="nt"
+            lang="ta"
+            [(ngModel)]="f.name.ta"
+          /><app-text-field
+            class="col-12 col-sm-6"
+            [label]="t('nameEn')"
+            inputId="ne"
+            required
+            [placeholder]="t('ph_festEn')"
+            [focusPlaceholder]="t('eg_festEn')"
+            name="ne"
+            lang="en"
+            [(ngModel)]="f.name.en"
+          />
+        </div>
+        <p class="text-body-secondary mb-0">{{ t('picture') }}</p>
+        <app-radio-group class="arts" name="ar" [label]="t('picture')" [(ngModel)]="f.art">
+          @for (picture of db.pictures; track picture.id) {
+            <label appRadio [value]="picture.id"
+              ><app-art [type]="picture.id" />{{ b(picture.name) }}</label
+            >
+          }
+        </app-radio-group>
+        <p class="text-body-secondary small mb-0">{{ t('morePictures') }}</p>
+        <div class="row g-3">
+          <app-checkbox
+            class="col-12 col-sm-6"
+            [label]="t('published')"
+            name="pub"
+            [ngModel]="f.status === 'published'"
+            (ngModelChange)="f.status = $event ? 'published' : 'draft'"
+          /><app-checkbox
+            class="col-12 col-sm-6"
+            [label]="t('needsAppr')"
+            name="ap"
+            [(ngModel)]="f.needsApproval"
+          />
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{{ t('descriptions') }}</legend>
+        <div class="row g-3">
+          <app-text-field
+            class="col-12 col-sm-6"
+            [label]="t('descTa')"
+            inputId="dt"
+            [placeholder]="t('ph_descTa')"
+            [focusPlaceholder]="t('eg_descTa')"
+            name="dt"
+            rows="3"
+            [(ngModel)]="f.desc.ta"
+          /><app-text-field
+            class="col-12 col-sm-6"
+            [label]="t('descEn')"
+            inputId="de"
+            [placeholder]="t('ph_descEn')"
+            [focusPlaceholder]="t('eg_descEn')"
+            name="de"
+            rows="3"
+            [(ngModel)]="f.desc.en"
+          />
+          <app-text-field
+            class="col-12 col-sm-6"
+            [label]="t('actTa')"
+            inputId="at"
+            [placeholder]="t('ph_actTa')"
+            [focusPlaceholder]="t('eg_actTa')"
+            name="at"
+            rows="3"
+            [(ngModel)]="actTa"
+          /><app-text-field
+            class="col-12 col-sm-6"
+            [label]="t('actEn')"
+            inputId="ae"
+            [placeholder]="t('ph_actEn')"
+            [focusPlaceholder]="t('eg_actEn')"
+            name="ae"
+            rows="3"
+            [(ngModel)]="actEn"
+          />
+          <app-text-field
+            class="col-12 col-sm-6"
+            [label]="t('noteTa')"
+            inputId="it"
+            [placeholder]="t('ph_instrTa')"
+            [focusPlaceholder]="t('eg_instrTa')"
+            name="it"
+            rows="2"
+            [(ngModel)]="f.instructions.ta"
+          /><app-text-field
+            class="col-12 col-sm-6"
+            [label]="t('noteEn')"
+            inputId="ie"
+            [placeholder]="t('ph_instrEn')"
+            [focusPlaceholder]="t('eg_instrEn')"
+            name="ie"
+            rows="2"
+            [(ngModel)]="f.instructions.en"
+          />
+        </div>
+      </fieldset>
+      <h3>{{ t('timings') }}</h3>
+      @for (x of f.dates; track $index) {
+        <div class="d-flex flex-wrap align-items-end gap-2">
+          <app-date-field
+            [label]="t('date')"
+            [name]="'da' + $index"
+            [inputId]="'da' + $index"
+            required
+            [taken]="otherDates(f, $index)"
+            [invalid]="isRepeated(f, $index)"
+            [(ngModel)]="x.date"
+          /><app-date-field
+            [label]="t('closesAt')"
+            mode="datetime"
+            [name]="'cl' + $index"
+            [inputId]="'cl' + $index"
+            required
+            [(ngModel)]="x.closesAt"
+          /><app-checkbox
+            [label]="t('bookable')"
+            [name]="'op' + $index"
+            [(ngModel)]="x.open"
+          /><button
+            class="btn btn-outline-secondary"
+            type="button"
+            (click)="f.dates.splice($index, 1)"
+          >
+            {{ t('remove') }}
+          </button>
+          @if (isRepeated(f, $index)) {
+            <p
+              class="w-100 mb-0 small text-danger-emphasis"
+              role="alert"
+              [id]="'da' + $index + '-error'"
+            >
+              {{ t('dateTaken') }}
+            </p>
+          }
+        </div>
+      }
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        (click)="f.dates.push({ date: '', open: false, closesAt: '' })"
+      >
+        {{ t('addDate') }}
+      </button>
+      @if (error()) {
+        <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+      }
+      <div class="drawer-foot d-flex justify-content-end gap-2">
+        <button class="btn btn-primary" [appLoading]="busy()">{{ t('save') }}</button><button
+          class="btn btn-outline-secondary"
+          type="button"
+          (click)="panel.close()"
+        >
+          {{ t('close') }}
+        </button>
+      </div>
+    </form>
+  }
+</app-drawer>

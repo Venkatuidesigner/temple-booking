@@ -1,22 +1,26 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Toast } from './core/base';
 import { I18n } from './core/i18n';
+import { PageLoading } from './core/page-loading';
 import { TempleApi } from './core/temple-api';
+import { PageSkeleton } from './admin/page-skeleton';
 
 @Component({
-  selector: 'app-root', imports: [RouterOutlet], changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (api.db()) { <router-outlet /> }
-    @else {
-      <div class="boot" role="status">
-        <p>{{ i.t(api.failed() ? 'loadFail' : 'loading') }}</p>
-        @if (!api.failed()) { <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div> }
-      </div>
-    }
-    <div class="toast" role="status" [class.on]="toast.text()">{{ toast.text() }}</div>`,
+  selector: 'app-root',
+  imports: [RouterOutlet, PageSkeleton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.page-loading]': 'loadingAdmin()' },
+  templateUrl: './app.html',
 })
 export class App {
-  api = inject(TempleApi); i = inject(I18n); toast = inject(Toast);
-  constructor() { void this.api.load(); }
+  api = inject(TempleApi);
+  i = inject(I18n);
+  toast = inject(Toast);
+  page = inject(PageLoading);
+  /** Coming from another part of the site, the admin menu is not there yet either. */
+  loadingAdmin = computed(() => !this.api.failed() && this.page.active() && !this.page.inAdmin());
+  constructor() {
+    void this.api.load();
+  }
 }

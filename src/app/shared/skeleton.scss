@@ -1,0 +1,16 @@
+:host {
+  // The exact share of one column. Wraps to fewer columns when that is below --min.
+  --share: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns) - 0.1px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--min), var(--share))), 1fr));
+  gap: var(--gap);
+  max-width: 100%;
+}
+
+i {
+  height: var(--height);
+  border-radius: var(--r-sm);
+  background: linear-gradient(100deg, var(--tint) 40%, var(--card) 50%, var(--tint) 60%) 0 0/200%
+    100%;
+  animation: shimmer 1.3s linear infinite;
+}

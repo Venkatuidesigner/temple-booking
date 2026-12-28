@@ -1,0 +1,522 @@
+// Points Bootstrap's variables at the app's colour tokens, so dark mode follows the rest of the app.
+.admin {
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--card);
+  --bs-emphasis-color: var(--ink);
+  --bs-emphasis-color-rgb: 127, 127, 127;
+  --bs-secondary-color: var(--soft);
+  --bs-secondary-bg: var(--tint);
+  --bs-tertiary-bg: var(--tint);
+  --bs-border-color: var(--line);
+  --bs-border-color-translucent: var(--line);
+  --bs-link-color: var(--main);
+  --bs-success-bg-subtle: var(--okbg);
+  --bs-success-text-emphasis: var(--ok);
+  --bs-warning-bg-subtle: var(--waitbg);
+  --bs-warning-text-emphasis: var(--wait);
+  --bs-danger-bg-subtle: var(--nobg);
+  --bs-danger-text-emphasis: var(--no);
+  --bs-danger-border-subtle: var(--no);
+
+  // base.scss uses .row for a simple flex line; inside the admin area it is Bootstrap's grid.
+  .row {
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .btn {
+    --bs-btn-font-size: 14px;
+    --bs-btn-font-weight: 600;
+    gap: 8px;
+    min-height: 38px;
+
+    // The shine and lift belong to the public site.
+    &::after {
+      content: none;
+    }
+
+    &:hover:not(:disabled) {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+
+  .btn-sm {
+    --bs-btn-font-size: 13px;
+    min-height: 32px;
+  }
+
+  .btn-primary {
+    --bs-btn-color: var(--onfill);
+    --bs-btn-bg: var(--fill);
+    --bs-btn-border-color: var(--fill);
+    --bs-btn-hover-color: var(--onfill);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--fill) 85%, var(--gold));
+    --bs-btn-hover-border-color: var(--gold);
+    --bs-btn-active-color: var(--onfill);
+    --bs-btn-active-bg: var(--fill);
+    --bs-btn-active-border-color: var(--gold);
+    --bs-btn-disabled-color: var(--onfill);
+    --bs-btn-disabled-bg: var(--fill);
+    --bs-btn-disabled-border-color: var(--fill);
+  }
+
+  .btn-outline-secondary {
+    --bs-btn-color: var(--ink);
+    --bs-btn-bg: var(--card);
+    --bs-btn-border-color: var(--line);
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-bg: var(--tint);
+    --bs-btn-hover-border-color: var(--gold);
+    --bs-btn-active-color: #f7f5ef;
+    --bs-btn-active-bg: var(--indigo);
+    --bs-btn-active-border-color: var(--indigo);
+    --bs-btn-disabled-color: var(--soft);
+    --bs-btn-disabled-border-color: var(--line);
+  }
+
+  .card {
+    --bs-card-border-radius: var(--r-md);
+    --bs-card-inner-border-radius: var(--r-md);
+    box-shadow: var(--sh-1);
+  }
+
+  .form-label {
+    display: block;
+    margin: 0;
+    color: var(--soft);
+    font-size: 12.5px;
+    font-weight: 600;
+
+    > .form-control {
+      margin-top: 4px;
+    }
+  }
+
+  .form-control {
+    min-height: 40px;
+    font-size: 14.5px;
+    font-weight: 400;
+  }
+
+  .form-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    margin: 0;
+    cursor: pointer;
+
+    .form-check-input {
+      margin-top: 0;
+    }
+  }
+
+  .form-check-input:checked {
+    background-color: var(--fill);
+    border-color: var(--fill);
+  }
+
+  .table {
+    font-size: 14px;
+
+    th {
+      color: var(--soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    > :not(caption) > * > * {
+      padding: 11px 14px;
+    }
+  }
+
+  .dropdown-menu {
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(320px, calc(100vw - 32px));
+    max-height: 70vh;
+    overflow: auto;
+    box-shadow: var(--sh-2);
+    animation: rise 0.2s var(--ease);
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: normal;
+
+    app-icon {
+      color: var(--accent);
+    }
+  }
+
+  // Status badges share their names with the booking statuses.
+  .badge {
+    font-size: 12.5px;
+    color: var(--bs-warning-text-emphasis);
+    background: var(--bs-warning-bg-subtle);
+
+    &.confirmed,
+    &.checkedin {
+      color: var(--bs-success-text-emphasis);
+      background: var(--bs-success-bg-subtle);
+    }
+
+    &.cancelled,
+    &.rejected {
+      color: var(--bs-danger-text-emphasis);
+      background: var(--bs-danger-bg-subtle);
+    }
+  }
+
+  // Sidebar links
+  aside {
+    --bs-nav-link-color: rgb(247 245 239 / 0.76);
+    --bs-nav-link-hover-color: #fff;
+    --bs-nav-pills-link-active-bg: var(--navy);
+    --bs-nav-pills-link-active-color: #fff;
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 42px;
+      white-space: nowrap;
+      border: 0;
+      background-color: transparent;
+
+      app-icon {
+        --icon: 19px;
+      }
+
+      &:hover {
+        background-color: rgb(247 245 239 / 0.07);
+      }
+
+      &.active {
+        background-color: var(--navy);
+        box-shadow: inset 2px 0 var(--gold);
+
+        app-icon {
+          color: var(--gold);
+        }
+      }
+    }
+  }
+
+  // Table heading buttons used for sorting
+  th button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    app-icon {
+      --icon: 14px;
+      opacity: 0.45;
+    }
+
+    &.on {
+      color: var(--ink);
+
+      app-icon {
+        opacity: 1;
+      }
+
+      &:not(.desc) app-icon {
+        rotate: 180deg;
+      }
+    }
+  }
+
+  .kpis app-icon {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    --icon: 18px;
+    color: var(--accent);
+  }
+
+  .slotcard {
+    border-left-width: 3px;
+    border-left-color: var(--ok);
+  }
+}
+
+// Pieces whose class names changed with the move to Bootstrap.
+.admin {
+  h1,
+  h2 {
+    margin-bottom: 0;
+  }
+
+  dl {
+    margin-bottom: 0;
+  }
+
+  .collapse-side app-icon {
+    transition: rotate var(--t) var(--ease);
+  }
+
+  &.narrow-side .collapse-side app-icon {
+    rotate: 180deg;
+  }
+
+  .results {
+    right: auto;
+    left: 0;
+    width: 100%;
+    min-width: min(340px, calc(100vw - 32px));
+
+    small {
+      display: block;
+      color: var(--soft);
+    }
+  }
+
+  .profile {
+    color: var(--ink);
+  }
+
+  .statuschips .btn.active .badge {
+    color: var(--indigo);
+    background: var(--gold);
+  }
+
+  .datechips a.shut > span {
+    color: var(--no);
+  }
+
+  @media (max-width: 1150px) {
+    .who-name {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .collapse-side {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .results {
+      min-width: 0;
+    }
+  }
+}
+
+// Fixes for leaving out Bootstrap's reboot, and for base.scss rules meant for the public site.
+.admin {
+  // Row gap instead of negative margins, so cards keep the normal page spacing.
+  .row.row {
+    --bs-gutter-y: 0;
+    row-gap: 16px;
+  }
+
+  table {
+    border-collapse: collapse;
+
+    :is(thead, tbody, tr, th, td) {
+      border-color: inherit;
+      border-style: solid;
+      border-width: 0;
+    }
+
+    th {
+      text-align: left;
+
+      &.text-end {
+        text-align: right;
+      }
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .attn li a,
+  .rowlinks a {
+    gap: 8px;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .card.attn {
+    border-left: 2px solid var(--gold);
+
+    &.calm {
+      border-left-color: var(--ok);
+    }
+  }
+
+  .noticelist .card.urgent {
+    border-left: 3px solid var(--no);
+  }
+
+  .festcard app-art {
+    width: 100%;
+  }
+
+  aside {
+    .nav {
+      --bs-nav-link-color: rgb(247 245 239 / 0.76);
+      --bs-nav-link-hover-color: #fff;
+    }
+
+    .nav-link {
+      padding: 8px 15px;
+      color: rgb(247 245 239 / 0.76);
+      text-align: left;
+      text-decoration: none;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+
+      &:hover,
+      &.active {
+        color: #fff;
+      }
+    }
+  }
+}
+
+.admin {
+  // A grid row sits the same distance below its neighbour as any other block.
+  main > * + .row.row,
+  main > :not(router-outlet) > * + .row.row {
+    margin-top: 16px;
+  }
+
+  // Shown only when the sidebar becomes a drawer.
+  .btn.menu-toggle {
+    display: none;
+
+    @media (max-width: 900px) {
+      display: inline-flex;
+    }
+  }
+}
+
+.admin {
+  // Status column in the data grid.
+  .status {
+    font-weight: 600;
+    color: var(--wait);
+
+    &.confirmed,
+    &.checkedin {
+      color: var(--ok);
+    }
+
+    &.cancelled,
+    &.rejected {
+      color: var(--no);
+    }
+  }
+
+  // Bootstrap off-canvas panel on a native <dialog>, which brings focus trapping and Escape.
+  main dialog.offcanvas {
+    --bs-offcanvas-width: 50vw;
+    --bs-offcanvas-bg: var(--card);
+    --bs-offcanvas-color: var(--ink);
+    --bs-offcanvas-padding-x: 20px;
+    --bs-offcanvas-padding-y: 16px;
+    width: var(--bs-offcanvas-width);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+    opacity: 1;
+    transform: none;
+
+    // Half of a small screen is too narrow for the form.
+    @media (max-width: 991px) {
+      --bs-offcanvas-width: min(720px, 100vw);
+    }
+
+    &:not([open]) {
+      display: none;
+    }
+
+    &[open] {
+      visibility: visible;
+      animation: drawer-in 0.25s var(--ease);
+    }
+
+    > * + * {
+      margin-top: 0;
+    }
+
+    .offcanvas-header {
+      flex: none;
+    }
+
+    .btn-close {
+      flex: none;
+      cursor: pointer;
+    }
+
+    .offcanvas-body > * + * {
+      margin-top: 16px;
+    }
+
+    .drawer-foot {
+      position: sticky;
+      bottom: -16px;
+      margin: 16px -20px -16px;
+      padding: 12px 20px;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .btn-close {
+      filter: invert(1) grayscale(1);
+    }
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+.admin {
+  // Fields made with the shared form components.
+  .field .form-control {
+    margin-top: 0;
+  }
+
+  .field .form-label + .box {
+    margin-top: 4px;
+  }
+
+  .field small {
+    font-size: inherit;
+  }
+
+  .tick {
+    min-height: 40px;
+  }
+}

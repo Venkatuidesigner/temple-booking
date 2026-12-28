@@ -1,0 +1,214 @@
+<div class="d-flex flex-wrap align-items-center gap-2">
+  <h1 class="me-auto">{{ t('slots') }}</h1>
+  <button class="btn btn-primary" type="button" [disabled]="!day()" (click)="open()">
+    <app-icon name="plus" />{{ t('addSlot') }}
+  </button>
+</div>
+<div class="card card-body">
+  <div class="filters row g-2">
+    <app-select-field
+      class="col-12 col-sm-6"
+      [label]="t('festival')"
+      inputId="sf"
+      [options]="festivalOptions()"
+      [ngModel]="fest()"
+      (ngModelChange)="pickFest($event)"
+    />
+    <app-select-field
+      class="col-12 col-sm-6"
+      [label]="t('date')"
+      inputId="sd"
+      [options]="dateOptions()"
+      [(ngModel)]="date"
+    />
+  </div>
+</div>
+@if (day(); as d) {
+  <section class="card card-body gap-3">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <h2 class="me-auto">{{ i.date(d.date) }}</h2>
+      <span class="badge {{ d.open ? 'confirmed' : 'cancelled' }}">{{
+        d.open ? t('bookable') : t('closed')
+      }}</span>
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        [appLoading]="busy()"
+        (click)="toggleDay()"
+      >
+        {{ t(d.open ? 'closeDay' : 'openDay') }}
+      </button>
+      @if (d.open) {
+        <button class="btn btn-danger" type="button" (click)="ask()">{{ t('stop') }}</button>
+      }
+    </div>
+    @if (error() && !draft()) {
+      <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+    }
+    <div class="daysum">
+      <p>
+        <b>{{ totals().booked }}</b> / {{ totals().capacity }} {{ t('booked') }}
+      </p>
+      <i class="meter"><i [style.width.%]="totals().pct"></i></i>
+    </div>
+    <ul class="slotgrid row g-3">
+      @for (s of rows(); track s.id; let k = $index) {
+        <li class="col-12 col-md-6 col-xl-4">
+          <div class="card card-body slotcard h-100 gap-3 {{ s.state }}" [appReveal]="k">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <h3>
+                <app-icon
+                  [name]="s.start < '09:00' ? 'sunrise' : s.start < '17:00' ? 'sun' : 'moon'"
+                />{{ i.slot(s) }}
+              </h3>
+              <span
+                class="badge {{
+                  s.state === 'open' ? 'confirmed' : s.state === 'full' ? 'pending' : 'cancelled'
+                }}"
+                >{{ t(s.state) }}</span
+              >
+            </div>
+            <div class="gauge">
+              <div
+                class="donut"
+                [style.background]="
+                  'conic-gradient(var(--s1) ' +
+                  (s.booked / s.capacity) * 100 +
+                  '%, color-mix(in srgb, var(--s1) 14%, transparent) 0)'
+                "
+              >
+                <b>{{ pct(s.booked, s.capacity) }}%</b>
+              </div>
+              <dl>
+                <div>
+                  <dt>{{ t('booked') }}</dt>
+                  <dd>{{ s.booked }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('capacity') }}</dt>
+                  <dd>{{ s.capacity }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('leftH') }}</dt>
+                  <dd>{{ s.capacity - s.booked }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('walkins') }}</dt>
+                  <dd>{{ s.walkIns }} / {{ s.walkInQuota }}</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-outline-secondary" type="button" (click)="open(s)">
+                <app-icon name="edit" />{{ t('edit') }}</button
+              ><button
+                class="btn btn-outline-secondary"
+                type="button"
+                [appLoading]="busy()"
+                (click)="toggle(s)"
+              >
+                {{ t(s.open ? 'closeSlot' : 'reopen') }}
+              </button>
+            </div>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty col-12"><app-icon name="clock" />{{ t('noData') }}</li>
+      }
+    </ul>
+  </section>
+}
+<dialog #dlg (close)="draft.set(null); error.set('')">
+  @if (draft(); as s) {
+    <form novalidate (ngSubmit)="save()">
+      <h2>{{ t(isNew() ? 'addSlot' : 'editSlot') }}</h2>
+      <p class="text-body-secondary mb-0">{{ i.date(date()) }}</p>
+      <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+      <div class="row g-3">
+        <app-date-field
+          class="col-12 col-sm-6"
+          [label]="t('from')"
+          mode="time"
+          inputId="s1"
+          required
+          name="s1"
+          [(ngModel)]="s.start"
+        /><app-date-field
+          class="col-12 col-sm-6"
+          [label]="t('to')"
+          mode="time"
+          inputId="s2"
+          required
+          name="s2"
+          [(ngModel)]="s.end"
+        /><app-text-field
+          class="col-12 col-sm-6"
+          [label]="t('capacity')"
+          type="number"
+          min="1"
+          inputId="s3"
+          required
+          [placeholder]="t('ph_capacity')"
+          [focusPlaceholder]="t('eg_capacity')"
+          name="s3"
+          [(ngModel)]="s.capacity"
+        /><app-text-field
+          class="col-12 col-sm-6"
+          [label]="t('quota')"
+          type="number"
+          min="0"
+          inputId="s4"
+          required
+          [placeholder]="t('ph_quota')"
+          [focusPlaceholder]="t('eg_quota')"
+          name="s4"
+          [(ngModel)]="s.walkInQuota"
+        />
+      </div>
+      @if (error()) {
+        <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" [appLoading]="busy()">{{ t('save') }}</button><button
+          class="btn btn-outline-secondary"
+          type="button"
+          (click)="dlg.close()"
+        >
+          {{ t('close') }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>
+<dialog #stop>
+  <h2>{{ t('stop') }}</h2>
+  <p>{{ t('stopLine', date() ? i.date(date()) : '') }}</p>
+  <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+  <app-text-field
+    [label]="t('textTa')"
+    inputId="e1"
+    required
+    [placeholder]="t('ph_noticeTa')"
+    [focusPlaceholder]="t('eg_noticeTa')"
+    rows="2"
+    [(ngModel)]="ta"
+  /><app-text-field
+    [label]="t('textEn')"
+    inputId="e2"
+    required
+    [placeholder]="t('ph_noticeEn')"
+    [focusPlaceholder]="t('eg_noticeEn')"
+    rows="2"
+    [(ngModel)]="en"
+  />
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-danger" type="button" [appLoading]="busy()" (click)="doStop()">
+      {{ t('stop') }}</button><button
+      class="btn btn-outline-secondary"
+      type="button"
+      (click)="stop.close()"
+    >
+      {{ t('close') }}
+    </button>
+  </div>
+</dialog>

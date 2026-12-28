@@ -1,0 +1,10 @@
+<img [src]="url()" alt="" decoding="async" />
+<div class="in">
+  <i class="rule"></i>
+  <h1 tabindex="-1">{{ heading() }}</h1>
+  @if (line()) {
+    <p>{{ line() }}</p>
+  }
+  <ng-content />
+</div>
+<small>© {{ credit().by }} · {{ credit().licence }}</small>

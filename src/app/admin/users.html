@@ -1,0 +1,85 @@
+<div class="d-flex flex-wrap align-items-center gap-2">
+  <h1 class="me-auto">{{ t('users') }}</h1>
+  @if (roles().length) {
+    <button class="btn btn-primary" type="button" (click)="open()">
+      <app-icon name="plus" />{{ t('addUser') }}
+    </button>
+  }
+</div>
+@if (error() && !draft()) {
+  <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+}
+<div class="card card-body">
+  <div class="filters row g-2 align-items-end">
+    <app-text-field
+      class="col-12 col-lg-5"
+      type="search"
+      icon="search"
+      [label]="t('name')"
+      inputId="fn"
+      [placeholder]="t('ph_find')"
+      [focusPlaceholder]="t('eg_name')"
+      name="fn"
+      [(ngModel)]="nameFilter"
+    />
+    <app-select-field
+      class="col-12 col-sm-6 col-lg-4"
+      [label]="t('role')"
+      inputId="fr"
+      name="fr"
+      [options]="roleChoices()"
+      [(ngModel)]="roleFilter"
+    />
+    <app-checkbox
+      class="col-12 col-sm-6 col-lg-3"
+      [label]="t('showAllUsers')"
+      name="fa"
+      [(ngModel)]="showAll"
+    />
+  </div>
+</div>
+<app-data-grid [rows]="rows()" [columns]="columns()" [rowKey]="rowKey" />
+<app-drawer #panel [heading]="t(isNew() ? 'addUser' : 'editUser')" (closed)="closed()">
+  @if (draft(); as user) {
+    <form class="offcanvas-body" novalidate (ngSubmit)="save()">
+      <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+      <app-image-field
+        [label]="t('userPhoto')"
+        [hint]="t('optional')"
+        inputId="up"
+        round
+        name="up"
+        [(ngModel)]="user.photo"
+      />
+      <app-text-field
+        [label]="t('name')"
+        inputId="un"
+        required
+        maxlength="80"
+        [placeholder]="t('ph_name')"
+        [focusPlaceholder]="t('eg_name')"
+        name="un"
+        [(ngModel)]="user.name"
+      />
+      @if (user.role !== 'super' && (isNew() || may(user))) {
+        <app-select-field
+          [label]="t('role')"
+          inputId="ur"
+          required
+          name="ur"
+          [options]="roles()"
+          [(ngModel)]="user.role"
+        />
+      }
+      @if (error()) {
+        <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+      }
+      <div class="drawer-foot d-flex justify-content-end gap-2">
+        <button class="btn btn-primary" [appLoading]="busy()">{{ t('save') }}</button>
+        <button class="btn btn-outline-secondary" type="button" (click)="panel.close()">
+          {{ t('close') }}
+        </button>
+      </div>
+    </form>
+  }
+</app-drawer>

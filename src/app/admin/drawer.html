@@ -1,0 +1,18 @@
+<dialog
+  #dialog
+  class="offcanvas offcanvas-end show"
+  [attr.aria-labelledby]="titleId"
+  (click)="closeOnBackdrop($event)"
+  (close)="closed.emit()"
+>
+  <div class="offcanvas-header border-bottom">
+    <h2 class="offcanvas-title" [id]="titleId">{{ heading() }}</h2>
+    <button
+      type="button"
+      class="btn-close"
+      [attr.aria-label]="i.t('close')"
+      (click)="close()"
+    ></button>
+  </div>
+  <ng-content />
+</dialog>

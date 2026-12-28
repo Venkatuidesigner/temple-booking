@@ -1,0 +1,122 @@
+<div class="d-flex flex-wrap align-items-center gap-2">
+  <h1 class="me-auto">{{ t('pictures') }}</h1>
+  <button class="btn btn-primary" type="button" (click)="open()">
+    <app-icon name="plus" />{{ t('addPicture') }}
+  </button>
+</div>
+<p class="text-body-secondary mb-0">{{ t('picturesLine') }}</p>
+<ul class="picturegrid">
+  @for (picture of list(); track picture.id) {
+    <li class="card">
+      <app-art [type]="picture.id" />
+      <div class="card-body">
+        <h2>{{ b(picture.name) }}</h2>
+        <p class="text-body-secondary mb-0">
+          {{ picture.usedBy ? t('usedBy', picture.usedBy) : t('notUsed') }}
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            [attr.aria-label]="t('edit') + ': ' + b(picture.name)"
+            (click)="open(picture.id)"
+          >
+            <app-icon name="edit" />{{ t('edit') }}
+          </button>
+          @if (!picture.usedBy) {
+            <button
+              class="btn btn-outline-secondary btn-sm"
+              type="button"
+              [attr.aria-label]="t('remove') + ': ' + b(picture.name)"
+              (click)="askRemove(picture)"
+            >
+              {{ t('remove') }}
+            </button>
+          }
+        </div>
+      </div>
+    </li>
+  } @empty {
+    <li class="empty"><app-icon name="picture" />{{ t('noPictures') }}</li>
+  }
+</ul>
+<app-drawer
+  #panel
+  [heading]="t(isNew() ? 'addPicture' : 'editPicture')"
+  (closed)="draft.set(null); error.set('')"
+>
+  @if (draft(); as picture) {
+    <form class="offcanvas-body" novalidate (ngSubmit)="save()">
+      <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+      <app-image-field
+        [label]="t('picture')"
+        inputId="pi"
+        required
+        name="pi"
+        [(ngModel)]="picture.src"
+      />
+      <div class="row g-3">
+        <app-text-field
+          class="col-12 col-sm-6"
+          [label]="t('nameTa')"
+          inputId="pt"
+          required
+          name="pt"
+          lang="ta"
+          maxlength="60"
+          [placeholder]="t('ph_festTa')"
+          [focusPlaceholder]="t('eg_pictureTa')"
+          [(ngModel)]="picture.name.ta"
+        />
+        <app-text-field
+          class="col-12 col-sm-6"
+          [label]="t('nameEn')"
+          inputId="pe"
+          required
+          name="pe"
+          lang="en"
+          maxlength="60"
+          [placeholder]="t('ph_festEn')"
+          [focusPlaceholder]="t('eg_pictureEn')"
+          [(ngModel)]="picture.name.en"
+        />
+      </div>
+      <app-text-field
+        [label]="t('photoCredit')"
+        [hint]="t('optional')"
+        inputId="pc"
+        name="pc"
+        maxlength="80"
+        [placeholder]="t('ph_credit')"
+        [focusPlaceholder]="t('eg_credit')"
+        [(ngModel)]="picture.credit"
+      />
+      @if (error()) {
+        <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+      }
+      <div class="drawer-foot d-flex justify-content-end gap-2">
+        <button class="btn btn-primary" [appLoading]="busy()">{{ t('save') }}</button>
+        <button class="btn btn-outline-secondary" type="button" (click)="panel.close()">
+          {{ t('close') }}
+        </button>
+      </div>
+    </form>
+  }
+</app-drawer>
+<dialog #confirm (close)="removing.set(null); error.set('')">
+  @if (removing(); as picture) {
+    <h2>{{ t('removePicture') }}</h2>
+    <p>{{ b(picture.name) }}</p>
+    @if (error()) {
+      <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+    }
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-danger" type="button" [appLoading]="busy()" (click)="remove()">
+        {{ t('remove') }}
+      </button>
+      <button class="btn btn-outline-secondary" type="button" (click)="confirm.close()">
+        {{ t('close') }}
+      </button>
+    </div>
+  }
+</dialog>

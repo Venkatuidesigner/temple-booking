@@ -1,0 +1,60 @@
+<article class="ticket" [class.off]="!live()">
+  <header>
+    <strong>{{ b(db.temple.name) }}</strong><span>{{ b(db.temple.place) }}</span>
+  </header>
+  <div class="body">
+    <div class="code">
+      @if (live()) {
+        <app-qr [text]="ref()" />
+      }
+      <p class="ref">{{ ref() }}</p>
+      @if (live()) {
+        <p class="hint">{{ t('showGate') }}</p>
+        <button class="copy noprint" type="button" (click)="copy()">{{ t('copy') }}</button>
+      }
+    </div>
+    <dl>
+      <div>
+        <dt>{{ t('status') }}</dt>
+        <dd>
+          <span class="tag {{ bk().status }}">{{ t(st()) }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ t('festival') }}</dt>
+        <dd>{{ b(fest().name) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('date') }}</dt>
+        <dd>{{ i.date(bk().date) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('time') }}</dt>
+        <dd>{{ i.slot(slot()) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('name') }}</dt>
+        <dd>{{ bk().name }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('count') }}</dt>
+        <dd>{{ i.people(bk().people) }}</dd>
+      </div>
+    </dl>
+  </div>
+</article>
+@if (live()) {
+  <div class="row noprint">
+    <button class="btn" type="button" [appLoading]="busy()" (click)="download()">
+      <app-icon name="download" />{{ t('download') }}
+    </button>
+    @if (!framed) {
+      <button class="btn line" type="button" (click)="print()">
+        <app-icon name="print" />{{ t('print') }}
+      </button>
+    }
+    <a class="btn line" [href]="share()" target="_blank" rel="noopener"
+      ><app-icon name="share" />{{ t('whatsapp') }}</a
+    >
+  </div>
+}

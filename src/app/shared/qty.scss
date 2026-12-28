@@ -1,0 +1,42 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--tint);
+}
+button {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--main);
+  background: var(--card);
+  color: var(--main);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    background-color 0.2s,
+    color 0.2s;
+}
+button:hover:not(:disabled) {
+  background: var(--fill);
+  border-color: var(--fill);
+  color: #fff;
+}
+button:active:not(:disabled) {
+  transform: scale(0.9);
+}
+button:disabled {
+  border-color: var(--line);
+  color: var(--soft);
+  cursor: default;
+}
+output {
+  min-width: 56px;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 700;
+}

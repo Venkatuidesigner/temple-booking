@@ -1,0 +1,17 @@
+<button
+  type="button"
+  (click)="value.set(value() - 1)"
+  [disabled]="value() <= 1"
+  [attr.aria-label]="less()"
+>
+  −
+</button>
+<output aria-live="polite">{{ value() }}</output>
+<button
+  type="button"
+  (click)="value.set(value() + 1)"
+  [disabled]="value() >= max()"
+  [attr.aria-label]="more()"
+>
+  +
+</button>

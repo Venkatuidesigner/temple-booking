@@ -1,0 +1,82 @@
+<label class="form-label" [for]="inputId()" [id]="inputId() + '-label'"
+  >{{ label() }}
+  @if (required()) {
+    <span class="star" role="img" [attr.aria-label]="i.t('mandatory')">*</span>
+  }
+</label>
+<div class="box">
+  <button
+    #button
+    type="button"
+    class="form-control picker"
+    aria-haspopup="listbox"
+    [id]="inputId()"
+    [disabled]="disabled()"
+    [attr.popovertarget]="inputId() + '-panel'"
+    [attr.aria-labelledby]="inputId() + '-label ' + inputId()"
+  >
+    <span [class.blank]="!chosen()">{{ chosen()?.label ?? placeholder() }}</span><app-icon
+      name="down"
+    />
+  </button>
+</div>
+<div
+  #panel
+  class="panel"
+  popover="auto"
+  [id]="inputId() + '-panel'"
+  (beforetoggle)="beforeToggle($event)"
+  (toggle)="toggled($event)"
+>
+  @if (open()) {
+    @if (searchable()) {
+      <div class="search">
+        <app-icon name="search" />
+        <input
+          #box
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          aria-expanded="true"
+          aria-autocomplete="list"
+          [placeholder]="i.t('searchList')"
+          [attr.aria-label]="label() + ', ' + i.t('searchList')"
+          [attr.aria-controls]="inputId() + '-list'"
+          [attr.aria-activedescendant]="activeId()"
+          (input)="typed(box.value)"
+          (keydown)="key($event)"
+        />
+      </div>
+    }
+    <div
+      class="list"
+      role="listbox"
+      [id]="inputId() + '-list'"
+      [tabIndex]="searchable() ? -1 : 0"
+      [attr.aria-label]="label()"
+      [attr.aria-activedescendant]="searchable() ? null : activeId()"
+      (keydown)="key($event)"
+    >
+      @for (option of shown(); track option.value) {
+        <div
+          class="option"
+          role="option"
+          [id]="inputId() + '-option-' + $index"
+          [class.active]="$index === at()"
+          [attr.aria-selected]="option.value === value()"
+          [attr.data-value]="option.value"
+          (mousemove)="at.set($index)"
+          (click)="pick(option)"
+        >
+          <span>{{ option.label }}</span>
+          @if (option.value === value()) {
+            <app-icon name="check" />
+          }
+        </div>
+      }
+    </div>
+    @if (!shown().length) {
+      <p class="none" role="status">{{ i.t('noMatch') }}</p>
+    }
+  }
+</div>

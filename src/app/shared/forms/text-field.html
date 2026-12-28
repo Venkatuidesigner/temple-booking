@@ -1,0 +1,55 @@
+@if (label()) {
+  <label class="form-label" [for]="inputId()"
+    >{{ label() }}
+    @if (required()) {
+      <span class="star" aria-hidden="true">*</span>
+    }
+    @if (hint()) {
+      <small>{{ hint() }}</small>
+    }
+  </label>
+}
+<div class="box">
+  @if (icon(); as name) {
+    <app-icon [name]="name" />
+  }
+  @if (rows()) {
+    <textarea
+      #box
+      class="form-control"
+      [id]="inputId()"
+      [name]="name()"
+      [rows]="rows()"
+      [placeholder]="shownPlaceholder()"
+      [disabled]="disabled()"
+      [attr.maxlength]="maxlength()"
+      [attr.aria-required]="required() || null"
+      [attr.aria-invalid]="invalid()"
+      [attr.aria-label]="ariaLabel() || null"
+      (input)="typed(box.value)"
+      (focus)="focused.set(true)"
+      (blur)="blurred()"
+    ></textarea>
+  } @else {
+    <input
+      #box
+      class="form-control"
+      [class.with-icon]="icon()"
+      [type]="type()"
+      [id]="inputId()"
+      [name]="name()"
+      [placeholder]="shownPlaceholder()"
+      [disabled]="disabled()"
+      [attr.min]="min()"
+      [attr.maxlength]="maxlength()"
+      [attr.autocomplete]="autocomplete() || null"
+      [attr.autocapitalize]="autocapitalize() || null"
+      [attr.aria-required]="required() || null"
+      [attr.aria-invalid]="invalid()"
+      [attr.aria-label]="ariaLabel() || null"
+      (input)="typed(box.value)"
+      (focus)="focused.set(true)"
+      (blur)="blurred()"
+    />
+  }
+</div>

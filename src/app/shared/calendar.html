@@ -1,0 +1,53 @@
+<div class="cal">
+  <header>
+    <button
+      type="button"
+      (click)="move(-1)"
+      [disabled]="at() === 0"
+      [attr.aria-label]="i.t('prev')"
+    >
+      <app-icon name="back" />
+    </button>
+    <strong aria-live="polite">{{ title() }}</strong>
+    <button
+      type="button"
+      (click)="move(1)"
+      [disabled]="at() >= months().length - 1"
+      [attr.aria-label]="i.t('nextPg')"
+    >
+      <app-icon name="arrow" />
+    </button>
+  </header>
+  <div class="week" aria-hidden="true">
+    @for (w of weekdays(); track $index) {
+      <span>{{ w }}</span>
+    }
+  </div>
+  @for (m of [month()]; track m) {
+    <app-radio-group
+      class="grid"
+      name="d"
+      [label]="label()"
+      [ngModel]="value()"
+      (ngModelChange)="value.set($event)"
+      [ngModelOptions]="{ standalone: true }"
+    >
+      @for (c of cells(); track $index) {
+        @if (!c) {
+          <span></span>
+        } @else if (c.day) {
+          <label
+            appRadio
+            [class.full]="c.day.off"
+            [value]="c.date"
+            [optionLabel]="i.date(c.date) + ', ' + c.day.note"
+          >
+            <b>{{ i.day(c.date) }}</b><i></i>
+          </label>
+        } @else {
+          <span class="no">{{ i.day(c.date) }}</span>
+        }
+      }
+    </app-radio-group>
+  }
+</div>

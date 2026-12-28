@@ -1,0 +1,72 @@
+@if (!found()) {
+  <app-page-head photo="vimana" [heading]="t('findTitle')" [line]="t('findLine')" />
+}
+<section class="band">
+  <div class="in narrow">
+    @if (!found()) {
+      <form class="sheet lift" novalidate (ngSubmit)="find()">
+        <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+        <app-text-field
+          [label]="t('ref')"
+          inputId="ref"
+          required
+          [placeholder]="t('ph_ref')"
+          [focusPlaceholder]="t('eg_ref')"
+          name="ref"
+          autocapitalize="characters"
+          autocomplete="off"
+          [(ngModel)]="ref"
+        />
+        <app-phone-field
+          [label]="t('mobile')"
+          inputId="mob"
+          required
+          [placeholder]="t('ph_mobile')"
+          [focusPlaceholder]="t('eg_mobile')"
+          name="mob"
+          [(ngModel)]="mobile"
+        />
+        @if (error()) {
+          <p class="err" role="alert">{{ error() }}</p>
+        }
+        <div class="next">
+          <button class="btn big" [appLoading]="busy()">
+            <app-icon name="search" />{{ busy() ? t('saving') : t('find') }}
+          </button>
+        </div>
+        <p class="hintbox">{{ t('tryIt', 'OAT-DEMO2', '9000000001') }}</p>
+      </form>
+    } @else {
+      <h1 class="center">{{ t('myBooking') }}</h1>
+      <app-ticket [ref]="found()" />
+      @if (error()) {
+        <p class="err" role="alert">{{ error() }}</p>
+      }
+      <div class="row noprint after">
+        @if (canCancel()) {
+          <button class="btn line" type="button" (click)="ask.showModal()">
+            {{ t('cancelBk') }}
+          </button>
+        }
+        <button class="btn line" type="button" (click)="found.set(''); error.set('')">
+          {{ t('another') }}
+        </button>
+      </div>
+      @if (canCancel()) {
+        <p class="sub noprint">{{ t('cancelUntil', i.dateTime(until())) }}</p>
+      }
+    }
+    <dialog #ask>
+      <div class="empty">
+        <app-icon name="alert" />
+        <p>{{ t('cancelAsk') }}</p>
+      </div>
+      <div class="row center">
+        <button class="btn stop" type="button" [appLoading]="busy()" (click)="cancel()">
+          {{ t('cancelBk') }}</button><button class="btn line" type="button" (click)="ask.close()">
+          {{ t('keep') }}
+        </button>
+      </div>
+    </dialog>
+  </div>
+</section>

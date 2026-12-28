@@ -1,0 +1,68 @@
+<h1>{{ t('general') }}</h1>
+@if (error()) {
+  <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+}
+<form class="card card-body gap-3" novalidate (ngSubmit)="save()">
+  <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+  <div class="row g-3">
+    <app-text-field
+      class="col-12 col-sm-6"
+      [label]="t('maxPeople')"
+      type="number"
+      min="1"
+      inputId="m1"
+      required
+      [placeholder]="t('ph_maxPeople')"
+      [focusPlaceholder]="t('eg_maxPeople')"
+      name="m1"
+      [(ngModel)]="s().maxPeople"
+    /><app-text-field
+      class="col-12 col-sm-6"
+      [label]="t('cancelHours')"
+      type="number"
+      min="0"
+      inputId="m2"
+      [placeholder]="t('ph_hours')"
+      [focusPlaceholder]="t('eg_hours')"
+      name="m2"
+      [(ngModel)]="s().cancelHours"
+    /><app-text-field
+      class="col-12 col-sm-6"
+      [label]="t('retention')"
+      type="number"
+      min="1"
+      inputId="m3"
+      required
+      [placeholder]="t('ph_days')"
+      [focusPlaceholder]="t('eg_days')"
+      name="m3"
+      [(ngModel)]="s().retentionDays"
+    /><app-checkbox
+      class="col-12 col-sm-6"
+      [label]="t('servOn')"
+      name="m4"
+      [(ngModel)]="s().servicesEnabled"
+    />
+  </div>
+  <button class="btn btn-primary align-self-start" [appLoading]="busy()">{{ t('save') }}</button>
+</form>
+<section class="card card-body border-danger-subtle gap-2">
+  <h2>{{ t('reset') }}</h2>
+  <p>{{ t('resetLine') }}</p>
+  <button class="btn btn-danger align-self-start" type="button" (click)="dlg.showModal()">
+    {{ t('reset') }}
+  </button>
+</section>
+<dialog #dlg>
+  <p>{{ t('resetLine') }}</p>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-danger" type="button" [appLoading]="busy()" (click)="reset()">
+      {{ t('reset') }}</button><button
+      class="btn btn-outline-secondary"
+      type="button"
+      (click)="dlg.close()"
+    >
+      {{ t('close') }}
+    </button>
+  </div>
+</dialog>

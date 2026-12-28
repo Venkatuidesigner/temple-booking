@@ -1,4 +1,5 @@
-/* Tamil: Hind Madurai for text, Noto Serif Tamil for headings. English: Inter for text, Manrope for headings. */
+// Tamil: Hind Madurai for text, Noto Serif Tamil for headings.
+// English: Inter for text, Manrope for headings.
 @import '@fontsource/hind-madurai/tamil-400.css';
 @import '@fontsource/hind-madurai/tamil-500.css';
 @import '@fontsource/hind-madurai/tamil-600.css';
@@ -13,9 +14,3 @@
 @import '@fontsource/manrope/latin-500.css';
 @import '@fontsource/manrope/latin-600.css';
 @import '@fontsource/manrope/latin-700.css';
-@import './styles/tokens.css';
-@import './styles/base.css';
-@import './styles/motion.css';
-@import './styles/public.css';
-@import './styles/admin.css';
-@import './styles/gate.css';

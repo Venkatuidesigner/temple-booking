@@ -1,0 +1,33 @@
+// Shared by the text, phone and date fields. Sizes come from the page: .public .field, .admin .form-control.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+label {
+  display: block;
+}
+
+.box {
+  position: relative;
+}
+
+.box > app-icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 12px;
+  translate: 0 -50%;
+  color: var(--soft);
+  pointer-events: none;
+}
+
+.box > .with-icon {
+  padding-left: 40px;
+}
+
+.star {
+  margin-inline: 1px 5px;
+  color: var(--no);
+  font-weight: 700;
+}

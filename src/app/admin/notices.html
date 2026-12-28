@@ -1,0 +1,78 @@
+<div class="d-flex flex-wrap align-items-center gap-2">
+  <h1 class="me-auto">{{ t('notices') }}</h1>
+  <button class="btn btn-primary" type="button" (click)="open()">
+    <app-icon name="plus" />{{ t('newNotice') }}
+  </button>
+</div>
+@if (error() && !adding()) {
+  <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+}
+<ul class="noticelist">
+  @for (n of db.announcements; track n.id; let k = $index) {
+    <li
+      class="card card-body flex-row flex-wrap align-items-center gap-3"
+      [class.urgent]="n.urgent"
+      [class.hidden]="!n.active"
+      [appReveal]="k"
+    >
+      <span class="bubble"><app-icon [name]="n.urgent ? 'alert' : 'megaphone'" /></span>
+      <p class="flex-grow-1 mb-0">
+        {{ b(n.text) }}<br /><small
+          >{{ i.shortDate(n.date) }}
+          @if (n.urgent) {
+            , {{ t('urgent') }}
+          }
+          @if (!n.active) {
+            , {{ t('hidden') }}
+          }
+        </small>
+      </p>
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        [appLoading]="busy()"
+        (click)="toggle(n)"
+      >
+        {{ t(n.active ? 'hide' : 'show') }}
+      </button>
+    </li>
+  }
+</ul>
+<app-drawer #panel [heading]="t('newNotice')" (closed)="closed()">
+  <form class="offcanvas-body" novalidate (ngSubmit)="add()">
+    <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
+    <div class="row g-3">
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('textTa')"
+        inputId="n1"
+        required
+        [placeholder]="t('ph_noticeTa')"
+        [focusPlaceholder]="t('eg_noticeTa')"
+        name="n1"
+        rows="2"
+        [(ngModel)]="ta"
+      /><app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('textEn')"
+        inputId="n2"
+        required
+        [placeholder]="t('ph_noticeEn')"
+        [focusPlaceholder]="t('eg_noticeEn')"
+        name="n2"
+        rows="2"
+        [(ngModel)]="en"
+      />
+    </div>
+    <app-checkbox [label]="t('urgent')" name="u" [(ngModel)]="urgent" />
+    @if (error()) {
+      <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
+    }
+    <div class="drawer-foot d-flex justify-content-end gap-2">
+      <button class="btn btn-primary" [appLoading]="busy()">{{ t('addNotice') }}</button>
+      <button class="btn btn-outline-secondary" type="button" (click)="panel.close()">
+        {{ t('close') }}
+      </button>
+    </div>
+  </form>
+</app-drawer>

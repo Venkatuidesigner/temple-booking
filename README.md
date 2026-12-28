@@ -14,13 +14,14 @@ Sign in from the page footer by choosing a person. Bookings to try: `OAT-DEMO2` 
 
 ## Dummy data
 
-Photographs in `public/images` come from Wikimedia Commons under Creative Commons licences. Keep the credits in `src/app/shared/photos.ts` visible.
+Photographs in `public/images` come from Wikimedia Commons under Creative Commons licences. Keep the credits in `src/app/shared/photos.ts` and `public/data/pictures.json` visible.
 
 | File in `public/data` | Holds |
 | --- | --- |
 | `temple.json` | Name, address, hours |
 | `settings.json` | Booking rules, and `demoNow`, the fixed clock the app runs on |
 | `festivals.json` | Festivals with their dates, booking switch and closing time |
+| `pictures.json` | The first festival pictures. Administrators add more under Pictures; those are kept in the browser too |
 | `slots.json` | Time slots with capacity and walk-in quota |
 | `bookings.json` | Bookings; places left are always counted from these |
 | `services.json`, `announcements.json`, `users.json`, `audit.json` | As named |
