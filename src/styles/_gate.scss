@@ -556,3 +556,25 @@
     margin-top: 8px;
   }
 }
+/* Small phones: four round buttons and a long Tamil title share one row. */
+@media (max-width: 480px) {
+  .gate header {
+    gap: 6px;
+  }
+  .gate header .badge {
+    display: none;
+  }
+  .gate header h1 {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .gate header .ttl span {
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .gate header :is(button, a) {
+    min-width: 44px;
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}

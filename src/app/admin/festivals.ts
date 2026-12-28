@@ -128,7 +128,8 @@ export class AdminFestivals extends Screen {
         headerName: '',
         sortable: false,
         flex: 0,
-        width: 150,
+        // The Tamil words on the two buttons are longer.
+        width: this.i.lang() === 'ta' ? 230 : 150,
         pinned: window.innerWidth > 900 ? 'right' : null,
         cellRenderer: actionButtons<FestivalRow>([
           { label: this.t('edit'), run: (row) => this.open(this.find(row.id)) },
