@@ -5,6 +5,7 @@ import { Auth } from './auth';
 import type {
   Announcement,
   Bi,
+  Booking,
   BookingInput,
   Db,
   Festival,
@@ -79,7 +80,7 @@ export class DummyTempleApi extends TempleApi {
             username: user.username ?? samples.find((x) => x.id === user.id)?.username ?? '',
           }));
         }
-        this.state.set(db);
+        this.state.set(await this.withSampleSlots(db));
         return;
       }
     } catch {
@@ -87,6 +88,27 @@ export class DummyTempleApi extends TempleApi {
     }
     await this.loadFiles();
     this.keepOldWork();
+  }
+  /** A copy saved halfway through a data update can hold sample festivals without any time slots. */
+  private async withSampleSlots(db: Db): Promise<Db> {
+    const onItsDates = (slot: Slot) =>
+      db.festivals.some(
+        (f) => f.id === slot.festivalId && f.dates.some((day) => day.date === slot.date),
+      );
+    const usable = db.slots.filter(onItsDates);
+    const hasSlots = new Set(usable.map((slot) => slot.festivalId));
+    if (db.festivals.every((f) => hasSlots.has(f.id))) return db;
+    const samples = await firstValueFrom(this.http.get<Slot[]>('data/slots.json'));
+    const added = samples.filter((slot) => !hasSlots.has(slot.festivalId) && onItsDates(slot));
+    if (!added.length) return db;
+    const slots = [...usable, ...added];
+    const kept = db.bookings.filter((b) => slots.some((s) => s.id === b.slotId));
+    const refs = new Set(kept.map((b) => b.ref));
+    const bookings = await firstValueFrom(this.http.get<Booking[]>('data/bookings.json'));
+    const missing = bookings.filter(
+      (b) => !refs.has(b.ref) && added.some((s) => s.id === b.slotId),
+    );
+    return { ...db, slots, bookings: [...kept, ...missing] };
   }
   /** New sample festivals arrive, but people, roles and pictures added earlier stay. */
   private keepOldWork() {
