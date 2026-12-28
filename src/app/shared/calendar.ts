@@ -29,15 +29,15 @@ export interface CalDay {
   templateUrl: './calendar.html',
 })
 export class Calendar {
-  i = inject(I18n);
+  i18n = inject(I18n);
   days = input.required<CalDay[]>();
   value = model('');
   label = input('');
   at = signal(0);
   months = computed(() => [...new Set(this.days().map((d) => d.date.slice(0, 7)))]);
   month = computed(() => this.months()[this.at()] ?? this.months()[0] ?? '');
-  title = computed(() => `${this.i.month(this.month() + '-01')} ${this.month().slice(0, 4)}`);
-  weekdays = computed(() => WEEK.map((day) => this.i.weekday(day)));
+  title = computed(() => `${this.i18n.month(this.month() + '-01')} ${this.month().slice(0, 4)}`);
+  weekdays = computed(() => WEEK.map((day) => this.i18n.weekday(day)));
   cells = computed(() =>
     monthDays(this.month()).map(
       (date) => date && { date, day: this.days().find((d) => d.date === date) },
@@ -46,8 +46,8 @@ export class Calendar {
   constructor() {
     // Show the month of the chosen date, or the first month when the list of days changes.
     effect(() => {
-      const months = this.months(),
-        v = this.value();
+      const months = this.months();
+      const v = this.value();
       untracked(() => this.at.set(Math.max(0, months.indexOf(v.slice(0, 7)))));
     });
   }

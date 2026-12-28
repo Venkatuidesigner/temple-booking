@@ -16,20 +16,20 @@ export class FilterBar extends Screen {
   page = input.required<Filtered>();
 
   festivals = computed(() =>
-    this.withAll(this.db.festivals.map((f) => ({ value: f.id, label: this.b(f.name) }))),
+    this.withAll(this.db.festivals.map((f) => ({ value: f.id, label: this.localText(f.name) }))),
   );
   dates = computed(() =>
     this.withAll(
       this.page()
         .dates()
-        .map((d) => ({ value: d, label: this.i.shortDate(d) })),
+        .map((d) => ({ value: d, label: this.i18n.shortDate(d) })),
     ),
   );
   times = computed(() =>
     this.withAll(
       this.page()
         .times()
-        .map((time) => ({ value: time, label: this.i.time(time) })),
+        .map((time) => ({ value: time, label: this.i18n.time(time) })),
     ),
   );
   statuses = computed(() =>

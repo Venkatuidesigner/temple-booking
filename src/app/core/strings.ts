@@ -29,10 +29,6 @@ export const STRINGS = {
   person1: ['1 person', 'ஒருவர்'],
   skip: ['Skip to content', 'உள்ளடக்கத்திற்குச் செல்'],
   // home
-  heroLine: [
-    'Book a time on festival days and visit without a long wait. On ordinary days, just come.',
-    'திருவிழா நாட்களில் நேரத்தை முன்பதிவு செய்து, நீண்ட காத்திருப்பின்றி தரிசனம் செய்யுங்கள். மற்ற நாட்களில் முன்பதிவு தேவையில்லை.',
-  ],
   checkBooking: ['Check my booking', 'முன்பதிவைப் பார்க்க'],
   placesOn: ['Places left', 'மீதமுள்ள இடங்கள்'],
   nextFest: ['Next festival', 'அடுத்த திருவிழா'],
@@ -82,7 +78,6 @@ export const STRINGS = {
   crumb: ['Administration', 'நிர்வாகம்'],
   trend: ['Booking trend', 'முன்பதிவுப் போக்கு'],
   total: ['{0} in total', 'மொத்தம் {0}'],
-  sortBy: ['Sort by', 'வரிசைப்படுத்து'],
   // interface
   inDays: ['In {0} days', '{0} நாட்களில்'],
   today: ['Today', 'இன்று'],
@@ -110,7 +105,6 @@ export const STRINGS = {
   seats: ['{0} of {1} booked', '{1}-இல் {0} முன்பதிவு'],
   basics: ['Festival basics', 'அடிப்படை விவரங்கள்'],
   descriptions: ['Description and activities', 'விளக்கமும் நிகழ்வுகளும்'],
-  clearSearch: ['Clear search', 'தேடலை அழி'],
   // festivals
   details: ['Festival details', 'திருவிழா விவரம்'],
   activities: ['Religious activities', 'வழிபாட்டு நிகழ்வுகள்'],
@@ -285,7 +279,6 @@ export const STRINGS = {
   booked: ['Booked', 'முன்பதிவு'],
   came2: ['Arrived', 'வருகை'],
   noData: ['Nothing matches these filters', 'இந்தத் தேர்வுக்குத் தகவல் இல்லை'],
-  last14: ['Last 14 days', 'கடந்த 14 நாட்கள்'],
   addFest: ['Add festival', 'திருவிழா சேர்'],
   editFest: ['Edit festival', 'திருவிழாவைத் திருத்து'],
   edit: ['Edit', 'திருத்து'],
@@ -366,7 +359,6 @@ export const STRINGS = {
     'இந்த உலாவியில் நீங்கள் செய்த மாற்றங்களை நீக்கி, முதல் JSON தகவலை மீண்டும் ஏற்றும்.',
   ],
   saved: ['Saved', 'சேமிக்கப்பட்டது'],
-  cantSave: ['Files cannot be saved here', 'இங்கே கோப்பைச் சேமிக்க முடியாது'],
   offered: ['Offered', 'வழங்கப்படுகிறது'],
   perDay: ['Bookings a day', 'ஒரு நாளுக்கு'],
   // rule messages

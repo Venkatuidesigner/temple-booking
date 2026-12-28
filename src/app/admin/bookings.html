@@ -1,6 +1,6 @@
 <div class="d-flex flex-wrap align-items-center gap-2">
   <h1 class="me-auto">{{ t('bookings') }}</h1>
-  <button class="btn btn-outline-secondary" type="button" [appLoading]="saving()" (click)="csv()">
+  <button class="btn btn-outline-secondary" type="button" (click)="exportCsv()">
     <app-icon name="download" />{{ t('exportCsv') }}
   </button>
 </div>
@@ -14,15 +14,15 @@
   >
     {{ t('all') }}
   </button>
-  @for (s of statuses; track s) {
+  @for (status of statuses; track status) {
     <button
       class="btn btn-outline-secondary btn-sm"
       type="button"
-      [class.active]="statusFilter() === s"
-      [attr.aria-pressed]="statusFilter() === s"
-      (click)="statusFilter.set(s)"
+      [class.active]="statusFilter() === status"
+      [attr.aria-pressed]="statusFilter() === status"
+      (click)="statusFilter.set(status)"
     >
-      {{ t($any('s_' + s)) }}<span class="badge">{{ countOf(s) }}</span>
+      {{ statusText(status) }}<span class="badge">{{ countOf(status) }}</span>
     </button>
   }
 </div>
@@ -36,10 +36,12 @@
     [placeholder]="t('ph_find')"
     [focusPlaceholder]="t('eg_find')"
     name="search"
-    [(ngModel)]="q"
+    [(ngModel)]="query"
   /><app-filter-bar [page]="this" />
 </div>
-<p class="text-body-secondary mb-0" role="status">{{ t('found', shown().length, peopleN()) }}</p>
+<p class="text-body-secondary mb-0" role="status">
+  {{ t('found', shown().length, peopleCount()) }}
+</p>
 <app-data-grid
   [rows]="list()"
   [columns]="columns()"
@@ -47,103 +49,111 @@
   (shown)="shown.set($event)"
 />
 <app-drawer #panel [heading]="ref()" (closed)="ref.set(''); error.set('')">
-  @if (cur(); as x) {
+  @if (current(); as booking) {
     <div class="offcanvas-body">
       <p>
-        <span class="badge {{ x.status }}">{{ t($any('s_' + x.status)) }}</span>
+        <span class="badge {{ booking.status }}">{{ statusText(booking.status) }}</span>
       </p>
       <dl class="facts">
         <div>
           <dt>{{ t('name') }}</dt>
-          <dd>{{ x.name }}</dd>
+          <dd>{{ booking.name }}</dd>
         </div>
         <div>
           <dt>{{ t('mobile') }}</dt>
-          <dd>{{ x.mobile }}</dd>
+          <dd>{{ booking.mobile }}</dd>
         </div>
-        @if (x.email) {
+        @if (booking.email) {
           <div>
             <dt>{{ t('email') }}</dt>
-            <dd>{{ x.email }}</dd>
+            <dd>{{ booking.email }}</dd>
           </div>
         }
         <div>
           <dt>{{ t('festival') }}</dt>
-          <dd>{{ festivalName(x.festivalId) }}, {{ i.date(x.date) }}, {{ i.slot(slotOf(x)) }}</dd>
+          <dd>
+            {{ festivalName(booking.festivalId) }}, {{ i18n.date(booking.date) }},
+            {{ i18n.slot(slotOf(booking)) }}
+          </dd>
         </div>
         <div>
           <dt>{{ t('count') }}</dt>
           <dd>
-            {{ i.people(x.people) }}
-            @if (x.assist) {
+            {{ i18n.people(booking.people) }}
+            @if (booking.assist) {
               , {{ t('needsHelp') }}
             }
           </dd>
         </div>
         <div>
           <dt>{{ t('made') }}</dt>
-          <dd>{{ i.dateTime(x.createdAt) }}</dd>
+          <dd>{{ i18n.dateTime(booking.createdAt) }}</dd>
         </div>
-        @if (x.checkedInAt) {
+        @if (booking.checkedInAt) {
           <div>
             <dt>{{ t('checkedAt') }}</dt>
-            <dd>{{ i.dateTime(x.checkedInAt) }}, {{ i.people(x.actual!) }}</dd>
+            <dd>{{ i18n.dateTime(booking.checkedInAt) }}, {{ i18n.people(booking.actual!) }}</dd>
           </div>
         }
-        @if (x.note) {
+        @if (booking.note) {
           <div>
             <dt>{{ t('note') }}</dt>
-            <dd>{{ x.note }}</dd>
+            <dd>{{ booking.note }}</dd>
           </div>
         }
-        @if (x.reason) {
+        @if (booking.reason) {
           <div>
             <dt>{{ t('reason') }}</dt>
-            <dd>{{ x.reason }}</dd>
+            <dd>{{ booking.reason }}</dd>
           </div>
         }
       </dl>
-      @if (x.status === 'pending' || x.status === 'confirmed') {
+      @if (booking.status === 'pending' || booking.status === 'confirmed') {
         <app-text-field
           [label]="t('reason')"
           inputId="why"
           [placeholder]="t('ph_reason')"
           [focusPlaceholder]="t('eg_reason')"
-          [(ngModel)]="why"
+          [(ngModel)]="reason"
         />
       }
       @if (error()) {
         <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
       }
       <div class="drawer-foot d-flex flex-wrap justify-content-end gap-2">
-        @if (x.status === 'pending') {
+        @if (booking.status === 'pending') {
           <button
             class="btn btn-primary"
             type="button"
             [appLoading]="busy()"
-            (click)="decide(x, true)"
+            (click)="decide(booking, true)"
           >
             {{ t('approve') }}</button><button
             class="btn btn-outline-secondary"
             type="button"
             [appLoading]="busy()"
-            (click)="decide(x, false)"
+            (click)="decide(booking, false)"
           >
             {{ t('reject') }}
           </button>
         }
-        @if (x.status === 'checkedin') {
+        @if (booking.status === 'checkedin') {
           <button
             class="btn btn-outline-secondary"
             type="button"
             [appLoading]="busy()"
-            (click)="again(x)"
+            (click)="checkInAgain(booking)"
           >
             {{ t('again') }}
           </button>
         }
-        @if (x.status === 'pending' || x.status === 'confirmed') {
-          <button class="btn btn-danger" type="button" [appLoading]="busy()" (click)="cancel(x)">
+        @if (booking.status === 'pending' || booking.status === 'confirmed') {
+          <button
+            class="btn btn-danger"
+            type="button"
+            [appLoading]="busy()"
+            (click)="cancel(booking)"
+          >
             {{ t('cancelBk') }}
           </button>
         }

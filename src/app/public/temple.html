@@ -1,7 +1,7 @@
 <app-page-head
   [page]="t('templeInfo')"
   photo="vimana"
-  [heading]="b(db.temple.name)"
+  [heading]="localText(db.temple.name)"
   [line]="t('ordinary')"
 />
 <section class="band">
@@ -9,9 +9,9 @@
     <article class="prose">
       <div appReveal>
         <h2 class="title">{{ t('aboutDeity') }}</h2>
-        <p class="historytext">{{ b(db.temple.deity) }}</p>
+        <p class="historytext">{{ localText(db.temple.deity) }}</p>
         <h2 class="title">{{ t('ourTemple') }}</h2>
-        <p class="historytext">{{ b(db.temple.history) }}</p>
+        <p class="historytext">{{ localText(db.temple.history) }}</p>
         <a class="btn line" routerLink="/gallery"
           ><app-icon name="picture" />{{ t('photosTitle') }}</a
         >
@@ -21,12 +21,12 @@
       <div class="sheet" appReveal>
         <h2>{{ t('openHours') }}</h2>
         <ul class="hours">
-          @for (h of db.temple.hours; track h.from) {
+          @for (hours of db.temple.hours; track hours.from) {
             <li>
-              <app-icon [name]="h.from < '12:00' ? 'sunrise' : 'moon'" /><span>{{
-                b(h.label)
+              <app-icon [name]="hours.from < '12:00' ? 'sunrise' : 'moon'" /><span>{{
+                localText(hours.label)
               }}</span
-              ><b>{{ i.time(h.from) }} – {{ i.time(h.to) }}</b>
+              ><b>{{ i18n.time(hours.from) }} – {{ i18n.time(hours.to) }}</b>
             </li>
           }
         </ul>
@@ -36,7 +36,7 @@
         <dl class="facts">
           <div>
             <dt>{{ t('address') }}</dt>
-            <dd>{{ b(db.temple.address) }}</dd>
+            <dd>{{ localText(db.temple.address) }}</dd>
           </div>
           <div>
             <dt>{{ t('phone') }}</dt>
@@ -58,13 +58,14 @@
     <h2>{{ t('credits') }}</h2>
     <p class="sub">{{ t('creditLine') }}</p>
     <ul class="credits">
-      @for (p of names; track p) {
+      @for (name of names; track name) {
         <li>
-          <img [src]="'images/' + p + '.jpg'" alt="" loading="lazy" />
+          <img [src]="'images/' + name + '.jpg'" alt="" loading="lazy" />
           <p>
-            <a [href]="photos[p].source" target="_blank" rel="noopener">© {{ photos[p].by }}</a
-            ><br /><a [href]="photos[p].licenceUrl" target="_blank" rel="noopener">{{
-              photos[p].licence
+            <a [href]="photos[name].source" target="_blank" rel="noopener"
+              >© {{ photos[name].by }}</a
+            ><br /><a [href]="photos[name].licenceUrl" target="_blank" rel="noopener">{{
+              photos[name].licence
             }}</a>
           </p>
         </li>

@@ -32,8 +32,8 @@ export class SlotPicker extends Screen {
       .filter((s) => s.festivalId === this.festivalId())
       .sort((a, b) => a.start.localeCompare(b.start))
       .map((s) => {
-        const left = this.R.placesLeft(this.db, s);
-        const state = this.R.slotState(this.db, s, this.api.now());
+        const left = this.rules.placesLeft(this.db, s);
+        const state = this.rules.slotState(this.db, s, this.api.now());
         const mine = s.id === this.current();
         return {
           ...s,
@@ -47,7 +47,7 @@ export class SlotPicker extends Screen {
   );
   slots = computed(() => this.all().filter((s) => s.date === this.date()));
   days = computed(() =>
-    this.R.bookingDates(this.db, this.festivalId(), this.api.now()).map((date) => {
+    this.rules.bookingDates(this.db, this.festivalId(), this.api.now()).map((date) => {
       const slots = this.all().filter((s) => s.date === date);
       const left = slots.filter((s) => s.free).reduce((n, s) => n + s.left, 0);
       const full = slots.some((s) => s.state === 'full' || s.state === 'open');

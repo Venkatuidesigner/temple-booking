@@ -38,41 +38,41 @@ export class I18n {
       STRINGS[key][this.lang() === 'en' ? 0 : 1],
     );
   }
-  b(text: Bi): string {
+  localText(text: Bi): string {
     return text[this.lang()];
   }
   people(n: number) {
     return n === 1 ? this.t('person1') : this.t('people', n);
   }
 
-  private fmt(iso: string, o: Intl.DateTimeFormatOptions) {
+  private format(iso: string, options: Intl.DateTimeFormatOptions) {
     return new Intl.DateTimeFormat(this.lang() === 'ta' ? 'ta-IN' : 'en-IN', {
-      ...o,
+      ...options,
       timeZone: 'UTC',
     }).format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
   }
   date(iso: string) {
-    return `${this.fmt(iso, { day: 'numeric', month: 'long' })}, ${this.fmt(iso, { weekday: 'long' })}`;
+    return `${this.format(iso, { day: 'numeric', month: 'long' })}, ${this.format(iso, { weekday: 'long' })}`;
   }
   shortDate(iso: string) {
-    return this.fmt(iso, { day: 'numeric', month: 'short' });
+    return this.format(iso, { day: 'numeric', month: 'short' });
   }
   weekday(iso: string) {
-    return this.fmt(iso, { weekday: 'short' });
+    return this.format(iso, { weekday: 'short' });
   }
   day(iso: string) {
     return String(+iso.slice(8, 10));
   }
   month(iso: string) {
-    return this.fmt(iso, { month: 'long' });
+    return this.format(iso, { month: 'long' });
   }
 
   /** "6 AM" or "காலை 6 மணி" */
   time(hm: string) {
-    const [h, m] = hm.split(':').map(Number),
-      n = `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}`;
-    if (this.lang() === 'en') return `${n} ${h < 12 ? 'AM' : 'PM'}`;
-    return `${h < 4 ? 'இரவு' : h < 12 ? 'காலை' : h < 16 ? 'மதியம்' : h < 19 ? 'மாலை' : 'இரவு'} ${n}`;
+    const [hour, minute] = hm.split(':').map(Number);
+    const clock = `${hour % 12 || 12}${minute ? ':' + String(minute).padStart(2, '0') : ''}`;
+    if (this.lang() === 'en') return `${clock} ${hour < 12 ? 'AM' : 'PM'}`;
+    return `${hour < 4 ? 'இரவு' : hour < 12 ? 'காலை' : hour < 16 ? 'மதியம்' : hour < 19 ? 'மாலை' : 'இரவு'} ${clock}`;
   }
   slot(s: Pick<Slot, 'start' | 'end'>) {
     return `${this.time(s.start)} – ${this.time(s.end)}`;

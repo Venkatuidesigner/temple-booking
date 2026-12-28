@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Screen } from '../core/base';
-import { inFrame, saveFile } from '../core/files';
+import { saveFile } from '../core/files';
 import type { Key } from '../core/strings';
 import { Icon } from './icon';
 import { LoadingButton } from './loading-button';
@@ -15,24 +15,23 @@ import { WhatsappLink } from './whatsapp-link';
 })
 export class Ticket extends Screen {
   ref = input.required<string>();
-  framed = inFrame;
-  bk = computed(() => this.db.bookings.find((b) => b.ref === this.ref())!);
-  fest = computed(() => this.db.festivals.find((f) => f.id === this.bk().festivalId)!);
-  slot = computed(() => this.db.slots.find((s) => s.id === this.bk().slotId)!);
-  live = computed(() => ['confirmed', 'pending', 'checkedin'].includes(this.bk().status));
-  st = computed(() => ('s_' + this.bk().status) as Key);
+  booking = computed(() => this.db.bookings.find((b) => b.ref === this.ref())!);
+  festival = computed(() => this.db.festivals.find((f) => f.id === this.booking().festivalId)!);
+  slot = computed(() => this.db.slots.find((s) => s.id === this.booking().slotId)!);
+  live = computed(() => ['confirmed', 'pending', 'checkedin'].includes(this.booking().status));
+  statusKey = computed(() => ('s_' + this.booking().status) as Key);
   lines() {
-    const b = this.bk();
+    const booking = this.booking();
     return [
-      this.b(this.fest().name),
-      this.i.date(b.date),
-      this.i.slot(this.slot()),
-      `${b.name}, ${this.i.people(b.people)}`,
-      this.t(this.st()),
+      this.localText(this.festival().name),
+      this.i18n.date(booking.date),
+      this.i18n.slot(this.slot()),
+      `${booking.name}, ${this.i18n.people(booking.people)}`,
+      this.t(this.statusKey()),
     ];
   }
   shareLines = computed(() => [
-    this.b(this.db.temple.name),
+    this.localText(this.db.temple.name),
     ...this.lines(),
     `${this.t('ref')}: ${this.ref()}`,
     this.db.temple.mapUrl,
@@ -54,43 +53,48 @@ export class Ticket extends Screen {
   }
   private async savePicture() {
     await document.fonts.ready;
-    const W = 720,
-      H = 1080,
-      c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const g = c.getContext('2d')!,
-      sans = '"Inter","Hind Madurai",sans-serif',
-      serif = '"Manrope","Noto Serif Tamil",serif';
-    const text = (s: string, y: number, font: string, size: number, color: string) => {
+    const width = 720;
+    const height = 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const drawing = canvas.getContext('2d')!;
+    const sans = '"Inter","Hind Madurai",sans-serif';
+    const serif = '"Manrope","Noto Serif Tamil",serif';
+    const text = (words: string, y: number, font: string, size: number, color: string) => {
       do {
-        g.font = `${font.startsWith('700') ? '700 ' : ''}${size}px ${font.replace('700 ', '')}`;
+        drawing.font = `${font.startsWith('700') ? '700 ' : ''}${size}px ${font.replace('700 ', '')}`;
         size--;
-      } while (g.measureText(s).width > W - 80);
-      g.fillStyle = color;
-      g.textAlign = 'center';
-      g.fillText(s, W / 2, y);
+      } while (drawing.measureText(words).width > width - 80);
+      drawing.fillStyle = color;
+      drawing.textAlign = 'center';
+      drawing.fillText(words, width / 2, y);
     };
-    g.fillStyle = '#fff';
-    g.fillRect(0, 0, W, H);
-    g.fillStyle = '#171c35';
-    g.fillRect(0, 0, W, 140);
-    g.fillStyle = '#c5a568';
-    g.fillRect(0, 140, W, 4);
-    text(this.b(this.db.temple.name), 72, serif, 36, '#f7f5ef');
-    text(this.b(this.db.temple.place), 114, sans, 24, '#e2cd9c');
-    const cells = qrCells(this.ref()),
-      u = Math.floor(400 / cells.length),
-      x0 = (W - u * cells.length) / 2;
-    g.fillStyle = '#000';
-    cells.forEach((r, y) => r.forEach((d, x) => d && g.fillRect(x0 + x * u, 190 + y * u, u, u)));
+    drawing.fillStyle = '#fff';
+    drawing.fillRect(0, 0, width, height);
+    drawing.fillStyle = '#171c35';
+    drawing.fillRect(0, 0, width, 140);
+    drawing.fillStyle = '#c5a568';
+    drawing.fillRect(0, 140, width, 4);
+    text(this.localText(this.db.temple.name), 72, serif, 36, '#f7f5ef');
+    text(this.localText(this.db.temple.place), 114, sans, 24, '#e2cd9c');
+    const cells = qrCells(this.ref());
+    const cellSize = Math.floor(400 / cells.length);
+    const left = (width - cellSize * cells.length) / 2;
+    drawing.fillStyle = '#000';
+    cells.forEach((row, y) =>
+      row.forEach(
+        (dark, x) =>
+          dark && drawing.fillRect(left + x * cellSize, 190 + y * cellSize, cellSize, cellSize),
+      ),
+    );
     text(this.ref(), 665, '700 ' + sans, 56, '#000');
-    this.lines().forEach((l, k) => text(l, 735 + k * 52, sans, 32, '#252638'));
-    g.fillStyle = '#171c35';
-    g.fillRect(0, H - 40, W, 40);
-    g.fillStyle = '#c5a568';
-    g.fillRect(0, H - 44, W, 4);
-    const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'));
-    if (!(await saveFile(`${this.ref()}.png`, blob))) this.toast.show(this.t('cantSave'));
+    this.lines().forEach((line, k) => text(line, 735 + k * 52, sans, 32, '#252638'));
+    drawing.fillStyle = '#171c35';
+    drawing.fillRect(0, height - 40, width, 40);
+    drawing.fillStyle = '#c5a568';
+    drawing.fillRect(0, height - 44, width, 4);
+    const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), 'image/png'));
+    saveFile(`${this.ref()}.png`, blob);
   }
 }

@@ -91,17 +91,17 @@ export class AdminFestivals extends Screen {
   });
 
   columns = computed<ColDef<FestivalRow>[]>(() => {
-    this.i.lang(); // headings are rebuilt when the language changes
+    this.i18n.lang(); // headings are rebuilt when the language changes
     const number = { minWidth: 100 };
     const date = (title: string, pick: (row: FestivalRow) => string | undefined) => ({
-      ...dateColumn<FestivalRow>(title, pick, (d) => this.i.shortDate(d)),
+      ...dateColumn<FestivalRow>(title, pick, (d) => this.i18n.shortDate(d)),
       minWidth: 100,
     });
     return [
       {
         colId: 'name',
         headerName: this.t('festival'),
-        valueGetter: ({ data }) => data && this.b(data.name),
+        valueGetter: ({ data }) => data && this.localText(data.name),
         minWidth: 180,
         flex: 2,
       },
@@ -129,7 +129,7 @@ export class AdminFestivals extends Screen {
         sortable: false,
         flex: 0,
         // The Tamil words on the two buttons are longer.
-        width: this.i.lang() === 'ta' ? 230 : 150,
+        width: this.i18n.lang() === 'ta' ? 230 : 150,
         pinned: window.innerWidth > 900 ? 'right' : null,
         cellRenderer: actionButtons<FestivalRow>([
           { label: this.t('edit'), run: (row) => this.open(this.find(row.id)) },
@@ -150,35 +150,35 @@ export class AdminFestivals extends Screen {
 
   /** People booked against online capacity across the festival's slots. */
   stats(id: string) {
-    const s = this.db.slots.filter((x) => x.festivalId === id),
-      capacity = s.reduce((n, x) => n + x.capacity, 0),
-      booked = s.reduce((n, x) => n + this.R.bookedCount(this.db, x.id), 0);
+    const slots = this.db.slots.filter((x) => x.festivalId === id);
+    const capacity = slots.reduce((n, x) => n + x.capacity, 0);
+    const booked = slots.reduce((n, x) => n + this.rules.bookedCount(this.db, x.id), 0);
     return { capacity, booked, pct: capacity ? (booked / capacity) * 100 : 0 };
   }
-  d = signal<Festival | null>(null);
+  draft = signal<Festival | null>(null);
   isNew = signal(false);
-  actTa = '';
-  actEn = '';
-  open(f?: Festival) {
-    const e = (): Bi => ({ ta: '', en: '' });
-    this.isNew.set(!f);
+  activitiesTa = '';
+  activitiesEn = '';
+  open(festival?: Festival) {
+    const empty = (): Bi => ({ ta: '', en: '' });
+    this.isNew.set(!festival);
     this.error.set('');
-    const c: Festival = f
-      ? structuredClone(f)
+    const draft: Festival = festival
+      ? structuredClone(festival)
       : {
           id: 'f' + crypto.randomUUID().slice(0, 8),
           art: this.db.pictures[0]?.id ?? '',
           status: 'draft',
           needsApproval: false,
-          name: e(),
-          desc: e(),
+          name: empty(),
+          desc: empty(),
           activities: [],
-          instructions: e(),
+          instructions: empty(),
           dates: [{ date: '', open: false, closesAt: '' }],
         };
-    this.actTa = c.activities.map((a) => a.ta).join('\n');
-    this.actEn = c.activities.map((a) => a.en).join('\n');
-    this.d.set(c);
+    this.activitiesTa = draft.activities.map((a) => a.ta).join('\n');
+    this.activitiesEn = draft.activities.map((a) => a.en).join('\n');
+    this.draft.set(draft);
     this.panel().open();
   }
   /** The dates of the other rows; the picker does not offer them again. */
@@ -193,26 +193,29 @@ export class AdminFestivals extends Screen {
     return !!date && festival.dates.findIndex((day) => day.date === date) < index;
   }
   async save() {
-    const f = this.d()!,
-      lines = (s: string) =>
-        s
-          .split('\n')
-          .map((x) => x.trim())
-          .filter(Boolean),
-      ta = lines(this.actTa),
-      en = lines(this.actEn);
-    if (f.dates.some((x) => !x.date || !x.closesAt) || ta.length !== en.length) {
+    const festival = this.draft()!;
+    const lines = (s: string) =>
+      s
+        .split('\n')
+        .map((x) => x.trim())
+        .filter(Boolean);
+    const activitiesTa = lines(this.activitiesTa);
+    const activitiesEn = lines(this.activitiesEn);
+    if (
+      festival.dates.some((x) => !x.date || !x.closesAt) ||
+      activitiesTa.length !== activitiesEn.length
+    ) {
       this.error.set(this.t('e_required'));
       return;
     }
-    const repeated = f.dates.findIndex((_, k) => this.isRepeated(f, k));
+    const repeated = festival.dates.findIndex((_, k) => this.isRepeated(festival, k));
     if (repeated >= 0) {
       this.error.set(this.t('dateTaken'));
       document.getElementById(`da${repeated}`)?.focus();
       return;
     }
-    f.activities = ta.map((x, k) => ({ ta: x, en: en[k] }));
-    if (await this.act(() => this.api.saveFestival(structuredClone(f)), this.t('saved')))
+    festival.activities = activitiesTa.map((x, k) => ({ ta: x, en: activitiesEn[k] }));
+    if (await this.act(() => this.api.saveFestival(structuredClone(festival)), this.t('saved')))
       this.panel().close();
   }
 }

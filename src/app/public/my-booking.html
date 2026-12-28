@@ -49,13 +49,13 @@
     } @else if (changing()) {
       <app-trail [page]="t('myBooking')" />
       <h1 id="changeTitle" tabindex="-1">{{ t('changeTime') }}</h1>
-      <p>{{ t('changeLine', i.date(slot()!.date), i.slot(slot()!)) }}</p>
+      <p>{{ t('changeLine', i18n.date(slot()!.date), i18n.slot(slot()!)) }}</p>
       @if (festival()!.needsApproval) {
         <p class="note"><app-icon name="alert" />{{ t('approvalNote') }}</p>
       }
       <app-slot-picker
         [festivalId]="festival()!.id"
-        [people]="bk()!.people"
+        [people]="booking()!.people"
         [current]="slot()!.id"
         [(date)]="newDate"
         [(slotId)]="newSlot"
@@ -89,7 +89,7 @@
           <button class="btn" type="button" (click)="startChange()">
             {{ t('changeTime') }}
           </button>
-          <button class="btn line" type="button" (click)="ask.showModal()">
+          <button class="btn line" type="button" (click)="cancelDialog.showModal()">
             {{ t('cancelBk') }}
           </button>
         }
@@ -98,17 +98,21 @@
         </button>
       </div>
       @if (canCancel()) {
-        <p class="sub noprint">{{ t('cancelUntil', i.dateTime(until())) }}</p>
+        <p class="sub noprint">{{ t('cancelUntil', i18n.dateTime(changeUntil())) }}</p>
       }
     }
-    <dialog #ask>
+    <dialog #cancelDialog>
       <div class="empty">
         <app-icon name="alert" />
         <p>{{ t('cancelAsk') }}</p>
       </div>
       <div class="row center">
         <button class="btn stop" type="button" [appLoading]="busy()" (click)="cancel()">
-          {{ t('cancelBk') }}</button><button class="btn line" type="button" (click)="ask.close()">
+          {{ t('cancelBk') }}</button><button
+          class="btn line"
+          type="button"
+          (click)="cancelDialog.close()"
+        >
           {{ t('keep') }}
         </button>
       </div>

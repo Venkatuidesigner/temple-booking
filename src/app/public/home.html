@@ -1,5 +1,5 @@
-@for (n of urgent(); track n.id) {
-  <p class="alert" role="alert"><app-icon name="alert" />{{ b(n.text) }}</p>
+@for (notice of urgent(); track notice.id) {
+  <p class="alert" role="alert"><app-icon name="alert" />{{ localText(notice.text) }}</p>
 }
 <section class="hero" #banner>
   <div class="backdrop" aria-hidden="true">
@@ -12,10 +12,10 @@
     <circle cx="200" cy="20" r="6" />
   </svg>
   <div class="in words">
-    <p class="eyebrow"><i></i>{{ b(db.temple.place) }}</p>
-    <h1>{{ b(db.temple.name) }}</h1>
-    <p class="second" [attr.lang]="i.lang() === 'ta' ? 'en' : 'ta'">
-      {{ db.temple.name[i.lang() === 'ta' ? 'en' : 'ta'] }}
+    <p class="eyebrow"><i></i>{{ localText(db.temple.place) }}</p>
+    <h1>{{ localText(db.temple.name) }}</h1>
+    <p class="second" [attr.lang]="i18n.lang() === 'ta' ? 'en' : 'ta'">
+      {{ db.temple.name[i18n.lang() === 'ta' ? 'en' : 'ta'] }}
     </p>
     <p class="lead">{{ t('devotion') }}</p>
     <div class="row">
@@ -26,10 +26,10 @@
       >
     </div>
   </div>
-  @if (next(); as f) {
-    <a class="soon" [routerLink]="['/festivals', f.id]"
+  @if (next(); as festival) {
+    <a class="soon" [routerLink]="['/festivals', festival.id]"
       ><span>{{ t('nextFest') }}</span
-      ><b>{{ b(f.name) }}</b
+      ><b>{{ localText(festival.name) }}</b
       ><em>{{ countdown() }}</em
       ><app-icon name="arrow"
     /></a>
@@ -41,32 +41,32 @@
   <small class="credit">© {{ hero.by }} · {{ hero.licence }}</small>
 </section>
 
-@if (next(); as f) {
+@if (next(); as festival) {
   <section class="band night">
     <img class="wash" src="images/hall.jpg" alt="" loading="lazy" />
     <div class="in split">
       <div appReveal>
         <p class="eyebrow"><i></i>{{ t('nextFest') }}</p>
-        <h2>{{ b(f.name) }}</h2>
-        <p>{{ b(f.desc) }}</p>
-        <a class="more" [routerLink]="['/festivals', f.id]"
+        <h2>{{ localText(festival.name) }}</h2>
+        <p>{{ localText(festival.desc) }}</p>
+        <a class="more" [routerLink]="['/festivals', festival.id]"
           >{{ t('details') }}<app-icon name="arrow"
         /></a>
       </div>
       <ul class="days" [attr.aria-label]="t('placesOn')">
-        @for (d of days(); track d.date; let k = $index) {
-          <li [appReveal]="k">
-            <a [routerLink]="['/book', f.id]" [queryParams]="{ date: d.date }"
-              ><span>{{ i.weekday(d.date) }}</span
-              ><b>{{ i.day(d.date) }}</b
-              ><span>{{ i.month(d.date) }}</span>
+        @for (day of days(); track day.date; let index = $index) {
+          <li [appReveal]="index">
+            <a [routerLink]="['/book', festival.id]" [queryParams]="{ date: day.date }"
+              ><span>{{ i18n.weekday(day.date) }}</span
+              ><b>{{ i18n.day(day.date) }}</b
+              ><span>{{ i18n.month(day.date) }}</span>
               <em>
-                @if (d.left) {
-                  <strong [appCount]="d.left"></strong>{{ leftText() }}
+                @if (day.left) {
+                  <strong [appCount]="day.left"></strong>{{ leftText() }}
                 } @else {
                   {{ t('full') }}
                 }</em
-              ><i class="meter"><i [style.width.%]="d.pct"></i></i
+              ><i class="meter"><i [style.width.%]="day.pct"></i></i
             ></a>
           </li>
         }
@@ -82,21 +82,21 @@
       <a class="more" routerLink="/festivals">{{ t('viewAll') }}<app-icon name="arrow" /></a>
     </header>
     <ul class="events three">
-      @for (f of upcoming().slice(0, 3); track f.id; let k = $index) {
-        <li [appReveal]="k">
-          <a [routerLink]="['/festivals', f.id]">
+      @for (festival of upcoming().slice(0, 3); track festival.id; let index = $index) {
+        <li [appReveal]="index">
+          <a [routerLink]="['/festivals', festival.id]">
             <figure>
-              <app-art [type]="f.art" /><span class="datebadge"
-                ><b>{{ i.day(f.dates[0].date) }}</b
-                >{{ i.month(f.dates[0].date) }}</span
+              <app-art [type]="festival.art" /><span class="datebadge"
+                ><b>{{ i18n.day(festival.dates[0].date) }}</b
+                >{{ i18n.month(festival.dates[0].date) }}</span
               >
             </figure>
             <div class="info">
-              <span class="tag {{ isOpen(f.id) ? 'confirmed live' : 'pending' }}">{{
-                isOpen(f.id) ? t('bookable') : t('noBookingYet')
+              <span class="tag {{ isOpen(festival.id) ? 'confirmed live' : 'pending' }}">{{
+                isOpen(festival.id) ? t('bookable') : t('noBookingYet')
               }}</span>
-              <h3>{{ b(f.name) }}</h3>
-              <p class="sub">{{ b(f.desc) }}</p>
+              <h3>{{ localText(festival.name) }}</h3>
+              <p class="sub">{{ localText(festival.desc) }}</p>
               <span class="more">{{ t('details') }}<app-icon name="arrow" /></span></div
           ></a>
         </li>
@@ -113,10 +113,10 @@
         <a class="more" routerLink="/gallery">{{ t('viewAll') }}<app-icon name="arrow" /></a>
       </header>
       <ul class="photorow">
-        @for (p of photos(); track p.id) {
+        @for (photo of photos(); track photo.id) {
           <li>
             <a routerLink="/gallery"
-              ><app-art [type]="p.id" /><span>{{ b(p.name) }}</span></a
+              ><app-art [type]="photo.id" /><span>{{ localText(photo.name) }}</span></a
             >
           </li>
         }
@@ -153,13 +153,13 @@
     <div appReveal>
       <h2 class="title">{{ t('notices') }}</h2>
       <ul class="notes">
-        @for (n of notices(); track n.id) {
+        @for (notice of notices(); track notice.id) {
           <li>
             <time
-              ><b>{{ i.day(n.date) }}</b
-              >{{ i.month(n.date) }}</time
+              ><b>{{ i18n.day(notice.date) }}</b
+              >{{ i18n.month(notice.date) }}</time
             >
-            <p>{{ b(n.text) }}</p>
+            <p>{{ localText(notice.text) }}</p>
           </li>
         }
       </ul>
@@ -167,16 +167,16 @@
     <div class="sheet" appReveal="1">
       <h2>{{ t('openHours') }}</h2>
       <dl class="facts">
-        @for (h of db.temple.hours; track h.from) {
+        @for (hours of db.temple.hours; track hours.from) {
           <div>
-            <dt>{{ b(h.label) }}</dt>
-            <dd>{{ i.time(h.from) }} – {{ i.time(h.to) }}</dd>
+            <dt>{{ localText(hours.label) }}</dt>
+            <dd>{{ i18n.time(hours.from) }} – {{ i18n.time(hours.to) }}</dd>
           </div>
         }
         <div>
           <dt>{{ t('address') }}</dt>
           <dd>
-            {{ b(db.temple.address) }}<br /><a
+            {{ localText(db.temple.address) }}<br /><a
               [href]="db.temple.mapUrl"
               target="_blank"
               rel="noopener"

@@ -11,7 +11,7 @@
     <section>
       <h2>{{ t('contact') }}</h2>
       <p>
-        {{ b(db.temple.name) }}<br />{{ b(db.temple.address) }}<br /><a
+        {{ localText(db.temple.name) }}<br />{{ localText(db.temple.address) }}<br /><a
           [href]="'tel:' + db.temple.phone.replaceAll(' ', '')"
           >{{ db.temple.phone }}</a
         >

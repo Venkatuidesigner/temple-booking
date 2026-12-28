@@ -2,7 +2,7 @@
   <app-page-skeleton [blocks]="page.blocks()" [frame]="true" />
 } @else if (!api.db()) {
   <div class="boot" role="status">
-    <p>{{ i.t(api.failed() ? 'loadFail' : 'loading') }}</p>
+    <p>{{ i18n.t(api.failed() ? 'loadFail' : 'loading') }}</p>
   </div>
 }
 @if (api.db()) {

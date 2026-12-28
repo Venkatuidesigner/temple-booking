@@ -1,7 +1,7 @@
 <label class="form-label" [for]="inputId()" [id]="inputId() + '-label'"
   >{{ label() }}
   @if (required()) {
-    <span class="star" role="img" [attr.aria-label]="i.t('mandatory')">*</span>
+    <span class="star" role="img" [attr.aria-label]="i18n.t('mandatory')">*</span>
   }
 </label>
 <div class="box">
@@ -39,8 +39,8 @@
           autocomplete="off"
           aria-expanded="true"
           aria-autocomplete="list"
-          [placeholder]="i.t('searchList')"
-          [attr.aria-label]="label() + ', ' + i.t('searchList')"
+          [placeholder]="i18n.t('searchList')"
+          [attr.aria-label]="label() + ', ' + i18n.t('searchList')"
           [attr.aria-controls]="inputId() + '-list'"
           [attr.aria-activedescendant]="activeId()"
           (input)="typed(box.value)"
@@ -76,7 +76,7 @@
       }
     </div>
     @if (!shown().length) {
-      <p class="none" role="status">{{ i.t('noMatch') }}</p>
+      <p class="none" role="status">{{ i18n.t('noMatch') }}</p>
     }
   }
 </div>

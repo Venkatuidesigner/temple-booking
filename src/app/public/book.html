@@ -3,17 +3,17 @@
     <app-trail [page]="t('bookVisit')" />
     @if (step() < 4) {
       <ol class="stepper" [attr.aria-label]="t('step', step())">
-        @for (label of stepNames; track label; let k = $index) {
+        @for (label of stepNames; track label; let index = $index) {
           <li
-            [class.done]="step() > k + 1"
-            [class.now]="step() === k + 1"
-            [attr.aria-current]="step() === k + 1 ? 'step' : null"
+            [class.done]="step() > index + 1"
+            [class.now]="step() === index + 1"
+            [attr.aria-current]="step() === index + 1 ? 'step' : null"
           >
             <i>
-              @if (step() > k + 1) {
+              @if (step() > index + 1) {
                 <app-icon name="check" />
               } @else {
-                {{ k + 1 }}
+                {{ index + 1 }}
               }</i
             ><span>{{ t(label) }}</span>
           </li>
@@ -35,24 +35,24 @@
                   class="choice fests"
                   name="f"
                   [label]="t('chooseFest')"
-                  [ngModel]="festId()"
-                  (ngModelChange)="setFest($event)"
+                  [ngModel]="festivalId()"
+                  (ngModelChange)="chooseFestival($event)"
                 >
-                  @for (f of fests(); track f.id) {
-                    <label appRadio [value]="f.id">{{ b(f.name) }}</label>
+                  @for (festival of festivals(); track festival.id) {
+                    <label appRadio [value]="festival.id">{{ localText(festival.name) }}</label>
                   } @empty {
                     <p class="empty">{{ t('noBookingYet') }}</p>
                   }
                 </app-radio-group>
-                @if (fest(); as f) {
-                  <p class="sub about">{{ b(f.desc) }}</p>
-                  @if (f.needsApproval) {
+                @if (festival(); as festival) {
+                  <p class="sub about">{{ localText(festival.desc) }}</p>
+                  @if (festival.needsApproval) {
                     <p class="note"><app-icon name="alert" />{{ t('approvalNote') }}</p>
                   }
                 }
               </section>
-              @if (fest()) {
-                <app-slot-picker [festivalId]="festId()" [(date)]="date" [(slotId)]="slotId" />
+              @if (festival()) {
+                <app-slot-picker [festivalId]="festivalId()" [(date)]="date" [(slotId)]="slotId" />
               }
             </div>
             <aside class="summary" [class.ready]="slot()">
@@ -60,18 +60,18 @@
               <dl>
                 <div>
                   <dt>{{ t('festival') }}</dt>
-                  <dd>{{ fest() ? b(fest()!.name) : '—' }}</dd>
+                  <dd>{{ festival() ? localText(festival()!.name) : '—' }}</dd>
                 </div>
                 <div>
                   <dt>{{ t('date') }}</dt>
-                  <dd>{{ date() ? i.date(date()) : '—' }}</dd>
+                  <dd>{{ date() ? i18n.date(date()) : '—' }}</dd>
                 </div>
                 <div>
                   <dt>{{ t('time') }}</dt>
-                  <dd>{{ slot() ? i.slot(slot()!) : '—' }}</dd>
+                  <dd>{{ slot() ? i18n.slot(slot()!) : '—' }}</dd>
                 </div>
               </dl>
-              <button class="btn big" type="button" [disabled]="!slot()" (click)="go(2)">
+              <button class="btn big" type="button" [disabled]="!slot()" (click)="goTo(2)">
                 {{ t('next') }}<app-icon name="arrow" />
               </button>
             </aside>
@@ -82,8 +82,8 @@
         <div class="pane">
           <h1 tabindex="-1">{{ t('yourDetails') }}</h1>
           <p class="chip">
-            <app-icon name="calendar" />{{ b(fest()!.name) }}, {{ i.date(date()) }},
-            {{ i.slot(slot()!) }}
+            <app-icon name="calendar" />{{ localText(festival()!.name) }}, {{ i18n.date(date()) }},
+            {{ i18n.slot(slot()!) }}
           </p>
           <form class="sheet" novalidate (ngSubmit)="toReview()">
             <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
@@ -97,7 +97,7 @@
               autocomplete="name"
               maxlength="80"
               [(ngModel)]="name"
-              [invalid]="bad() === 'name'"
+              [invalid]="badField() === 'name'"
             />
             <app-phone-field
               [label]="t('mobile')"
@@ -108,12 +108,17 @@
               [focusPlaceholder]="t('eg_mobile')"
               name="mobile"
               [(ngModel)]="mobile"
-              [invalid]="bad() === 'mobile'"
+              [invalid]="badField() === 'mobile'"
             />
             <div class="field count">
               <span
-                >{{ t('howMany') }} <small>{{ t('howManyHint', most()) }}</small></span
-              ><app-qty [(value)]="people" [max]="most()" [less]="t('less')" [more]="t('moreP')" />
+                >{{ t('howMany') }} <small>{{ t('howManyHint', maxPeople()) }}</small></span
+              ><app-qty
+                [(value)]="people"
+                [max]="maxPeople()"
+                [less]="t('less')"
+                [more]="t('moreP')"
+              />
             </div>
             <app-checkbox [label]="t('assist')" name="assist" [(ngModel)]="assist" />
             <details>
@@ -146,7 +151,7 @@
             }
             <div class="next">
               <button class="btn big" type="submit">{{ t('next') }}<app-icon name="arrow" /></button
-              ><button class="btn big line" type="button" (click)="go(1)">{{ t('back') }}</button>
+              ><button class="btn big line" type="button" (click)="goTo(1)">{{ t('back') }}</button>
             </div>
           </form>
         </div>
@@ -158,17 +163,17 @@
             <dl class="facts sum">
               <div>
                 <dt>{{ t('festival') }}</dt>
-                <dd>{{ b(fest()!.name) }}</dd>
+                <dd>{{ localText(festival()!.name) }}</dd>
               </div>
               <div>
                 <dt>{{ t('date') }}</dt>
-                <dd>{{ i.date(date()) }}</dd>
+                <dd>{{ i18n.date(date()) }}</dd>
               </div>
               <div>
                 <dt>{{ t('time') }}</dt>
                 <dd>
-                  {{ i.slot(slot()!) }}
-                  <button class="link" type="button" (click)="go(1)">{{ t('change') }}</button>
+                  {{ i18n.slot(slot()!) }}
+                  <button class="link" type="button" (click)="goTo(1)">{{ t('change') }}</button>
                 </dd>
               </div>
               <div>
@@ -182,8 +187,8 @@
               <div>
                 <dt>{{ t('count') }}</dt>
                 <dd>
-                  {{ i.people(people()) }}
-                  <button class="link" type="button" (click)="go(2)">{{ t('change') }}</button>
+                  {{ i18n.people(people()) }}
+                  <button class="link" type="button" (click)="goTo(2)">{{ t('change') }}</button>
                 </dd>
               </div>
               @if (assist()) {
@@ -207,7 +212,7 @@
               class="btn big line"
               type="button"
               [appLoading]="busy()"
-              (click)="go(2)"
+              (click)="goTo(2)"
             >
               {{ t('back') }}
             </button>
@@ -217,22 +222,22 @@
       @case (4) {
         <div class="success">
           <div class="petals noprint" aria-hidden="true">
-            @for (p of petals; track p) {
+            @for (petal of petals; track petal) {
               <i
-                [style.left.%]="(p * 37) % 100"
-                [style.--x.px]="((p * 53) % 90) - 45"
-                [style.animationDelay.ms]="(p * 97) % 900"
+                [style.left.%]="(petal * 37) % 100"
+                [style.--x.px]="((petal * 53) % 90) - 45"
+                [style.animationDelay.ms]="(petal * 97) % 900"
               ></i>
             }
           </div>
-          <div class="seal noprint" [class.wait]="wait()" aria-hidden="true">
+          <div class="seal noprint" [class.wait]="waiting()" aria-hidden="true">
             <svg viewBox="0 0 52 52">
               <circle cx="26" cy="26" r="24" />
-              <path [attr.d]="wait() ? 'M26 13v14l9 6' : 'M14 27l8 8 16-17'" />
+              <path [attr.d]="waiting() ? 'M26 13v14l9 6' : 'M14 27l8 8 16-17'" />
             </svg>
           </div>
-          <h1 tabindex="-1">{{ t(wait() ? 'doneWait' : 'done') }}</h1>
-          @if (wait()) {
+          <h1 tabindex="-1">{{ t(waiting() ? 'doneWait' : 'done') }}</h1>
+          @if (waiting()) {
             <p class="lead">{{ t('doneWaitD') }}</p>
           }
         </div>

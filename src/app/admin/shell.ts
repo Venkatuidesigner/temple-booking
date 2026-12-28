@@ -6,7 +6,6 @@ import {
   inject,
   linkedSignal,
   signal,
-  viewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -100,7 +99,7 @@ export class AdminShell extends Screen {
   count = computed(() => this.pending() + this.urgent().length);
   role() {
     const role = this.access.role();
-    return role ? this.b(role.name) : '';
+    return role ? this.localText(role.name) : '';
   }
   closeAll() {
     this.open.set(false);

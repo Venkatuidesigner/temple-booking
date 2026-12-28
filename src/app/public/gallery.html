@@ -2,10 +2,16 @@
 <section class="band">
   <div class="in">
     <ul class="gallery">
-      @for (p of photos(); track p.id; let k = $index) {
+      @for (photo of photos(); track photo.id; let index = $index) {
         <li>
-          <button type="button" [attr.aria-label]="t('photoOpen', b(p.name))" (click)="open(k)">
-            <img [src]="p.src" alt="" loading="lazy" decoding="async" /><span>{{ b(p.name) }}</span>
+          <button
+            type="button"
+            [attr.aria-label]="t('photoOpen', localText(photo.name))"
+            (click)="open(index)"
+          >
+            <img [src]="photo.src" alt="" loading="lazy" decoding="async" /><span>{{
+              localText(photo.name)
+            }}</span>
           </button>
         </li>
       } @empty {
@@ -22,13 +28,13 @@
   (keydown.arrowright)="move(1)"
   (click)="$event.target === viewer && viewer.close()"
 >
-  @if (photo(); as p) {
+  @if (photo(); as picture) {
     <figure>
-      <img [src]="p.src" [alt]="b(p.name)" />
+      <img [src]="picture.src" [alt]="localText(picture.name)" />
       <figcaption aria-live="polite">
-        <b>{{ b(p.name) }}</b>
-        @if (p.credit) {
-          <small>{{ p.credit }}</small>
+        <b>{{ localText(picture.name) }}</b>
+        @if (picture.credit) {
+          <small>{{ picture.credit }}</small>
         }
       </figcaption>
     </figure>

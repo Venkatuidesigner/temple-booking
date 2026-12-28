@@ -17,7 +17,7 @@ import type {
   TempleService,
   User,
 } from './models';
-import * as R from './rules';
+import * as rules from './rules';
 import { TempleApi } from './temple-api';
 
 const FILES = [
@@ -156,14 +156,14 @@ export class DummyTempleApi extends TempleApi {
     }
   }
   signIn(username: string, password: string) {
-    return this.run((d) => {
+    return this.run((db) => {
       const name = username.trim().toLowerCase();
-      const user = d.users.find((x) => x.username === name);
+      const user = db.users.find((x) => x.username === name);
       // One message for both mistakes, so nobody can find out which usernames exist.
       if (!name || !user || !password || this.passwords[user.id] !== password)
-        throw new R.RuleError('sign_in');
-      if (!user.active) throw new R.RuleError('switched_off');
-      return { db: d, result: user };
+        throw new rules.RuleError('sign_in');
+      if (!user.active) throw new rules.RuleError('switched_off');
+      return { db, result: user };
     });
   }
 
@@ -182,7 +182,7 @@ export class DummyTempleApi extends TempleApi {
     return result;
   }
   private do(change: (db: Db, now: string, who: string) => Db) {
-    return this.run((d, n, w) => ({ db: change(d, n, w), result: undefined as void }));
+    return this.run((db, now, who) => ({ db: change(db, now, who), result: undefined as void }));
   }
   private newRef(prefix: string) {
     const used = new Set(
@@ -200,46 +200,55 @@ export class DummyTempleApi extends TempleApi {
     }
   }
   private mine(db: Db, ref: string, mobile: string) {
-    const b = db.bookings.find(
+    const booking = db.bookings.find(
       (x) => x.ref === ref.trim().toUpperCase() && x.mobile === mobile.trim(),
     );
-    if (!b) throw new R.RuleError('not_found');
-    return b;
+    if (!booking) throw new rules.RuleError('not_found');
+    return booking;
   }
 
   book(input: BookingInput) {
-    return this.run((d, n, w) => {
-      const r = R.createBooking(d, input, n, this.newRef('OAT'), w);
-      return { db: r.db, result: r.booking };
+    return this.run((db, now, who) => {
+      const made = rules.createBooking(db, input, now, this.newRef('OAT'), who);
+      return { db: made.db, result: made.booking };
     });
   }
   find(ref: string, mobile: string) {
-    return this.run((d) => ({ db: d, result: this.mine(d, ref, mobile) }));
+    return this.run((db) => ({ db, result: this.mine(db, ref, mobile) }));
   }
   cancelMine(ref: string, mobile: string) {
-    return this.do((d, n) =>
-      R.cancelBooking(d, this.mine(d, ref, mobile).ref, n, 'Devotee', 'Devotee request', false),
+    return this.do((db, now) =>
+      rules.cancelBooking(
+        db,
+        this.mine(db, ref, mobile).ref,
+        now,
+        'Devotee',
+        'Devotee request',
+        false,
+      ),
     );
   }
   changeMine(ref: string, mobile: string, slotId: string) {
-    return this.do((d, n) => R.changeSlot(d, this.mine(d, ref, mobile).ref, slotId, n, 'Devotee'));
+    return this.do((db, now) =>
+      rules.changeSlot(db, this.mine(db, ref, mobile).ref, slotId, now, 'Devotee'),
+    );
   }
   /** Stand-in for the SMS. Expiry and a limit on tries belong to the server. */
   private sent = { mobile: '', code: '' };
   sendCode(mobile: string) {
-    return this.run((d) => {
-      if (!R.MOBILE.test(mobile)) throw new R.RuleError('bad_mobile');
+    return this.run((db) => {
+      if (!rules.MOBILE.test(mobile)) throw new rules.RuleError('bad_mobile');
       const [number] = crypto.getRandomValues(new Uint32Array(1));
       this.sent = { mobile, code: String(number % 1_000_000).padStart(6, '0') };
-      return { db: d, result: this.sent.code };
+      return { db, result: this.sent.code };
     });
   }
   findByMobile(mobile: string, code: string) {
-    return this.run((d) => {
+    return this.run((db) => {
       if (!code || mobile !== this.sent.mobile || code !== this.sent.code)
-        throw new R.RuleError('bad_code');
+        throw new rules.RuleError('bad_code');
       this.sent = { mobile: '', code: '' };
-      return { db: d, result: d.bookings.filter((b) => b.mobile === mobile) };
+      return { db, result: db.bookings.filter((b) => b.mobile === mobile) };
     });
   }
   bookService(input: {
@@ -249,42 +258,42 @@ export class DummyTempleApi extends TempleApi {
     name: string;
     mobile: string;
   }) {
-    return this.run((d, n) => {
-      const r = R.bookService(d, input, n, this.newRef('SVC'));
-      return { db: r.db, result: r.booking };
+    return this.run((db, now) => {
+      const made = rules.bookService(db, input, now, this.newRef('SVC'));
+      return { db: made.db, result: made.booking };
     });
   }
 
   cancel(ref: string, reason: string) {
-    return this.do((d, n, w) => R.cancelBooking(d, ref, n, w, reason, true));
+    return this.do((db, now, who) => rules.cancelBooking(db, ref, now, who, reason, true));
   }
   decide(ref: string, approve: boolean) {
-    return this.do((d, n, w) => R.decideBooking(d, ref, approve, n, w));
+    return this.do((db, now, who) => rules.decideBooking(db, ref, approve, now, who));
   }
   checkIn(ref: string, actual: number, allowRepeat = false) {
-    return this.do((d, n, w) => R.checkIn(d, ref, actual, n, w, allowRepeat));
+    return this.do((db, now, who) => rules.checkIn(db, ref, actual, now, who, allowRepeat));
   }
   walkIns(slotId: string, count: number) {
-    return this.do((d, n, w) => R.addWalkIns(d, slotId, count, n, w));
+    return this.do((db, now, who) => rules.addWalkIns(db, slotId, count, now, who));
   }
   saveSlot(slot: Slot) {
-    return this.do((d, n, w) => R.saveSlot(d, slot, n, w));
+    return this.do((db, now, who) => rules.saveSlot(db, slot, now, who));
   }
   setSlotOpen(id: string, open: boolean) {
-    return this.do((d, n, w) => R.setSlotOpen(d, id, open, n, w));
+    return this.do((db, now, who) => rules.setSlotOpen(db, id, open, now, who));
   }
-  saveFestival(f: Festival) {
-    return this.do((d, n, w) => R.saveFestival(d, f, n, w));
+  saveFestival(festival: Festival) {
+    return this.do((db, now, who) => rules.saveFestival(db, festival, now, who));
   }
   savePicture(picture: Picture) {
-    return this.do((d, n, w) => {
-      const next = R.savePicture(d, picture, n, w);
+    return this.do((db, now, who) => {
+      const next = rules.savePicture(db, picture, now, who);
       this.checkSpace(next);
       return next;
     });
   }
   deletePicture(id: string) {
-    return this.do((d, n, w) => R.deletePicture(d, id, n, w));
+    return this.do((db, now, who) => rules.deletePicture(db, id, now, who));
   }
   /** Browser storage is small. A picture that does not fit is refused instead of vanishing on reload. */
   private checkSpace(db: Db) {
@@ -292,13 +301,13 @@ export class DummyTempleApi extends TempleApi {
     try {
       localStorage.setItem(KEY, JSON.stringify(db) + ' '.repeat(SPARE));
     } catch {
-      throw new R.RuleError('storage_full');
+      throw new rules.RuleError('storage_full');
     }
     if (before) localStorage.setItem(KEY, before);
     else localStorage.removeItem(KEY);
   }
   emergencyStop(id: string, date: string, text: Bi) {
-    return this.do((d, n, w) => R.emergencyStop(d, id, date, text, n, w));
+    return this.do((db, now, who) => rules.emergencyStop(db, id, date, text, now, who));
   }
 
   private upsert<T extends { id: string }>(list: T[], item: T) {
@@ -306,109 +315,91 @@ export class DummyTempleApi extends TempleApi {
       ? list.map((x) => (x.id === item.id ? item : x))
       : [item, ...list];
   }
-  private entry(
-    at: string,
-    who: string,
-    action: string,
-    target: string,
-    before: string,
-    after: string,
-  ) {
-    return { at, who, action, target, before, after };
-  }
-  saveAnnouncement(a: Announcement) {
-    return this.do((d, n, w) => {
-      if (!a.text.ta.trim() || !a.text.en.trim()) throw new R.RuleError('required');
-      const old = d.announcements.find((x) => x.id === a.id);
-      return {
-        ...d,
-        announcements: this.upsert(d.announcements, a),
-        audit: [
-          this.entry(
-            n,
-            w,
-            'Announcement',
-            a.text.en,
-            old ? (old.active ? 'shown' : 'hidden') : '',
-            a.active ? 'shown' : 'hidden',
-          ),
-          ...d.audit,
-        ],
-      };
+  saveAnnouncement(notice: Announcement) {
+    return this.do((db, now, who) => {
+      if (!notice.text.ta.trim() || !notice.text.en.trim()) throw new rules.RuleError('required');
+      const state = (x?: Announcement) => (x ? (x.active ? 'shown' : 'hidden') : '');
+      const old = db.announcements.find((x) => x.id === notice.id);
+      const announcements = this.upsert(db.announcements, notice);
+      const title = notice.text.en;
+      return rules.log(
+        { ...db, announcements },
+        now,
+        who,
+        'Announcement',
+        title,
+        state(old),
+        state(notice),
+      );
     });
   }
-  saveService(s: TempleService) {
-    return this.do((d, n, w) => {
-      if (!Number.isInteger(s.capacity) || s.capacity < 1 || !(s.contribution >= 0))
-        throw new R.RuleError('bad_capacity');
+  saveService(service: TempleService) {
+    return this.do((db, now, who) => {
+      if (
+        !Number.isInteger(service.capacity) ||
+        service.capacity < 1 ||
+        !(service.contribution >= 0)
+      )
+        throw new rules.RuleError('bad_capacity');
       const text = (x?: TempleService) =>
         x ? `${x.enabled ? 'offered' : 'off'}, ₹${x.contribution}, ${x.capacity} a day` : '';
-      return {
-        ...d,
-        services: d.services.map((x) => (x.id === s.id ? s : x)),
-        audit: [
-          this.entry(
-            n,
-            w,
-            'Service changed',
-            s.name.en,
-            text(d.services.find((x) => x.id === s.id)),
-            text(s),
-          ),
-          ...d.audit,
-        ],
-      };
+      const old = db.services.find((x) => x.id === service.id);
+      const services = db.services.map((x) => (x.id === service.id ? service : x));
+      const name = service.name.en;
+      return rules.log(
+        { ...db, services },
+        now,
+        who,
+        'Service changed',
+        name,
+        text(old),
+        text(service),
+      );
     });
   }
   saveTemple(temple: Temple) {
-    return this.do((d, n, w) => R.saveTemple(d, temple, n, w));
+    return this.do((db, now, who) => rules.saveTemple(db, temple, now, who));
   }
-  saveSettings(s: Settings) {
-    return this.do((d, n, w) => {
-      if (
-        ![s.maxPeople, s.retentionDays].every((x) => Number.isInteger(x) && x >= 1) ||
-        !(s.cancelHours >= 0)
-      )
-        throw new R.RuleError('required');
+  saveSettings(settings: Settings) {
+    return this.do((db, now, who) => {
+      const { maxPeople, retentionDays, cancelHours } = settings;
+      const wholeNumbers = [maxPeople, retentionDays].every((n) => Number.isInteger(n) && n >= 1);
+      if (!wholeNumbers || !(cancelHours >= 0)) throw new rules.RuleError('required');
       const text = (x: Settings) =>
         `max ${x.maxPeople}, cancel ${x.cancelHours} h, keep ${x.retentionDays} d, services ${x.servicesEnabled ? 'on' : 'off'}`;
-      return {
-        ...d,
-        settings: s,
-        audit: [
-          this.entry(n, w, 'Settings changed', 'Booking rules', text(d.settings), text(s)),
-          ...d.audit,
-        ],
-      };
+      return rules.log(
+        { ...db, settings },
+        now,
+        who,
+        'Settings changed',
+        'Booking rules',
+        text(db.settings),
+        text(settings),
+      );
     });
   }
   changePassword(current: string, next: string) {
-    return this.do((d, n, w) => {
+    return this.do((db, now, who) => {
       const id = this.auth.user()?.id;
-      if (!id || this.passwords[id] !== current) throw new R.RuleError('password_wrong');
-      if (next.length < R.PASSWORD_LENGTH) throw new R.RuleError('bad_password');
+      if (!id || this.passwords[id] !== current) throw new rules.RuleError('password_wrong');
+      if (next.length < rules.PASSWORD_LENGTH) throw new rules.RuleError('bad_password');
       this.keepPassword(id, next);
-      return { ...d, audit: [this.entry(n, w, 'Password changed', w, '', ''), ...d.audit] };
+      return rules.log(db, now, who, 'Password changed', who, '', '');
     });
   }
-  saveUser(u: User, password = '') {
-    return this.do((d, n, w) => {
-      const old = d.users.find((x) => x.id === u.id);
-      if (u.name.trim().length < 2) throw new R.RuleError('bad_name');
-      if (!R.roleOf(d, u)) throw new R.RuleError('required');
-      if (!old || old.username !== u.username) R.checkUsername(d, u);
-      if ((password || !old) && password.length < R.PASSWORD_LENGTH)
-        throw new R.RuleError('bad_password');
-      const next = {
-        ...d,
-        users: this.upsert(d.users, u),
-        audit: [
-          this.entry(n, w, 'User changed', u.name, '', `${u.role}, ${u.active ? 'active' : 'off'}`),
-          ...d.audit,
-        ],
-      };
-      if (u.photo) this.checkSpace(next);
-      if (password) this.keepPassword(u.id, password);
+  saveUser(user: User, password = '') {
+    return this.do((db, now, who) => {
+      const old = db.users.find((x) => x.id === user.id);
+      if (user.name.trim().length < 2) throw new rules.RuleError('bad_name');
+      if (!rules.roleOf(db, user)) throw new rules.RuleError('required');
+      if (!old || old.username !== user.username) rules.checkUsername(db, user);
+      if ((password || !old) && password.length < rules.PASSWORD_LENGTH)
+        throw new rules.RuleError('bad_password');
+      const users = this.upsert(db.users, user);
+      const access = `${user.role}, ${user.active ? 'active' : 'off'}`;
+      const next = rules.log({ ...db, users }, now, who, 'User changed', user.name, '', access);
+      if (user.photo) this.checkSpace(next);
+      if (password) this.keepPassword(user.id, password);
       return next;
     });
   }
@@ -421,10 +412,10 @@ export class DummyTempleApi extends TempleApi {
     }
   }
   saveRole(role: Role) {
-    return this.do((d, n, w) => R.saveRole(d, role, n, w));
+    return this.do((db, now, who) => rules.saveRole(db, role, now, who));
   }
   deleteRole(id: string) {
-    return this.do((d, n, w) => R.deleteRole(d, id, n, w));
+    return this.do((db, now, who) => rules.deleteRole(db, id, now, who));
   }
   async reset() {
     this.passwords = { ...DEMO_PASSWORDS };

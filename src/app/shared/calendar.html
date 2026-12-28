@@ -4,7 +4,7 @@
       type="button"
       (click)="move(-1)"
       [disabled]="at() === 0"
-      [attr.aria-label]="i.t('prev')"
+      [attr.aria-label]="i18n.t('prev')"
     >
       <app-icon name="back" />
     </button>
@@ -13,14 +13,14 @@
       type="button"
       (click)="move(1)"
       [disabled]="at() >= months().length - 1"
-      [attr.aria-label]="i.t('nextPg')"
+      [attr.aria-label]="i18n.t('nextPg')"
     >
       <app-icon name="arrow" />
     </button>
   </header>
   <div class="week" aria-hidden="true">
-    @for (w of weekdays(); track $index) {
-      <span>{{ w }}</span>
+    @for (weekday of weekdays(); track $index) {
+      <span>{{ weekday }}</span>
     }
   </div>
   @for (m of [month()]; track m) {
@@ -32,20 +32,20 @@
       (ngModelChange)="value.set($event)"
       [ngModelOptions]="{ standalone: true }"
     >
-      @for (c of cells(); track $index) {
-        @if (!c) {
+      @for (cell of cells(); track $index) {
+        @if (!cell) {
           <span></span>
-        } @else if (c.day) {
+        } @else if (cell.day) {
           <label
             appRadio
-            [class.full]="c.day.off"
-            [value]="c.date"
-            [optionLabel]="i.date(c.date) + ', ' + c.day.note"
+            [class.full]="cell.day.off"
+            [value]="cell.date"
+            [optionLabel]="i18n.date(cell.date) + ', ' + cell.day.note"
           >
-            <b>{{ i.day(c.date) }}</b><i></i>
+            <b>{{ i18n.day(cell.date) }}</b><i></i>
           </label>
         } @else {
-          <span class="no">{{ i.day(c.date) }}</span>
+          <span class="no">{{ i18n.day(cell.date) }}</span>
         }
       }
     </app-radio-group>

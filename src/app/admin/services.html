@@ -7,12 +7,12 @@
   <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>
 }
 <div class="servadmin">
-  @for (s of list(); track s.id; let k = $index) {
-    <form class="card card-body gap-3" novalidate (ngSubmit)="save(s)" [appReveal]="k">
+  @for (service of list(); track service.id; let index = $index) {
+    <form class="card card-body gap-3" novalidate (ngSubmit)="save(service)" [appReveal]="index">
       <div class="d-flex align-items-center justify-content-between gap-2">
-        <h2><app-icon name="lotus" />{{ b(s.name) }}</h2>
-        <span class="badge {{ s.enabled ? 'confirmed' : 'cancelled' }}">{{
-          t(s.enabled ? 'open' : 'closed')
+        <h2><app-icon name="lotus" />{{ localText(service.name) }}</h2>
+        <span class="badge {{ service.enabled ? 'confirmed' : 'cancelled' }}">{{
+          t(service.enabled ? 'open' : 'closed')
         }}</span>
       </div>
       <div class="d-flex flex-wrap align-items-end gap-3">
@@ -21,21 +21,21 @@
           type="number"
           min="0"
           name="c"
-          [inputId]="s.id + 'c'"
+          [inputId]="service.id + 'c'"
           [placeholder]="t('ph_amount')"
           [focusPlaceholder]="t('eg_amount')"
-          [(ngModel)]="s.contribution"
+          [(ngModel)]="service.contribution"
         /><app-text-field
           [label]="t('perDay')"
           type="number"
           min="1"
           name="p"
-          [inputId]="s.id + 'p'"
+          [inputId]="service.id + 'p'"
           required
           [placeholder]="t('ph_perDay')"
           [focusPlaceholder]="t('eg_perDay')"
-          [(ngModel)]="s.capacity"
-        /><app-checkbox [label]="t('offered')" name="e" [(ngModel)]="s.enabled" /><button
+          [(ngModel)]="service.capacity"
+        /><app-checkbox [label]="t('offered')" name="e" [(ngModel)]="service.enabled" /><button
           class="btn btn-primary"
           [appLoading]="busy()"
         >
@@ -43,11 +43,11 @@
         </button>
       </div>
       <ul class="datechips">
-        @for (d of s.dates; track d) {
+        @for (day of service.dates; track day) {
           <li>
             <span
-              ><b>{{ i.shortDate(d) }}</b
-              ><span>{{ t('left', R.serviceLeft(db, s.id, d)) }}</span></span
+              ><b>{{ i18n.shortDate(day) }}</b
+              ><span>{{ t('left', rules.serviceLeft(db, service.id, day)) }}</span></span
             >
           </li>
         }

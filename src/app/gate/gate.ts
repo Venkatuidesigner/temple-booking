@@ -32,15 +32,15 @@ export class Gate extends Screen implements OnDestroy {
   auth = inject(Auth);
   access = inject(Access);
   private router = inject(Router);
-  private v = viewChild<ElementRef<HTMLVideoElement>>('v');
+  private video = viewChild<ElementRef<HTMLVideoElement>>('video');
   today = this.api.now().slice(0, 10);
   slotId = signal('');
-  q = signal('');
-  hits = signal<Booking[]>([]);
+  query = signal('');
+  matches = signal<Booking[]>([]);
   ref = signal('');
   actual = signal(1);
-  cam = signal(false);
-  werr = signal('');
+  scanning = signal(false);
+  walkInError = signal('');
   private stream?: MediaStream;
   slots = computed(() =>
     this.db.slots
@@ -54,13 +54,13 @@ export class Gate extends Screen implements OnDestroy {
   slot = computed(
     () =>
       this.slots().find((s) => s.id === this.slotId()) ??
-      this.slots().find((s) => this.R.slotEnd(s) > this.api.now()) ??
+      this.slots().find((s) => this.rules.slotEnd(s) > this.api.now()) ??
       this.slots()[0],
   );
   /** Two festivals can share a day; then each time slot also says which one it belongs to. */
   manyFestivals = computed(() => new Set(this.slots().map((s) => s.festivalId)).size > 1);
   private inSlot = computed(() =>
-    this.db.bookings.filter((b) => b.slotId === this.slot()?.id && this.R.isActive(b)),
+    this.db.bookings.filter((b) => b.slotId === this.slot()?.id && this.rules.isActive(b)),
   );
   booked = computed(() => this.inSlot().reduce((n, b) => n + b.people, 0));
   came = computed(() => this.inSlot().reduce((n, b) => n + (b.actual ?? 0), 0));
@@ -71,68 +71,77 @@ export class Gate extends Screen implements OnDestroy {
       .sort((a, b) => b.checkedInAt!.localeCompare(a.checkedInAt!))
       .slice(0, 8),
   );
-  cur = computed(() => this.db.bookings.find((b) => b.ref === this.ref()));
+  current = computed(() => this.db.bookings.find((b) => b.ref === this.ref()));
   verdict = computed<{ kind: 'yes' | 'warn' | 'no'; text: string }>(() => {
-    const b = this.cur()!;
-    if (b.status === 'checkedin')
-      return { kind: 'no', text: this.t('e_already_in', this.i.dateTime(b.checkedInAt!)) };
-    if (b.status === 'pending') return { kind: 'no', text: this.t('e_not_approved') };
-    if (b.status !== 'confirmed') return { kind: 'no', text: this.t('e_not_active') };
-    if (b.date !== this.today) return { kind: 'no', text: this.t('otherDay', this.i.date(b.date)) };
-    return b.slotId === this.slot()?.id
+    const booking = this.current()!;
+    if (booking.status === 'checkedin')
+      return { kind: 'no', text: this.t('e_already_in', this.i18n.dateTime(booking.checkedInAt!)) };
+    if (booking.status === 'pending') return { kind: 'no', text: this.t('e_not_approved') };
+    if (booking.status !== 'confirmed') return { kind: 'no', text: this.t('e_not_active') };
+    if (booking.date !== this.today)
+      return { kind: 'no', text: this.t('otherDay', this.i18n.date(booking.date)) };
+    return booking.slotId === this.slot()?.id
       ? { kind: 'yes', text: this.t('okEnter') }
-      : { kind: 'warn', text: this.t('otherSlot', this.i.slot(this.slotOf(b))) };
+      : { kind: 'warn', text: this.t('otherSlot', this.i18n.slot(this.slotOf(booking))) };
   });
   festivalOf(id: string) {
     const festival = this.db.festivals.find((f) => f.id === id);
-    return festival ? this.b(festival.name) : '';
+    return festival ? this.localText(festival.name) : '';
   }
-  slotOf(b: Booking) {
-    return this.db.slots.find((s) => s.id === b.slotId)!;
+  slotOf(booking: Booking) {
+    return this.db.slots.find((s) => s.id === booking.slotId)!;
   }
-  mask(m: string) {
-    return '••••••' + m.slice(-4);
+  hideMobile(mobile: string) {
+    return '••••••' + mobile.slice(-4);
   }
-  pick(b: Booking) {
+  pick(booking: Booking) {
     this.stop();
     this.error.set('');
-    this.hits.set([]);
-    this.actual.set(b.people);
-    this.ref.set(b.ref);
+    this.matches.set([]);
+    this.actual.set(booking.people);
+    this.ref.set(booking.ref);
     setTimeout(() =>
       document.querySelector('.gate .card')?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
     );
   }
-  look(text: string) {
-    const q = text.trim().toUpperCase();
+  search(text: string) {
+    const wanted = text.trim().toUpperCase();
     this.error.set('');
-    this.hits.set([]);
-    const found = /^\d{10}$/.test(q)
+    this.matches.set([]);
+    const found = /^\d{10}$/.test(wanted)
       ? this.db.bookings
-          .filter((b) => b.mobile === q)
+          .filter((b) => b.mobile === wanted)
           .sort((a, b) => Number(b.date === this.today) - Number(a.date === this.today))
-      : this.db.bookings.filter((b) => b.ref === (q.startsWith('OAT-') ? q : 'OAT-' + q));
+      : this.db.bookings.filter(
+          (b) => b.ref === (wanted.startsWith('OAT-') ? wanted : 'OAT-' + wanted),
+        );
     if (found.length === 1) this.pick(found[0]);
-    else if (found.length) this.hits.set(found);
+    else if (found.length) this.matches.set(found);
     else this.error.set(this.t('e_not_found'));
   }
-  async enter(b: Booking) {
-    if (await this.act(() => this.api.checkIn(b.ref, this.actual()), this.t('inDone', b.name)))
+  async checkIn(booking: Booking) {
+    if (
+      await this.act(
+        () => this.api.checkIn(booking.ref, this.actual()),
+        this.t('inDone', booking.name),
+      )
+    )
       this.next();
   }
   next() {
     this.ref.set('');
-    this.q.set('');
+    this.query.set('');
     this.error.set('');
     setTimeout(() => document.getElementById('q')?.focus());
   }
-  async walk(n: number) {
-    this.werr.set('');
-    const keep = this.error();
-    if (!(await this.act(() => this.api.walkIns(this.slot()!.id, n)))) this.werr.set(this.error());
-    this.error.set(keep);
+  async addWalkIns(count: number) {
+    this.walkInError.set('');
+    const earlierError = this.error();
+    if (!(await this.act(() => this.api.walkIns(this.slot()!.id, count))))
+      this.walkInError.set(this.error());
+    this.error.set(earlierError);
   }
-  out() {
+  signOut() {
     this.auth.set(null);
     void this.router.navigate(['/login']);
   }
@@ -143,24 +152,28 @@ export class Gate extends Screen implements OnDestroy {
       this.stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
       });
-      const v = this.v()!.nativeElement;
-      v.srcObject = this.stream;
-      await v.play();
-      this.cam.set(true);
-      const c = document.createElement('canvas'),
-        g = c.getContext('2d', { willReadFrequently: true })!;
+      const video = this.video()!.nativeElement;
+      video.srcObject = this.stream;
+      await video.play();
+      this.scanning.set(true);
+      const canvas = document.createElement('canvas');
+      const drawing = canvas.getContext('2d', { willReadFrequently: true })!;
       const tick = () => {
-        if (!this.cam()) return;
-        if (v.videoWidth) {
-          const k = Math.min(1, 640 / v.videoWidth);
-          c.width = v.videoWidth * k;
-          c.height = v.videoHeight * k;
-          g.drawImage(v, 0, 0, c.width, c.height);
-          const hit = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
-          if (hit?.data) {
+        if (!this.scanning()) return;
+        if (video.videoWidth) {
+          const scale = Math.min(1, 640 / video.videoWidth);
+          canvas.width = video.videoWidth * scale;
+          canvas.height = video.videoHeight * scale;
+          drawing.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const code = jsQR(
+            drawing.getImageData(0, 0, canvas.width, canvas.height).data,
+            canvas.width,
+            canvas.height,
+          );
+          if (code?.data) {
             this.stop();
-            this.q.set(hit.data);
-            this.look(hit.data);
+            this.query.set(code.data);
+            this.search(code.data);
             return;
           }
         }
@@ -173,7 +186,7 @@ export class Gate extends Screen implements OnDestroy {
     }
   }
   stop() {
-    this.cam.set(false);
+    this.scanning.set(false);
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = undefined;
   }

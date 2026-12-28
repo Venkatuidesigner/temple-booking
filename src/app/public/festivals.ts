@@ -22,7 +22,7 @@ export class Festivals extends Screen {
     return this.db.slots.some(
       (s) =>
         s.festivalId === id &&
-        ['open', 'full'].includes(this.R.slotState(this.db, s, this.api.now())),
+        ['open', 'full'].includes(this.rules.slotState(this.db, s, this.api.now())),
     );
   }
 }

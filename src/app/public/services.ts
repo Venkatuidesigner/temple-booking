@@ -32,8 +32,8 @@ export class Services extends Screen {
   list = computed(() =>
     this.db.settings.servicesEnabled ? this.db.services.filter((s) => s.enabled) : [],
   );
-  left(id: string, d: string) {
-    return this.R.serviceLeft(this.db, id, d);
+  left(id: string, date: string) {
+    return this.rules.serviceLeft(this.db, id, date);
   }
   start(id: string) {
     this.key = crypto.randomUUID();
@@ -43,7 +43,7 @@ export class Services extends Screen {
     this.error.set('');
   }
   async book() {
-    const r = await this.act(() =>
+    const booked = await this.act(() =>
       this.api.bookService({
         key: this.key,
         serviceId: this.openId(),
@@ -52,8 +52,8 @@ export class Services extends Screen {
         mobile: this.mobile().replace(/\s/g, ''),
       }),
     );
-    if (!r) return;
-    this.ref.set(r.value.ref);
-    void this.alerts.success(this.t('servDone', r.value.ref));
+    if (!booked) return;
+    this.ref.set(booked.value.ref);
+    void this.alerts.success(this.t('servDone', booked.value.ref));
   }
 }

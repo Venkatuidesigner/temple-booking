@@ -16,7 +16,7 @@
 />
 <app-data-grid [rows]="shown()" [columns]="columns()" [rowKey]="rowKey" />
 <app-drawer #panel [heading]="t(isNew() ? 'addFest' : 'editFest')">
-  @if (d(); as f) {
+  @if (draft(); as festival) {
     <form class="offcanvas-body" novalidate (ngSubmit)="save()">
       <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
       <fieldset>
@@ -31,7 +31,7 @@
             [focusPlaceholder]="t('eg_festTa')"
             name="nt"
             lang="ta"
-            [(ngModel)]="f.name.ta"
+            [(ngModel)]="festival.name.ta"
           /><app-text-field
             class="col-12 col-sm-6"
             [label]="t('nameEn')"
@@ -41,14 +41,14 @@
             [focusPlaceholder]="t('eg_festEn')"
             name="ne"
             lang="en"
-            [(ngModel)]="f.name.en"
+            [(ngModel)]="festival.name.en"
           />
         </div>
         <p class="text-body-secondary mb-0">{{ t('picture') }}</p>
-        <app-radio-group class="arts" name="ar" [label]="t('picture')" [(ngModel)]="f.art">
+        <app-radio-group class="arts" name="ar" [label]="t('picture')" [(ngModel)]="festival.art">
           @for (picture of db.pictures; track picture.id) {
             <label appRadio [value]="picture.id"
-              ><app-art [type]="picture.id" />{{ b(picture.name) }}</label
+              ><app-art [type]="picture.id" />{{ localText(picture.name) }}</label
             >
           }
         </app-radio-group>
@@ -58,13 +58,13 @@
             class="col-12 col-sm-6"
             [label]="t('published')"
             name="pub"
-            [ngModel]="f.status === 'published'"
-            (ngModelChange)="f.status = $event ? 'published' : 'draft'"
+            [ngModel]="festival.status === 'published'"
+            (ngModelChange)="festival.status = $event ? 'published' : 'draft'"
           /><app-checkbox
             class="col-12 col-sm-6"
             [label]="t('needsAppr')"
             name="ap"
-            [(ngModel)]="f.needsApproval"
+            [(ngModel)]="festival.needsApproval"
           />
         </div>
       </fieldset>
@@ -79,7 +79,7 @@
             [focusPlaceholder]="t('eg_descTa')"
             name="dt"
             rows="3"
-            [(ngModel)]="f.desc.ta"
+            [(ngModel)]="festival.desc.ta"
           /><app-text-field
             class="col-12 col-sm-6"
             [label]="t('descEn')"
@@ -88,7 +88,7 @@
             [focusPlaceholder]="t('eg_descEn')"
             name="de"
             rows="3"
-            [(ngModel)]="f.desc.en"
+            [(ngModel)]="festival.desc.en"
           />
           <app-text-field
             class="col-12 col-sm-6"
@@ -98,7 +98,7 @@
             [focusPlaceholder]="t('eg_actTa')"
             name="at"
             rows="3"
-            [(ngModel)]="actTa"
+            [(ngModel)]="activitiesTa"
           /><app-text-field
             class="col-12 col-sm-6"
             [label]="t('actEn')"
@@ -107,7 +107,7 @@
             [focusPlaceholder]="t('eg_actEn')"
             name="ae"
             rows="3"
-            [(ngModel)]="actEn"
+            [(ngModel)]="activitiesEn"
           />
           <app-text-field
             class="col-12 col-sm-6"
@@ -117,7 +117,7 @@
             [focusPlaceholder]="t('eg_instrTa')"
             name="it"
             rows="2"
-            [(ngModel)]="f.instructions.ta"
+            [(ngModel)]="festival.instructions.ta"
           /><app-text-field
             class="col-12 col-sm-6"
             [label]="t('noteEn')"
@@ -126,40 +126,40 @@
             [focusPlaceholder]="t('eg_instrEn')"
             name="ie"
             rows="2"
-            [(ngModel)]="f.instructions.en"
+            [(ngModel)]="festival.instructions.en"
           />
         </div>
       </fieldset>
       <h3>{{ t('timings') }}</h3>
-      @for (x of f.dates; track $index) {
+      @for (day of festival.dates; track $index) {
         <div class="d-flex flex-wrap align-items-end gap-2">
           <app-date-field
             [label]="t('date')"
             [name]="'da' + $index"
             [inputId]="'da' + $index"
             required
-            [taken]="otherDates(f, $index)"
-            [invalid]="isRepeated(f, $index)"
-            [(ngModel)]="x.date"
+            [taken]="otherDates(festival, $index)"
+            [invalid]="isRepeated(festival, $index)"
+            [(ngModel)]="day.date"
           /><app-date-field
             [label]="t('closesAt')"
             mode="datetime"
             [name]="'cl' + $index"
             [inputId]="'cl' + $index"
             required
-            [(ngModel)]="x.closesAt"
+            [(ngModel)]="day.closesAt"
           /><app-checkbox
             [label]="t('bookable')"
             [name]="'op' + $index"
-            [(ngModel)]="x.open"
+            [(ngModel)]="day.open"
           /><button
             class="btn btn-outline-secondary"
             type="button"
-            (click)="f.dates.splice($index, 1)"
+            (click)="festival.dates.splice($index, 1)"
           >
             {{ t('remove') }}
           </button>
-          @if (isRepeated(f, $index)) {
+          @if (isRepeated(festival, $index)) {
             <p
               class="w-100 mb-0 small text-danger-emphasis"
               role="alert"
@@ -173,7 +173,7 @@
       <button
         class="btn btn-outline-secondary"
         type="button"
-        (click)="f.dates.push({ date: '', open: false, closesAt: '' })"
+        (click)="festival.dates.push({ date: '', open: false, closesAt: '' })"
       >
         {{ t('addDate') }}
       </button>

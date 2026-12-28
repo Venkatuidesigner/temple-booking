@@ -7,7 +7,7 @@ import { Icon } from './icon';
  * The way back from an inner public page: Home / Festivals / This page.
  *
  *   <app-trail [page]="t('myBooking')" />
- *   <app-trail [page]="b(f.name)" [parent]="{ label: t('festivals'), path: '/festivals' }" />
+ *   <app-trail [page]="localText(festival.name)" [parent]="{ label: t('festivals'), path: '/festivals' }" />
  */
 @Component({
   selector: 'app-trail',
@@ -15,8 +15,8 @@ import { Icon } from './icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'noprint' },
   template: `
-    <nav [attr.aria-label]="i.t('youAreHere')">
-      <a routerLink="/"><app-icon name="home" />{{ i.t('home') }}</a>
+    <nav [attr.aria-label]="i18n.t('youAreHere')">
+      <a routerLink="/"><app-icon name="home" />{{ i18n.t('home') }}</a>
       @if (parent(); as up) {
         <i aria-hidden="true">/</i><a [routerLink]="up.path">{{ up.label }}</a>
       }
@@ -55,7 +55,7 @@ import { Icon } from './icon';
   `,
 })
 export class Trail {
-  i = inject(I18n);
+  i18n = inject(I18n);
   page = input.required<string>();
   parent = input<{ label: string; path: string }>();
 }

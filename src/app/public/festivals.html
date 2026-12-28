@@ -7,27 +7,27 @@
 <section class="band">
   <div class="in">
     <ul class="events">
-      @for (f of list(); track f.id; let k = $index) {
-        <li [appReveal]="k">
-          <a [routerLink]="['/festivals', f.id]">
+      @for (festival of list(); track festival.id; let index = $index) {
+        <li [appReveal]="index">
+          <a [routerLink]="['/festivals', festival.id]">
             <figure>
-              <app-art [type]="f.art" /><span class="datebadge"
-                ><b>{{ i.day(f.dates[0].date) }}</b
-                >{{ i.month(f.dates[0].date) }}</span
+              <app-art [type]="festival.art" /><span class="datebadge"
+                ><b>{{ i18n.day(festival.dates[0].date) }}</b
+                >{{ i18n.month(festival.dates[0].date) }}</span
               >
             </figure>
             <div class="info">
-              <span class="tag {{ isOpen(f.id) ? 'confirmed' : 'pending' }}">{{
-                isOpen(f.id) ? t('bookable') : t('noBookingYet')
+              <span class="tag {{ isOpen(festival.id) ? 'confirmed' : 'pending' }}">{{
+                isOpen(festival.id) ? t('bookable') : t('noBookingYet')
               }}</span>
-              <h2>{{ b(f.name) }}</h2>
+              <h2>{{ localText(festival.name) }}</h2>
               <p class="when">
-                <app-icon name="calendar" />{{ i.shortDate(f.dates[0].date) }}
-                @if (f.dates.length > 1) {
-                  – {{ i.shortDate(f.dates[f.dates.length - 1].date) }}
+                <app-icon name="calendar" />{{ i18n.shortDate(festival.dates[0].date) }}
+                @if (festival.dates.length > 1) {
+                  – {{ i18n.shortDate(festival.dates[festival.dates.length - 1].date) }}
                 }
               </p>
-              <p class="sub">{{ b(f.desc) }}</p>
+              <p class="sub">{{ localText(festival.desc) }}</p>
               <span class="more">{{ t('details') }}<app-icon name="arrow" /></span></div
           ></a>
         </li>

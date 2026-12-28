@@ -15,7 +15,7 @@
       [placeholder]="t('ph_maxPeople')"
       [focusPlaceholder]="t('eg_maxPeople')"
       name="m1"
-      [(ngModel)]="s().maxPeople"
+      [(ngModel)]="draft().maxPeople"
     /><app-text-field
       class="col-12 col-sm-6"
       [label]="t('cancelHours')"
@@ -25,7 +25,7 @@
       [placeholder]="t('ph_hours')"
       [focusPlaceholder]="t('eg_hours')"
       name="m2"
-      [(ngModel)]="s().cancelHours"
+      [(ngModel)]="draft().cancelHours"
     /><app-text-field
       class="col-12 col-sm-6"
       [label]="t('retention')"
@@ -36,12 +36,12 @@
       [placeholder]="t('ph_days')"
       [focusPlaceholder]="t('eg_days')"
       name="m3"
-      [(ngModel)]="s().retentionDays"
+      [(ngModel)]="draft().retentionDays"
     /><app-checkbox
       class="col-12 col-sm-6"
       [label]="t('servOn')"
       name="m4"
-      [(ngModel)]="s().servicesEnabled"
+      [(ngModel)]="draft().servicesEnabled"
     />
   </div>
   <button class="btn btn-primary align-self-start" [appLoading]="busy()">{{ t('save') }}</button>
@@ -49,18 +49,18 @@
 <section class="card card-body border-danger-subtle gap-2">
   <h2>{{ t('reset') }}</h2>
   <p>{{ t('resetLine') }}</p>
-  <button class="btn btn-danger align-self-start" type="button" (click)="dlg.showModal()">
+  <button class="btn btn-danger align-self-start" type="button" (click)="resetDialog.showModal()">
     {{ t('reset') }}
   </button>
 </section>
-<dialog #dlg>
+<dialog #resetDialog>
   <p>{{ t('resetLine') }}</p>
   <div class="d-flex flex-wrap gap-2">
     <button class="btn btn-danger" type="button" [appLoading]="busy()" (click)="reset()">
       {{ t('reset') }}</button><button
       class="btn btn-outline-secondary"
       type="button"
-      (click)="dlg.close()"
+      (click)="resetDialog.close()"
     >
       {{ t('close') }}
     </button>

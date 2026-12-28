@@ -46,10 +46,11 @@ export class AdminUsers extends Screen {
   password = signal('');
   /** Roles this person may give to others, the one with the least access first. */
   roles = computed(() =>
-    this.R.allRoles(this.db)
-      .filter((role) => role.id !== 'super' && this.R.canManage(this.access.role(), role))
+    this.rules
+      .allRoles(this.db)
+      .filter((role) => role.id !== 'super' && this.rules.canManage(this.access.role(), role))
       .sort((a, b) => a.areas.length - b.areas.length)
-      .map((role) => ({ value: role.id, label: this.b(role.name) })),
+      .map((role) => ({ value: role.id, label: this.localText(role.name) })),
   );
 
   nameFilter = signal('');
@@ -58,7 +59,9 @@ export class AdminUsers extends Screen {
   showAll = signal(false);
   roleChoices = computed(() => [
     { value: '', label: this.t('all') },
-    ...this.R.allRoles(this.db).map((role) => ({ value: role.id, label: this.b(role.name) })),
+    ...this.rules
+      .allRoles(this.db)
+      .map((role) => ({ value: role.id, label: this.localText(role.name) })),
   ]);
   rows = computed(() => {
     const name = this.nameFilter().trim().toLowerCase();
@@ -73,7 +76,7 @@ export class AdminUsers extends Screen {
 
   readonly rowKey = (user: User) => user.id;
   columns = computed<ColDef<User>[]>(() => {
-    this.i.lang(); // headings are rebuilt when the language changes
+    this.i18n.lang(); // headings are rebuilt when the language changes
     // The photo and the buttons are not part of the cell's value, so always redraw them.
     const redraw = { equals: () => false };
     return [
@@ -124,7 +127,7 @@ export class AdminUsers extends Screen {
 
   /** Nobody can switch off their own account or change their own role. */
   may(u: User) {
-    return !this.isMe(u) && this.R.canManage(this.access.role(), this.R.roleOf(this.db, u));
+    return !this.isMe(u) && this.rules.canManage(this.access.role(), this.rules.roleOf(this.db, u));
   }
   async flip(u: User) {
     if (u.active) {
@@ -135,8 +138,8 @@ export class AdminUsers extends Screen {
     await this.act(() => this.api.saveUser({ ...u, active: !u.active }), this.t('saved'));
   }
   roleName(u: User) {
-    const role = this.R.roleOf(this.db, u);
-    return role ? this.b(role.name) : '';
+    const role = this.rules.roleOf(this.db, u);
+    return role ? this.localText(role.name) : '';
   }
   isMe(u: User) {
     return u.id === this.auth.user()?.id;

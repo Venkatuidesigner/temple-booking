@@ -7,12 +7,16 @@ import { Skeleton, SkeletonBlock } from '../shared/skeleton';
   selector: 'app-page-skeleton',
   imports: [Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'status', '[attr.aria-label]': "i.t('loading')", '[class.sk-framed]': 'frame()' },
+  host: {
+    role: 'status',
+    '[attr.aria-label]': "i18n.t('loading')",
+    '[class.sk-framed]': 'frame()',
+  },
   templateUrl: './page-skeleton.html',
   styleUrl: './page-skeleton.scss',
 })
 export class PageSkeleton {
-  i = inject(I18n);
+  i18n = inject(I18n);
   blocks = input.required<SkeletonBlock[]>();
   frame = input(false);
 }

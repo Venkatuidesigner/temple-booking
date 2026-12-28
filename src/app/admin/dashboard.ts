@@ -2,13 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Access } from '../core/access';
-import type { BookingStatus } from '../core/models';
+import type { Booking, BookingStatus } from '../core/models';
+import type { Key } from '../core/strings';
 import { Icon, IconName } from '../shared/icon';
 import { Count } from '../shared/motion';
 import { Filtered } from './filter';
 import { FilterBar } from './filter-bar';
 
-const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+const sum = (numbers: number[]) => numbers.reduce((total, n) => total + n, 0);
+const peopleIn = (bookings: Booking[]) => sum(bookings.map((b) => b.people));
+
 @Component({
   selector: 'app-dashboard',
   imports: [FormsModule, RouterLink, Icon, Count, FilterBar],
@@ -40,15 +43,17 @@ export class Dashboard extends Filtered {
     cancelled: '#a4524c',
     rejected: '#8d8e9e',
   };
-  trendTotal = computed(() => sum(this.daily().map((d) => d.n)));
+  trendTotal = computed(() => sum(this.daily().map((day) => day.count)));
   /** Running total of bookings over the chosen days, drawn in a 100 × 40 box. */
   trend = computed(() => {
-    const d = this.daily(),
-      total = Math.max(1, this.trendTotal());
-    let run = 0;
-    const points = d.map((x, k) => {
-      run += x.n;
-      return `${((k / Math.max(1, d.length - 1)) * 100).toFixed(2)} ${(38 - (run / total) * 34).toFixed(2)}`;
+    const days = this.daily();
+    const total = Math.max(1, this.trendTotal());
+    let soFar = 0;
+    const points = days.map((day, k) => {
+      soFar += day.count;
+      const x = (k / Math.max(1, days.length - 1)) * 100;
+      const y = 38 - (soFar / total) * 34;
+      return `${x.toFixed(2)} ${y.toFixed(2)}`;
     });
     const line = 'M' + points.join(' L');
     return { line, area: `${line} L100 40 L0 40 Z` };
@@ -57,7 +62,7 @@ export class Dashboard extends Filtered {
     this.statuses.map((status) => ({
       status,
       color: this.colors[status],
-      n: this.rows().filter((b) => b.status === status).length,
+      count: this.rows().filter((b) => b.status === status).length,
     })),
   );
   statusRing = computed(() => {
@@ -67,111 +72,114 @@ export class Dashboard extends Filtered {
     return `conic-gradient(${this.byStatus()
       .map((s) => {
         const from = at;
-        at += (s.n / total) * 100;
+        at += (s.count / total) * 100;
         return `${s.color} ${from}% ${at}%`;
       })
       .join(', ')})`;
   });
   /** People who arrived as a share of people booked, in slots that have finished. */
   arrival = computed(() => {
-    const booked = sum(this.attend().map((s) => s.n));
-    return booked ? Math.round((sum(this.attend().map((s) => s.came)) / booked) * 100) : 0;
+    const booked = sum(this.finishedSlots().map((slot) => slot.people));
+    return booked
+      ? Math.round((sum(this.finishedSlots().map((slot) => slot.came)) / booked) * 100)
+      : 0;
   });
   recent = computed(() =>
     [...this.rows()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6),
   );
-  private live = computed(() => this.rows().filter(this.R.isActive));
+  private live = computed(() => this.rows().filter(this.rules.isActive));
   private today = this.api.now().slice(0, 10);
   // These two lead to other pages, so they are only listed for people who can open them.
   pending = computed(() =>
     this.access.can('bookings') ? this.rows().filter((b) => b.status === 'pending').length : 0,
   );
-  nearly = computed(() =>
+  nearlyFull = computed(() =>
     (this.access.can('slots') ? this.slots() : [])
-      .filter((s) => this.R.slotState(this.db, s, this.api.now()) === 'open')
+      .filter((s) => this.rules.slotState(this.db, s, this.api.now()) === 'open')
       .map((s) => ({
         ...s,
-        pct: Math.floor(100 - (this.R.placesLeft(this.db, s) / s.capacity) * 100),
+        pct: Math.floor(100 - (this.rules.placesLeft(this.db, s) / s.capacity) * 100),
       }))
       .filter((s) => s.pct >= 85),
   );
-  kpis = computed((): [string, number][] => {
+  kpis = computed((): { label: Key; count: number }[] => {
     const fests = this.db.festivals.filter(
       (f) => !this.festivalFilter() || f.id === this.festivalFilter(),
     );
     return [
-      ['k_fest', fests.length],
-      [
-        'k_active',
-        fests.filter((f) => f.status === 'published' && f.dates.some((d) => d.date >= this.today))
-          .length,
-      ],
-      ['k_book', this.live().length],
-      ['k_today', this.rows().filter((b) => b.createdAt.startsWith(this.today)).length],
-      ['k_dev', new Set(this.live().map((b) => b.mobile)).size],
-      [
-        'k_left',
-        sum(
+      { label: 'k_fest', count: fests.length },
+      {
+        label: 'k_active',
+        count: fests.filter(
+          (f) => f.status === 'published' && f.dates.some((d) => d.date >= this.today),
+        ).length,
+      },
+      { label: 'k_book', count: this.live().length },
+      {
+        label: 'k_today',
+        count: this.rows().filter((b) => b.createdAt.startsWith(this.today)).length,
+      },
+      { label: 'k_dev', count: new Set(this.live().map((b) => b.mobile)).size },
+      {
+        label: 'k_left',
+        count: sum(
           this.slots()
-            .filter((s) => this.R.slotState(this.db, s, this.api.now()) === 'open')
-            .map((s) => this.R.placesLeft(this.db, s)),
+            .filter((s) => this.rules.slotState(this.db, s, this.api.now()) === 'open')
+            .map((s) => this.rules.placesLeft(this.db, s)),
         ),
-      ],
-      ['k_canc', this.rows().filter((b) => b.status === 'cancelled').length],
-      ['k_in', sum(this.live().map((b) => b.actual ?? 0))],
+      },
+      { label: 'k_canc', count: this.rows().filter((b) => b.status === 'cancelled').length },
+      { label: 'k_in', count: sum(this.live().map((b) => b.actual ?? 0)) },
     ];
   });
   daily = computed(() => {
-    const t0 = Date.parse(this.today + 'T00:00Z'),
-      a = Array.from({ length: this.range() }, (_, k) => {
-        const date = new Date(t0 - (this.range() - 1 - k) * 864e5).toISOString().slice(0, 10);
-        return { date, n: this.rows().filter((b) => b.createdAt.startsWith(date)).length };
-      });
-    const m = Math.max(1, ...a.map((x) => x.n));
-    return a.map((x) => ({ ...x, h: (x.n / m) * 100 }));
+    const today = Date.parse(this.today + 'T00:00Z');
+    const days = Array.from({ length: this.range() }, (_, k) => {
+      const daysAgo = this.range() - 1 - k;
+      const date = new Date(today - daysAgo * 864e5).toISOString().slice(0, 10);
+      return { date, count: this.rows().filter((b) => b.createdAt.startsWith(date)).length };
+    });
+    const highest = Math.max(1, ...days.map((day) => day.count));
+    return days.map((day) => ({ ...day, height: (day.count / highest) * 100 }));
   });
-  byFest = computed(() => {
-    const a = this.db.festivals
-      .map((f) => ({
-        id: f.id,
-        name: this.b(f.name),
-        n: sum(
-          this.live()
-            .filter((b) => b.festivalId === f.id)
-            .map((b) => b.people),
-        ),
+  byFestival = computed(() => {
+    const festivals = this.db.festivals
+      .map((festival) => ({
+        id: festival.id,
+        name: this.localText(festival.name),
+        people: peopleIn(this.live().filter((b) => b.festivalId === festival.id)),
       }))
-      .filter((x) => x.n)
-      .sort((x, y) => y.n - x.n);
-    return a.map((x) => ({ ...x, w: (x.n / a[0].n) * 100 }));
+      .filter((festival) => festival.people)
+      .sort((a, b) => b.people - a.people);
+    return festivals.map((festival) => ({
+      ...festival,
+      width: (festival.people / festivals[0].people) * 100,
+    }));
   });
   bySlot = computed(() =>
     this.times()
-      .filter((h) => !this.timeFilter() || h === this.timeFilter())
+      .filter((time) => !this.timeFilter() || time === this.timeFilter())
       .map((start) => {
-        const s = this.slots().filter((x) => x.start === start),
-          ids = new Set(s.map((x) => x.id));
+        const slots = this.slots().filter((slot) => slot.start === start);
+        const ids = new Set(slots.map((slot) => slot.id));
         return {
           start,
-          end: s[0]?.end ?? start,
-          cap: sum(s.map((x) => x.capacity)),
-          n: sum(
-            this.live()
-              .filter((b) => ids.has(b.slotId))
-              .map((b) => b.people),
-          ),
+          end: slots[0]?.end ?? start,
+          capacity: sum(slots.map((slot) => slot.capacity)),
+          people: peopleIn(this.live().filter((b) => ids.has(b.slotId))),
         };
       })
-      .filter((x) => x.cap),
+      .filter((row) => row.capacity),
   );
-  attend = computed(() =>
+  finishedSlots = computed(() =>
     this.slots()
-      .filter((s) => this.R.slotEnd(s) <= this.api.now())
-      .map((s) => {
-        const r = this.live().filter((b) => b.slotId === s.id);
-        return { ...s, n: sum(r.map((b) => b.people)), came: sum(r.map((b) => b.actual ?? 0)) };
+      .filter((slot) => this.rules.slotEnd(slot) <= this.api.now())
+      .map((slot) => {
+        const bookings = this.live().filter((b) => b.slotId === slot.id);
+        const came = sum(bookings.map((b) => b.actual ?? 0));
+        return { ...slot, people: peopleIn(bookings), came };
       })
       .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)),
   );
-  attMax = computed(() => Math.max(1, ...this.attend().map((s) => s.n)));
+  mostBooked = computed(() => Math.max(1, ...this.finishedSlots().map((slot) => slot.people)));
 }

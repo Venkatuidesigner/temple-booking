@@ -60,7 +60,7 @@ export abstract class Filtered extends Screen {
   }
 
   festivalName(id: string) {
-    return this.b(this.db.festivals.find((festival) => festival.id === id)!.name);
+    return this.localText(this.db.festivals.find((festival) => festival.id === id)!.name);
   }
 
   private matchesFestival(slot: Slot) {

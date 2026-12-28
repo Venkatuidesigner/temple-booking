@@ -22,7 +22,7 @@ import { Control, formControl, nextId } from './control';
   styleUrls: ['./field.scss', './image-field.scss'],
 })
 export class ImageField extends Control<string> {
-  i = inject(I18n);
+  i18n = inject(I18n);
   label = input.required<string>();
   inputId = input(nextId());
   required = input(false, { transform: booleanAttribute });

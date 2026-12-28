@@ -34,7 +34,7 @@ const SEARCH_FROM = 6;
   styleUrls: ['./field.scss', './popup.scss', './select-field.scss'],
 })
 export class SelectField extends PopupControl<string> {
-  i = inject(I18n);
+  i18n = inject(I18n);
   label = input.required<string>();
   options = input.required<SelectOption[]>();
   inputId = input(nextId());

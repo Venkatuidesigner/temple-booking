@@ -18,7 +18,7 @@ import { Checkbox, SelectField, TextField } from '../shared/forms';
   templateUrl: './list-filter.html',
 })
 export class ListFilter {
-  i = inject(I18n);
+  i18n = inject(I18n);
   nameLabel = input.required<string>();
   nameExample = input('');
   choiceLabel = input.required<string>();

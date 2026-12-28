@@ -25,17 +25,17 @@
 </div>
 <div class="card card-body"><app-filter-bar [page]="this" /></div>
 <dl class="kpis row g-3">
-  @for (k of kpis(); track k[0]; let n = $index) {
+  @for (kpi of kpis(); track kpi.label) {
     <div class="col-6 col-xl-3">
       <div class="card card-body h-100 position-relative">
-        <dt class="small text-body-secondary pe-4">{{ t($any(k[0])) }}</dt>
-        <dd class="fs-3 fw-semibold mb-0" [appCount]="k[1]"></dd>
-        <app-icon [name]="kpiIcon[k[0]]" />
+        <dt class="small text-body-secondary pe-4">{{ t(kpi.label) }}</dt>
+        <dd class="fs-3 fw-semibold mb-0" [appCount]="kpi.count"></dd>
+        <app-icon [name]="kpiIcon[kpi.label]" />
       </div>
     </div>
   }
 </dl>
-<section class="card card-body attn gap-2" [class.calm]="!pending() && !nearly().length">
+<section class="card card-body attn gap-2" [class.calm]="!pending() && !nearlyFull().length">
   <h2><app-icon name="bell" />{{ t('attention') }}</h2>
   <ul>
     @if (pending()) {
@@ -45,20 +45,24 @@
         /></a>
       </li>
     }
-    @for (s of nearly(); track s.id) {
+    @for (slot of nearlyFull(); track slot.id) {
       <li>
-        <a routerLink="/admin/slots" [queryParams]="{ festival: s.festivalId, date: s.date }"
+        <a routerLink="/admin/slots" [queryParams]="{ festival: slot.festivalId, date: slot.date }"
           >{{
             t(
               'nearlyN',
-              festivalName(s.festivalId) + ', ' + i.shortDate(s.date) + ', ' + i.time(s.start),
-              s.pct
+              festivalName(slot.festivalId) +
+                ', ' +
+                i18n.shortDate(slot.date) +
+                ', ' +
+                i18n.time(slot.start),
+              slot.pct
             )
           }}<app-icon name="arrow"
         /></a>
       </li>
     }
-    @if (!pending() && !nearly().length) {
+    @if (!pending() && !nearlyFull().length) {
       <li>{{ t('nothing') }}</li>
     }
   </ul>
@@ -90,8 +94,8 @@
           <path class="line" [attr.d]="trend().line" pathLength="1" />
         </svg>
         <p>
-          <span>{{ i.shortDate(daily()[0].date) }}</span><span>{{
-            i.shortDate(daily()[daily().length - 1].date)
+          <span>{{ i18n.shortDate(daily()[0].date) }}</span><span>{{
+            i18n.shortDate(daily()[daily().length - 1].date)
           }}</span>
         </p>
       </div>
@@ -105,23 +109,24 @@
           <p class="small text-body-secondary mb-0">{{ t('lastDays', range()) }}</p>
         </div>
         <div class="btn-group" role="group" [attr.aria-label]="t('date')">
-          @for (r of ranges; track r[0]) {
+          @for (option of ranges; track option[0]) {
             <button
               class="btn btn-outline-secondary btn-sm"
               type="button"
-              [class.active]="range() === r[0]"
-              [attr.aria-pressed]="range() === r[0]"
-              (click)="range.set(r[0])"
+              [class.active]="range() === option[0]"
+              [attr.aria-pressed]="range() === option[0]"
+              (click)="range.set(option[0])"
             >
-              {{ t(r[1]) }}
+              {{ t(option[1]) }}
             </button>
           }
         </div>
       </div>
       <div class="cols" [class.dense]="range() > 14">
-        @for (d of daily(); track d.date) {
-          <div tabindex="0" [attr.data-tip]="i.shortDate(d.date) + ': ' + d.n">
-            <b>{{ d.n || '' }}</b><i [style.height.%]="d.h"></i><span>{{ i.day(d.date) }}</span>
+        @for (day of daily(); track day.date) {
+          <div tabindex="0" [attr.data-tip]="i18n.shortDate(day.date) + ': ' + day.count">
+            <b>{{ day.count || '' }}</b><i [style.height.%]="day.height"></i
+            ><span>{{ i18n.day(day.date) }}</span>
           </div>
         }
       </div>
@@ -140,10 +145,10 @@
           <b [appCount]="rows().length"></b>
         </div>
         <ul class="keys">
-          @for (s of byStatus(); track s.status) {
+          @for (entry of byStatus(); track entry.status) {
             <li>
-              <i [style.background]="s.color"></i><span>{{ t($any('s_' + s.status)) }}</span
-              ><b>{{ s.n }}</b>
+              <i [style.background]="entry.color"></i><span>{{ statusText(entry.status) }}</span
+              ><b>{{ entry.count }}</b>
             </li>
           }
         </ul>
@@ -173,10 +178,10 @@
   <div class="col-12 col-lg-6">
     <section class="card card-body h-100 gap-2">
       <h2>{{ t('c_fest') }}</h2>
-      @for (f of byFest(); track f.id) {
-        <div class="hbar" tabindex="0" [attr.data-tip]="f.name + ': ' + f.n">
-          <span>{{ f.name }}</span><i><i [style.width.%]="f.w"></i></i
-          ><b>{{ f.n.toLocaleString('en-IN') }}</b>
+      @for (festival of byFestival(); track festival.id) {
+        <div class="hbar" tabindex="0" [attr.data-tip]="festival.name + ': ' + festival.people">
+          <span>{{ festival.name }}</span><i><i [style.width.%]="festival.width"></i></i
+          ><b>{{ festival.people.toLocaleString('en-IN') }}</b>
         </div>
       } @empty {
         <p class="small text-body-secondary mb-0">{{ t('noData') }}</p>
@@ -186,11 +191,15 @@
   <div class="col-12 col-lg-6">
     <section class="card card-body h-100 gap-2">
       <h2>{{ t('c_slot') }}</h2>
-      @for (s of bySlot(); track s.start) {
-        <div class="hbar" tabindex="0" [attr.data-tip]="i.slot(s) + ': ' + s.n + ' / ' + s.cap">
-          <span>{{ i.slot(s) }}</span><i class="track"
-            ><i [style.width.%]="(s.n / s.cap) * 100"></i></i
-          ><b>{{ s.n }} / {{ s.cap }}</b>
+      @for (row of bySlot(); track row.start) {
+        <div
+          class="hbar"
+          tabindex="0"
+          [attr.data-tip]="i18n.slot(row) + ': ' + row.people + ' / ' + row.capacity"
+        >
+          <span>{{ i18n.slot(row) }}</span><i class="track"
+            ><i [style.width.%]="(row.people / row.capacity) * 100"></i></i
+          ><b>{{ row.people }} / {{ row.capacity }}</b>
         </div>
       } @empty {
         <p class="small text-body-secondary mb-0">{{ t('noData') }}</p>
@@ -203,17 +212,25 @@
       <p class="legend">
         <span class="k1">{{ t('booked') }}</span><span class="k2">{{ t('came2') }}</span>
       </p>
-      @for (s of attend(); track s.id) {
+      @for (slot of finishedSlots(); track slot.id) {
         <div
           class="hbar pair"
           tabindex="0"
-          [attr.data-tip]="i.shortDate(s.date) + ', ' + i.slot(s) + ': ' + s.n + ' / ' + s.came"
+          [attr.data-tip]="
+            i18n.shortDate(slot.date) +
+            ', ' +
+            i18n.slot(slot) +
+            ': ' +
+            slot.people +
+            ' / ' +
+            slot.came
+          "
         >
-          <span>{{ i.shortDate(s.date) }}, {{ i.time(s.start) }}</span
+          <span>{{ i18n.shortDate(slot.date) }}, {{ i18n.time(slot.start) }}</span
           ><i
-            ><i [style.width.%]="(s.n / attMax()) * 100"></i
-            ><i class="c2" [style.width.%]="(s.came / attMax()) * 100"></i></i
-          ><b>{{ s.n }} / {{ s.came }}</b>
+            ><i [style.width.%]="(slot.people / mostBooked()) * 100"></i
+            ><i class="c2" [style.width.%]="(slot.came / mostBooked()) * 100"></i></i
+          ><b>{{ slot.people }} / {{ slot.came }}</b>
         </div>
       } @empty {
         <p class="small text-body-secondary mb-0">{{ t('noData') }}</p>
@@ -229,14 +246,15 @@
         }
       </div>
       <ul class="feed">
-        @for (x of recent(); track x.ref) {
+        @for (booking of recent(); track booking.ref) {
           <li>
-            <span class="avatar">{{ x.name.charAt(0) }}</span><span
-              ><b>{{ x.name }}</b
+            <span class="avatar">{{ booking.name.charAt(0) }}</span><span
+              ><b>{{ booking.name }}</b
               ><small
-                >{{ x.ref }}, {{ i.people(x.people) }}, {{ i.dateTime(x.createdAt) }}</small
+                >{{ booking.ref }}, {{ i18n.people(booking.people) }},
+                {{ i18n.dateTime(booking.createdAt) }}</small
               ></span
-            ><span class="badge {{ x.status }}">{{ t($any('s_' + x.status)) }}</span>
+            ><span class="badge {{ booking.status }}">{{ statusText(booking.status) }}</span>
           </li>
         } @empty {
           <li class="small text-body-secondary mb-0">{{ t('noData') }}</li>

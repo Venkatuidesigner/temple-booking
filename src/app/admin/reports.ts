@@ -6,7 +6,6 @@ import { saveCsv } from '../core/files';
 import type { Booking, Slot } from '../core/models';
 import { SelectField } from '../shared/forms';
 import { Icon } from '../shared/icon';
-import { LoadingButton } from '../shared/loading-button';
 import { DataGrid, dateColumn } from './data-grid';
 
 const COUNTS = ['capacity', 'booked', 'arrived', 'noShows', 'walkins', 'cancelled'] as const;
@@ -31,7 +30,7 @@ const CSV_HEADINGS = [
 /** How each festival went, time by time. Every figure counts people, not bookings. */
 @Component({
   selector: 'app-admin-reports',
-  imports: [FormsModule, SelectField, Icon, LoadingButton, DataGrid],
+  imports: [FormsModule, SelectField, Icon, DataGrid],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reports.html',
 })
@@ -42,22 +41,21 @@ export class AdminReports extends Screen {
 
   festivalId = signal(this.db.festivals[0]?.id ?? '');
   date = signal('');
-  saving = signal(false);
 
   festival = computed(() => this.db.festivals.find((f) => f.id === this.festivalId()));
   festivals = computed(() =>
-    this.db.festivals.map((f) => ({ value: f.id, label: this.b(f.name) })),
+    this.db.festivals.map((f) => ({ value: f.id, label: this.localText(f.name) })),
   );
   private slots = computed(() =>
     this.db.slots
       .filter((s) => s.festivalId === this.festivalId())
-      .sort((a, b) => this.R.slotStart(a).localeCompare(this.R.slotStart(b))),
+      .sort((a, b) => this.rules.slotStart(a).localeCompare(this.rules.slotStart(b))),
   );
   dates = computed(() => [
     { value: '', label: this.t('all') },
     ...[...new Set(this.slots().map((s) => s.date))].map((date) => ({
       value: date,
-      label: this.i.date(date),
+      label: this.i18n.date(date),
     })),
   ]);
 
@@ -75,7 +73,7 @@ export class AdminReports extends Screen {
       ...dateColumn<ReportRow>(
         this.t('date'),
         (row) => row.slot.date,
-        (iso) => this.i.date(iso),
+        (iso) => this.i18n.date(iso),
       ),
       minWidth: 210,
     },
@@ -83,7 +81,7 @@ export class AdminReports extends Screen {
       headerName: this.t('time'),
       minWidth: 210,
       valueGetter: ({ data }) => data?.slot.start,
-      valueFormatter: ({ data }) => (data ? this.i.slot(data.slot) : ''),
+      valueFormatter: ({ data }) => (data ? this.i18n.slot(data.slot) : ''),
     },
     ...COUNTS.map((key): ColDef<ReportRow> => ({
       headerName: this.t(key === 'cancelled' ? 's_cancelled' : key),
@@ -97,12 +95,12 @@ export class AdminReports extends Screen {
     const people = (list: Booking[]) => list.reduce((n, b) => n + b.people, 0);
     const arrived = bookings.reduce((n, b) => n + (b.actual ?? 0), 0);
     const expected = bookings.filter((b) => b.status === 'confirmed' || b.status === 'checkedin');
-    const ended = this.R.slotEnd(slot) <= this.api.now();
+    const ended = this.rules.slotEnd(slot) <= this.api.now();
     return {
       slot,
       ended,
       capacity: slot.capacity,
-      booked: this.R.bookedCount(this.db, slot.id),
+      booked: this.rules.bookedCount(this.db, slot.id),
       arrived,
       noShows: ended ? people(expected) - arrived : 0,
       walkins: slot.walkIns,
@@ -117,8 +115,7 @@ export class AdminReports extends Screen {
     this.festivalId.set(id);
     this.date.set('');
   }
-  async download() {
-    this.saving.set(true);
+  download() {
     const festival = this.festival()!;
     const rows = this.rows().map((row) => [
       festival.name.en,
@@ -126,9 +123,7 @@ export class AdminReports extends Screen {
       `${row.slot.start}-${row.slot.end}`,
       ...COUNTS.map((key) => (key === 'noShows' && !row.ended ? '' : row[key])),
     ]);
-    if (!(await saveCsv(`report-${festival.id}.csv`, [CSV_HEADINGS, ...rows])))
-      this.toast.show(this.t('cantSave'));
-    this.saving.set(false);
+    saveCsv(`report-${festival.id}.csv`, [CSV_HEADINGS, ...rows]);
   }
   print() {
     window.print();

@@ -13,7 +13,7 @@ import { I18n } from '../core/i18n';
     @if (address(); as src) {
       <iframe
         [src]="src"
-        [title]="i.t('mapTitle')"
+        [title]="i18n.t('mapTitle')"
         loading="lazy"
         referrerpolicy="no-referrer"
         allowfullscreen
@@ -34,14 +34,14 @@ import { I18n } from '../core/i18n';
   `,
 })
 export class PlaceMap {
-  i = inject(I18n);
+  i18n = inject(I18n);
   private sanitizer = inject(DomSanitizer);
   link = input.required<string>();
 
   address = computed(() => {
     if (!URL.canParse(this.link())) return null;
     const from = new URL(this.link()).searchParams;
-    const query = new URLSearchParams({ hl: this.i.lang(), output: 'embed' });
+    const query = new URLSearchParams({ hl: this.i18n.lang(), output: 'embed' });
     // A link holds either Google's number for a known place (cid) or words to search for.
     if (from.get('cid')) query.set('cid', from.get('cid')!);
     else if (from.get('query')) query.set('q', from.get('query')!);

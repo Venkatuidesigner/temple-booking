@@ -1,6 +1,6 @@
 <article class="ticket" [class.off]="!live()">
   <header>
-    <strong>{{ b(db.temple.name) }}</strong><span>{{ b(db.temple.place) }}</span>
+    <strong>{{ localText(db.temple.name) }}</strong><span>{{ localText(db.temple.place) }}</span>
   </header>
   <div class="body">
     <div class="code">
@@ -17,28 +17,28 @@
       <div>
         <dt>{{ t('status') }}</dt>
         <dd>
-          <span class="tag {{ bk().status }}">{{ t(st()) }}</span>
+          <span class="tag {{ booking().status }}">{{ t(statusKey()) }}</span>
         </dd>
       </div>
       <div>
         <dt>{{ t('festival') }}</dt>
-        <dd>{{ b(fest().name) }}</dd>
+        <dd>{{ localText(festival().name) }}</dd>
       </div>
       <div>
         <dt>{{ t('date') }}</dt>
-        <dd>{{ i.date(bk().date) }}</dd>
+        <dd>{{ i18n.date(booking().date) }}</dd>
       </div>
       <div>
         <dt>{{ t('time') }}</dt>
-        <dd>{{ i.slot(slot()) }}</dd>
+        <dd>{{ i18n.slot(slot()) }}</dd>
       </div>
       <div>
         <dt>{{ t('name') }}</dt>
-        <dd>{{ bk().name }}</dd>
+        <dd>{{ booking().name }}</dd>
       </div>
       <div>
         <dt>{{ t('count') }}</dt>
-        <dd>{{ i.people(bk().people) }}</dd>
+        <dd>{{ i18n.people(booking().people) }}</dd>
       </div>
     </dl>
   </div>
@@ -48,11 +48,9 @@
     <button class="btn" type="button" [appLoading]="busy()" (click)="download()">
       <app-icon name="download" />{{ t('download') }}
     </button>
-    @if (!framed) {
-      <button class="btn line" type="button" (click)="print()">
-        <app-icon name="print" />{{ t('print') }}
-      </button>
-    }
+    <button class="btn line" type="button" (click)="print()">
+      <app-icon name="print" />{{ t('print') }}
+    </button>
     <app-whatsapp-link [lines]="shareLines()" />
   </div>
 }

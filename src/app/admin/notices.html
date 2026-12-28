@@ -18,21 +18,21 @@
   [(all)]="showAll"
 />
 <ul class="noticelist">
-  @for (n of shown(); track n.id; let k = $index) {
+  @for (notice of shown(); track notice.id; let index = $index) {
     <li
       class="card card-body flex-row flex-wrap align-items-center gap-3"
-      [class.urgent]="n.urgent"
-      [class.hidden]="!n.active"
-      [appReveal]="k"
+      [class.urgent]="notice.urgent"
+      [class.hidden]="!notice.active"
+      [appReveal]="index"
     >
-      <span class="bubble"><app-icon [name]="n.urgent ? 'alert' : 'megaphone'" /></span>
+      <span class="bubble"><app-icon [name]="notice.urgent ? 'alert' : 'megaphone'" /></span>
       <p class="flex-grow-1 mb-0">
-        {{ b(n.text) }}<br /><small
-          >{{ i.shortDate(n.date) }}
-          @if (n.urgent) {
+        {{ localText(notice.text) }}<br /><small
+          >{{ i18n.shortDate(notice.date) }}
+          @if (notice.urgent) {
             , {{ t('urgent') }}
           }
-          @if (!n.active) {
+          @if (!notice.active) {
             , {{ t('hidden') }}
           }
         </small>
@@ -41,9 +41,9 @@
         class="btn btn-outline-secondary"
         type="button"
         [appLoading]="busy()"
-        (click)="toggle(n)"
+        (click)="toggle(notice)"
       >
-        {{ t(n.active ? 'hide' : 'show') }}
+        {{ t(notice.active ? 'hide' : 'show') }}
       </button>
     </li>
   } @empty {
@@ -63,7 +63,7 @@
         [focusPlaceholder]="t('eg_noticeTa')"
         name="n1"
         rows="2"
-        [(ngModel)]="ta"
+        [(ngModel)]="textTa"
       /><app-text-field
         class="col-12 col-sm-6"
         [label]="t('textEn')"
@@ -73,7 +73,7 @@
         [focusPlaceholder]="t('eg_noticeEn')"
         name="n2"
         rows="2"
-        [(ngModel)]="en"
+        [(ngModel)]="textEn"
       />
     </div>
     <app-checkbox [label]="t('urgent')" name="u" [(ngModel)]="urgent" />

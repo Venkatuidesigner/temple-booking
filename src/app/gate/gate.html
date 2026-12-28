@@ -2,10 +2,10 @@
   <span class="badge"><app-icon name="gate" /></span>
   <div class="ttl">
     <h1>{{ t('gate') }}</h1>
-    <span>{{ i.date(today) }}</span>
+    <span>{{ i18n.date(today) }}</span>
   </div>
-  <button type="button" (click)="i.toggle()">
-    {{ i.lang() === 'ta' ? 'English' : 'தமிழ்' }}
+  <button type="button" (click)="i18n.toggle()">
+    {{ i18n.lang() === 'ta' ? 'English' : 'தமிழ்' }}
   </button>
   @if (access.inAdmin()) {
     <a [routerLink]="access.home()" [attr.aria-label]="t('crumb')" [title]="t('crumb')"
@@ -18,28 +18,30 @@
     [title]="t('changePassword')"
     ><app-icon name="lock"
   /></a>
-  <button type="button" (click)="out()" [attr.aria-label]="t('signOut')" [title]="t('signOut')">
+  <button type="button" (click)="signOut()" [attr.aria-label]="t('signOut')" [title]="t('signOut')">
     <app-icon name="logout" />
   </button>
 </header>
 <main>
   <div class="desk">
-    @if (slot(); as s) {
-      <h2 class="fest"><app-icon name="festival" />{{ festivalOf(s.festivalId) }}</h2>
+    @if (slot(); as slot) {
+      <h2 class="fest"><app-icon name="festival" />{{ festivalOf(slot.festivalId) }}</h2>
       <app-radio-group
         class="tabs"
         name="slot"
         [label]="t('slotNow')"
-        [ngModel]="s.id"
+        [ngModel]="slot.id"
         (ngModelChange)="slotId.set($event)"
       >
-        @for (x of slots(); track x.id) {
-          <label appRadio [value]="x.id"
-            >{{ i.slot(x) }}
+        @for (option of slots(); track option.id) {
+          <label appRadio [value]="option.id"
+            >{{ i18n.slot(option) }}
             @if (manyFestivals()) {
-              <small>{{ festivalOf(x.festivalId) }}</small>
+              <small>{{ festivalOf(option.festivalId) }}</small>
             }
-            <small>{{ t('seats', R.bookedCount(db, x.id), x.capacity) }}</small></label
+            <small>{{
+              t('seats', rules.bookedCount(db, option.id), option.capacity)
+            }}</small></label
           >
         }
       </app-radio-group>
@@ -55,34 +57,37 @@
         </section>
         <section>
           <h2>{{ t('walkins') }}</h2>
-          <p><b [appCount]="s.walkIns"></b> {{ t('ofQuota', s.walkInQuota) }}</p>
+          <p><b [appCount]="slot.walkIns"></b> {{ t('ofQuota', slot.walkInQuota) }}</p>
           <i class="meter"
-            ><i [style.width.%]="s.walkInQuota ? (s.walkIns / s.walkInQuota) * 100 : 0"></i
+            ><i [style.width.%]="slot.walkInQuota ? (slot.walkIns / slot.walkInQuota) * 100 : 0"></i
           ></i>
           <div class="row">
             <button
               type="button"
               class="pm"
-              [disabled]="!s.walkIns"
+              [disabled]="!slot.walkIns"
               [appLoading]="busy()"
-              (click)="walk(-1)"
+              (click)="addWalkIns(-1)"
               [attr.aria-label]="t('less')"
             >
               −1</button
-            ><button type="button" class="pm" [appLoading]="busy()" (click)="walk(1)">+1</button
-            ><button type="button" class="pm" [appLoading]="busy()" (click)="walk(5)">+5</button>
+            ><button type="button" class="pm" [appLoading]="busy()" (click)="addWalkIns(1)">
+              +1</button
+            ><button type="button" class="pm" [appLoading]="busy()" (click)="addWalkIns(5)">
+              +5
+            </button>
           </div>
         </section>
       </div>
-      @if (werr()) {
-        <p class="err" role="alert">{{ werr() }}</p>
+      @if (walkInError()) {
+        <p class="err" role="alert">{{ walkInError() }}</p>
       }
     } @else {
       <p class="empty"><app-icon name="clock" />{{ t('noSlots') }}</p>
     }
 
-    @if (!cur()) {
-      <form class="find" novalidate (ngSubmit)="look(q())">
+    @if (!current()) {
+      <form class="find" novalidate (ngSubmit)="search(query())">
         <app-text-field
           [label]="t('enterRef')"
           inputId="q"
@@ -91,26 +96,26 @@
           name="q"
           autocomplete="off"
           autocapitalize="characters"
-          [(ngModel)]="q"
+          [(ngModel)]="query"
         /><button class="go"><app-icon name="search" />{{ t('check') }}</button
-        ><button class="alt" type="button" (click)="cam() ? stop() : scan()">
-          <app-icon [name]="cam() ? 'cross' : 'qr'" />{{ t(cam() ? 'stopScan' : 'scan') }}
+        ><button class="alt" type="button" (click)="scanning() ? stop() : scan()">
+          <app-icon [name]="scanning() ? 'cross' : 'qr'" />{{ t(scanning() ? 'stopScan' : 'scan') }}
         </button>
       </form>
-      <div class="scanner" [class.on]="cam()">
-        <video #v playsinline muted></video><i aria-hidden="true"></i
+      <div class="scanner" [class.on]="scanning()">
+        <video #video playsinline muted></video><i aria-hidden="true"></i
         ><span aria-hidden="true"></span>
       </div>
-      @if (hits().length) {
+      @if (matches().length) {
         <h2>{{ t('pick') }}</h2>
         <ul class="hits">
-          @for (h of hits(); track h.ref) {
+          @for (match of matches(); track match.ref) {
             <li>
-              <button type="button" (click)="pick(h)">
-                <b>{{ h.name }}</b><span
-                  >{{ festivalOf(h.festivalId) }}, {{ i.shortDate(h.date) }},
-                  {{ i.time(slotOf(h).start) }}, {{ i.people(h.people) }},
-                  {{ t($any('s_' + h.status)) }}</span
+              <button type="button" (click)="pick(match)">
+                <b>{{ match.name }}</b><span
+                  >{{ festivalOf(match.festivalId) }}, {{ i18n.shortDate(match.date) }},
+                  {{ i18n.time(slotOf(match).start) }}, {{ i18n.people(match.people) }},
+                  {{ statusText(match.status) }}</span
                 >
               </button>
             </li>
@@ -119,11 +124,11 @@
       }
       @if (error()) {
         <p class="big bad" role="alert"><app-icon name="alert" />{{ error() }}</p>
-      } @else if (!hits().length) {
+      } @else if (!matches().length) {
         <p class="sub">{{ t('tryIt', 'OAT-GATE2', '9000000002') }}</p>
       }
     }
-    @if (cur(); as x) {
+    @if (current(); as booking) {
       <section class="card {{ verdict().kind }}" role="status">
         <span class="mark" aria-hidden="true"
           ><app-icon
@@ -132,18 +137,21 @@
             "
         /></span>
         <h2>{{ verdict().text }}</h2>
-        <p class="nm">{{ x.name }}</p>
-        <p>{{ x.ref }}, {{ mask(x.mobile) }}</p>
-        <p>{{ festivalOf(x.festivalId) }}</p>
-        <p>{{ i.shortDate(x.date) }}, {{ i.slot(slotOf(x)) }}, {{ i.people(x.people) }}</p>
-        @if (x.assist) {
+        <p class="nm">{{ booking.name }}</p>
+        <p>{{ booking.ref }}, {{ hideMobile(booking.mobile) }}</p>
+        <p>{{ festivalOf(booking.festivalId) }}</p>
+        <p>
+          {{ i18n.shortDate(booking.date) }}, {{ i18n.slot(slotOf(booking)) }},
+          {{ i18n.people(booking.people) }}
+        </p>
+        @if (booking.assist) {
           <p class="help">{{ t('needsHelp') }}</p>
         }
         @if (verdict().kind === 'yes' || verdict().kind === 'warn') {
           <div class="cnt">
             <span>{{ t('came') }}</span><app-qty
               [(value)]="actual"
-              [max]="x.people"
+              [max]="booking.people"
               [less]="t('less')"
               [more]="t('moreP')"
             />
@@ -151,7 +159,7 @@
           @if (error()) {
             <p class="err" role="alert">{{ error() }}</p>
           }
-          <button class="go" type="button" [appLoading]="busy()" (click)="enter(x)">
+          <button class="go" type="button" [appLoading]="busy()" (click)="checkIn(booking)">
             <app-icon name="check" />{{ t('checkinBtn', actual()) }}
           </button>
         }
@@ -165,18 +173,20 @@
     <section class="log">
       <h2><app-icon name="history" />{{ t('todayIn') }}</h2>
       <ul>
-        @for (b of arrivals(); track b.ref) {
+        @for (booking of arrivals(); track booking.ref) {
           <li>
-            <span class="avatar">{{ b.name.charAt(0) }}</span><span
-              ><b>{{ b.name }}</b
-              ><small>{{ b.ref }}, {{ i.time(b.checkedInAt!.slice(11, 16)) }}</small></span
-            ><strong>{{ i.people(b.actual ?? 0) }}</strong>
+            <span class="avatar">{{ booking.name.charAt(0) }}</span><span
+              ><b>{{ booking.name }}</b
+              ><small
+                >{{ booking.ref }}, {{ i18n.time(booking.checkedInAt!.slice(11, 16)) }}</small
+              ></span
+            ><strong>{{ i18n.people(booking.actual ?? 0) }}</strong>
           </li>
         } @empty {
           <li class="sub">{{ t('noneIn') }}</li>
         }
       </ul>
     </section>
-    <p class="sampleline">{{ t('sample', i.dateTime(api.now())) }}</p>
+    <p class="sampleline">{{ t('sample', i18n.dateTime(api.now())) }}</p>
   </aside>
 </main>

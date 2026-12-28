@@ -24,8 +24,8 @@ export class Login extends Screen {
   password = signal('');
 
   role(u: User) {
-    const role = this.R.roleOf(this.db, u);
-    return role ? this.b(role.name) : '';
+    const role = this.rules.roleOf(this.db, u);
+    return role ? this.localText(role.name) : '';
   }
   async signIn() {
     const done = await this.act(() => this.api.signIn(this.username(), this.password()));

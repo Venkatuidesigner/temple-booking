@@ -11,8 +11,8 @@
       [label]="t('festival')"
       inputId="sf"
       [options]="festivalOptions()"
-      [ngModel]="fest()"
-      (ngModelChange)="pickFest($event)"
+      [ngModel]="festivalId()"
+      (ngModelChange)="pickFestival($event)"
     />
     <app-select-field
       class="col-12 col-sm-6"
@@ -23,12 +23,12 @@
     />
   </div>
 </div>
-@if (day(); as d) {
+@if (day(); as chosenDay) {
   <section class="card card-body gap-3">
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <h2 class="me-auto">{{ i.date(d.date) }}</h2>
-      <span class="badge {{ d.open ? 'confirmed' : 'cancelled' }}">{{
-        d.open ? t('bookable') : t('closed')
+      <h2 class="me-auto">{{ i18n.date(chosenDay.date) }}</h2>
+      <span class="badge {{ chosenDay.open ? 'confirmed' : 'cancelled' }}">{{
+        chosenDay.open ? t('bookable') : t('closed')
       }}</span>
       <button
         class="btn btn-outline-secondary"
@@ -36,10 +36,10 @@
         [appLoading]="busy()"
         (click)="toggleDay()"
       >
-        {{ t(d.open ? 'closeDay' : 'openDay') }}
+        {{ t(chosenDay.open ? 'closeDay' : 'openDay') }}
       </button>
-      @if (d.open) {
-        <button class="btn btn-danger" type="button" (click)="ask()">{{ t('stop') }}</button>
+      @if (chosenDay.open) {
+        <button class="btn btn-danger" type="button" (click)="openStop()">{{ t('stop') }}</button>
       }
     </div>
     @if (error() && !draft() && !stopping()) {
@@ -52,20 +52,24 @@
       <i class="meter"><i [style.width.%]="totals().pct"></i></i>
     </div>
     <ul class="slotgrid row g-3">
-      @for (s of rows(); track s.id; let k = $index) {
+      @for (slot of rows(); track slot.id; let index = $index) {
         <li class="col-12 col-md-6 col-xl-4">
-          <div class="card card-body slotcard h-100 gap-3 {{ s.state }}" [appReveal]="k">
+          <div class="card card-body slotcard h-100 gap-3 {{ slot.state }}" [appReveal]="index">
             <div class="d-flex align-items-center justify-content-between gap-2">
               <h3>
                 <app-icon
-                  [name]="s.start < '09:00' ? 'sunrise' : s.start < '17:00' ? 'sun' : 'moon'"
-                />{{ i.slot(s) }}
+                  [name]="slot.start < '09:00' ? 'sunrise' : slot.start < '17:00' ? 'sun' : 'moon'"
+                />{{ i18n.slot(slot) }}
               </h3>
               <span
                 class="badge {{
-                  s.state === 'open' ? 'confirmed' : s.state === 'full' ? 'pending' : 'cancelled'
+                  slot.state === 'open'
+                    ? 'confirmed'
+                    : slot.state === 'full'
+                      ? 'pending'
+                      : 'cancelled'
                 }}"
-                >{{ t(s.state) }}</span
+                >{{ t(slot.state) }}</span
               >
             </div>
             <div class="gauge">
@@ -73,41 +77,41 @@
                 class="donut"
                 [style.background]="
                   'conic-gradient(var(--s1) ' +
-                  (s.booked / s.capacity) * 100 +
+                  (slot.booked / slot.capacity) * 100 +
                   '%, color-mix(in srgb, var(--s1) 14%, transparent) 0)'
                 "
               >
-                <b>{{ pct(s.booked, s.capacity) }}%</b>
+                <b>{{ pct(slot.booked, slot.capacity) }}%</b>
               </div>
               <dl>
                 <div>
                   <dt>{{ t('booked') }}</dt>
-                  <dd>{{ s.booked }}</dd>
+                  <dd>{{ slot.booked }}</dd>
                 </div>
                 <div>
                   <dt>{{ t('capacity') }}</dt>
-                  <dd>{{ s.capacity }}</dd>
+                  <dd>{{ slot.capacity }}</dd>
                 </div>
                 <div>
                   <dt>{{ t('leftH') }}</dt>
-                  <dd>{{ s.capacity - s.booked }}</dd>
+                  <dd>{{ slot.capacity - slot.booked }}</dd>
                 </div>
                 <div>
                   <dt>{{ t('walkins') }}</dt>
-                  <dd>{{ s.walkIns }} / {{ s.walkInQuota }}</dd>
+                  <dd>{{ slot.walkIns }} / {{ slot.walkInQuota }}</dd>
                 </div>
               </dl>
             </div>
             <div class="d-flex flex-wrap gap-2">
-              <button class="btn btn-outline-secondary" type="button" (click)="open(s)">
+              <button class="btn btn-outline-secondary" type="button" (click)="open(slot)">
                 <app-icon name="edit" />{{ t('edit') }}</button
               ><button
                 class="btn btn-outline-secondary"
                 type="button"
                 [appLoading]="busy()"
-                (click)="toggle(s)"
+                (click)="toggle(slot)"
               >
-                {{ t(s.open ? 'closeSlot' : 'reopen') }}
+                {{ t(slot.open ? 'closeSlot' : 'reopen') }}
               </button>
             </div>
           </div>
@@ -123,9 +127,9 @@
   [heading]="t(isNew() ? 'addSlot' : 'editSlot')"
   (closed)="draft.set(null); error.set('')"
 >
-  @if (draft(); as s) {
+  @if (draft(); as slot) {
     <form class="offcanvas-body" novalidate (ngSubmit)="save()">
-      <p class="text-body-secondary mb-0">{{ i.date(date()) }}</p>
+      <p class="text-body-secondary mb-0">{{ i18n.date(date()) }}</p>
       <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
       <div class="row g-3">
         <app-date-field
@@ -135,7 +139,7 @@
           inputId="s1"
           required
           name="s1"
-          [(ngModel)]="s.start"
+          [(ngModel)]="slot.start"
         /><app-date-field
           class="col-12 col-sm-6"
           [label]="t('to')"
@@ -143,7 +147,7 @@
           inputId="s2"
           required
           name="s2"
-          [(ngModel)]="s.end"
+          [(ngModel)]="slot.end"
         /><app-text-field
           class="col-12 col-sm-6"
           [label]="t('capacity')"
@@ -154,7 +158,7 @@
           [placeholder]="t('ph_capacity')"
           [focusPlaceholder]="t('eg_capacity')"
           name="s3"
-          [(ngModel)]="s.capacity"
+          [(ngModel)]="slot.capacity"
         /><app-text-field
           class="col-12 col-sm-6"
           [label]="t('quota')"
@@ -165,7 +169,7 @@
           [placeholder]="t('ph_quota')"
           [focusPlaceholder]="t('eg_quota')"
           name="s4"
-          [(ngModel)]="s.walkInQuota"
+          [(ngModel)]="slot.walkInQuota"
         />
       </div>
       @if (error()) {
@@ -184,8 +188,8 @@
   }
 </app-drawer>
 <app-drawer #stopPanel [heading]="t('stop')" (closed)="stopping.set(false); error.set('')">
-  <form class="offcanvas-body" novalidate (ngSubmit)="doStop()">
-    <p>{{ t('stopLine', date() ? i.date(date()) : '') }}</p>
+  <form class="offcanvas-body" novalidate (ngSubmit)="stopBooking()">
+    <p>{{ t('stopLine', date() ? i18n.date(date()) : '') }}</p>
     <p class="mandatory-note">{{ t('mandatoryNote') }}</p>
     <app-text-field
       [label]="t('textTa')"
@@ -195,7 +199,7 @@
       [focusPlaceholder]="t('eg_noticeTa')"
       rows="2"
       name="e1"
-      [(ngModel)]="ta"
+      [(ngModel)]="messageTa"
     /><app-text-field
       [label]="t('textEn')"
       inputId="e2"
@@ -204,7 +208,7 @@
       [focusPlaceholder]="t('eg_noticeEn')"
       rows="2"
       name="e2"
-      [(ngModel)]="en"
+      [(ngModel)]="messageEn"
     />
     @if (error() && stopping()) {
       <p class="alert alert-danger mb-0" role="alert">{{ error() }}</p>

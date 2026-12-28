@@ -35,7 +35,7 @@ import { ForgotRef } from './forgot-ref';
   templateUrl: './my-booking.html',
 })
 export class MyBooking extends Screen {
-  ask = viewChild.required<ElementRef<HTMLDialogElement>>('ask');
+  cancelDialog = viewChild.required<ElementRef<HTMLDialogElement>>('cancelDialog');
   ref = signal('');
   mobile = signal('');
   found = signal('');
@@ -43,19 +43,19 @@ export class MyBooking extends Screen {
   changing = signal(false);
   newDate = signal('');
   newSlot = signal('');
-  bk = computed(() => this.db.bookings.find((b) => b.ref === this.found()));
-  slot = computed(() => this.db.slots.find((s) => s.id === this.bk()?.slotId));
-  festival = computed(() => this.db.festivals.find((f) => f.id === this.bk()?.festivalId));
-  until = computed(() => this.R.cancelDeadline(this.db, this.slot()!));
+  booking = computed(() => this.db.bookings.find((b) => b.ref === this.found()));
+  slot = computed(() => this.db.slots.find((s) => s.id === this.booking()?.slotId));
+  festival = computed(() => this.db.festivals.find((f) => f.id === this.booking()?.festivalId));
+  changeUntil = computed(() => this.rules.cancelDeadline(this.db, this.slot()!));
   canCancel = computed(
     () =>
-      !!this.bk() &&
-      ['pending', 'confirmed'].includes(this.bk()!.status) &&
-      this.api.now() <= this.until(),
+      !!this.booking() &&
+      ['pending', 'confirmed'].includes(this.booking()!.status) &&
+      this.api.now() <= this.changeUntil(),
   );
   async find() {
-    const r = await this.act(() => this.api.find(this.ref(), this.mobile().replace(/\s/g, '')));
-    if (r) this.show(r.value.ref);
+    const match = await this.act(() => this.api.find(this.ref(), this.mobile().replace(/\s/g, '')));
+    if (match) this.show(match.value.ref);
   }
   show(ref: string) {
     this.found.set(ref);
@@ -71,7 +71,7 @@ export class MyBooking extends Screen {
     setTimeout(() => document.getElementById('changeTitle')?.focus());
   }
   async saveChange() {
-    const { ref, mobile } = this.bk()!;
+    const { ref, mobile } = this.booking()!;
     const saved = await this.act(
       () => this.api.changeMine(ref, mobile, this.newSlot()),
       this.t('timeChanged'),
@@ -80,7 +80,10 @@ export class MyBooking extends Screen {
     window.scrollTo(0, 0);
   }
   async cancel() {
-    await this.act(() => this.api.cancelMine(this.found(), this.bk()!.mobile), this.t('cancelled'));
-    this.ask().nativeElement.close();
+    await this.act(
+      () => this.api.cancelMine(this.found(), this.booking()!.mobile),
+      this.t('cancelled'),
+    );
+    this.cancelDialog().nativeElement.close();
   }
 }

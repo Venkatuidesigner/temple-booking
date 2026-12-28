@@ -29,67 +29,70 @@ export class AdminSlots extends Screen {
   private slotPanel = viewChild.required<Drawer>('slotPanel');
   private stopPanel = viewChild.required<Drawer>('stopPanel');
   stopping = signal(false);
-  fest = signal('');
+  festivalId = signal('');
   date = signal('');
   draft = signal<Slot | null>(null);
   isNew = signal(false);
-  ta = signal('');
-  en = signal('');
-  f = computed(() => this.db.festivals.find((x) => x.id === this.fest()));
+  messageTa = signal('');
+  messageEn = signal('');
+  chosenFestival = computed(() => this.db.festivals.find((x) => x.id === this.festivalId()));
   festivalOptions = computed(() =>
-    this.db.festivals.map((x) => ({ value: x.id, label: this.b(x.name) })),
+    this.db.festivals.map((x) => ({ value: x.id, label: this.localText(x.name) })),
   );
   dateOptions = computed(() =>
-    (this.f()?.dates ?? []).map((d) => ({ value: d.date, label: this.i.date(d.date) })),
+    (this.chosenFestival()?.dates ?? []).map((d) => ({
+      value: d.date,
+      label: this.i18n.date(d.date),
+    })),
   );
-  day = computed(() => this.f()?.dates.find((d) => d.date === this.date()));
+  day = computed(() => this.chosenFestival()?.dates.find((d) => d.date === this.date()));
   rows = computed(() =>
     this.db.slots
-      .filter((s) => s.festivalId === this.fest() && s.date === this.date())
+      .filter((s) => s.festivalId === this.festivalId() && s.date === this.date())
       .sort((a, b) => a.start.localeCompare(b.start))
       .map((s) => ({
         ...s,
-        booked: this.R.bookedCount(this.db, s.id),
-        state: this.R.slotState(this.db, s, this.api.now()),
+        booked: this.rules.bookedCount(this.db, s.id),
+        state: this.rules.slotState(this.db, s, this.api.now()),
       })),
   );
   constructor() {
     super();
     effect(() => {
-      const f = this.festival(),
-        d = this.dateParam();
+      const festivalId = this.festival();
+      const date = this.dateParam();
       untracked(() => {
-        this.pickFest(
-          f ??
+        this.pickFestival(
+          festivalId ??
             this.db.festivals.find((x) => x.dates[0].date > this.api.now())?.id ??
             this.db.festivals[0].id,
         );
-        if (d) this.date.set(d);
+        if (date) this.date.set(date);
       });
     });
   }
   totals = computed(() => {
-    const capacity = this.rows().reduce((n, s) => n + s.capacity, 0),
-      booked = this.rows().reduce((n, s) => n + s.booked, 0);
+    const capacity = this.rows().reduce((n, s) => n + s.capacity, 0);
+    const booked = this.rows().reduce((n, s) => n + s.booked, 0);
     return { capacity, booked, pct: capacity ? (booked / capacity) * 100 : 0 };
   });
   pct(a: number, b: number) {
     return Math.round((a / b) * 100);
   }
-  pickFest(id: string) {
-    this.fest.set(id);
-    this.date.set(this.f()?.dates[0]?.date ?? '');
+  pickFestival(id: string) {
+    this.festivalId.set(id);
+    this.date.set(this.chosenFestival()?.dates[0]?.date ?? '');
   }
-  open(s?: Slot) {
+  open(slot?: Slot) {
     this.error.set('');
-    this.isNew.set(!s);
+    this.isNew.set(!slot);
     const last = this.rows().at(-1);
     this.draft.set(
-      s
-        ? { ...this.db.slots.find((x) => x.id === s.id)! }
+      slot
+        ? { ...this.db.slots.find((x) => x.id === slot.id)! }
         : {
             id: 's' + crypto.randomUUID().slice(0, 8),
-            festivalId: this.fest(),
+            festivalId: this.festivalId(),
             date: this.date(),
             start: last?.end ?? '06:00',
             end: last
@@ -107,29 +110,33 @@ export class AdminSlots extends Screen {
     if (await this.act(() => this.api.saveSlot({ ...this.draft()! }), this.t('saved')))
       this.slotPanel().close();
   }
-  async toggle(s: Slot) {
-    const question = this.t('askSlotOff', this.i.time(s.start));
-    if (s.open && !(await this.alerts.confirm(question, this.t('closeSlot')))) return;
-    await this.act(() => this.api.setSlotOpen(s.id, !s.open), this.t('saved'));
+  async toggle(slot: Slot) {
+    const question = this.t('askSlotOff', this.i18n.time(slot.start));
+    if (slot.open && !(await this.alerts.confirm(question, this.t('closeSlot')))) return;
+    await this.act(() => this.api.setSlotOpen(slot.id, !slot.open), this.t('saved'));
   }
   async toggleDay() {
-    const f = structuredClone(this.f()!),
-      d = f.dates.find((x) => x.date === this.date())!;
-    const question = this.t('askDayOff', this.i.shortDate(d.date));
-    if (d.open && !(await this.alerts.confirm(question, this.t('closeSlot')))) return;
-    d.open = !d.open;
-    await this.act(() => this.api.saveFestival(f), this.t('saved'));
+    const festival = structuredClone(this.chosenFestival()!);
+    const day = festival.dates.find((x) => x.date === this.date())!;
+    const question = this.t('askDayOff', this.i18n.shortDate(day.date));
+    if (day.open && !(await this.alerts.confirm(question, this.t('closeSlot')))) return;
+    day.open = !day.open;
+    await this.act(() => this.api.saveFestival(festival), this.t('saved'));
   }
-  ask() {
-    this.ta.set(STRINGS.stopTa[1]);
-    this.en.set(STRINGS.stopEn[0]);
+  openStop() {
+    this.messageTa.set(STRINGS.stopTa[1]);
+    this.messageEn.set(STRINGS.stopEn[0]);
     this.error.set('');
     this.stopping.set(true);
     this.stopPanel().open();
   }
-  async doStop() {
+  async stopBooking() {
     const stopped = await this.act(
-      () => this.api.emergencyStop(this.fest(), this.date(), { ta: this.ta(), en: this.en() }),
+      () =>
+        this.api.emergencyStop(this.festivalId(), this.date(), {
+          ta: this.messageTa(),
+          en: this.messageEn(),
+        }),
       this.t('saved'),
     );
     if (stopped) this.stopPanel().close();

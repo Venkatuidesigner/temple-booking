@@ -2,7 +2,7 @@
   <div class="who">
     <app-brand />
     <p>
-      <strong>{{ b(db.temple.name) }}</strong><span>{{ t('crumb') }}</span>
+      <strong>{{ localText(db.temple.name) }}</strong><span>{{ t('crumb') }}</span>
     </p>
   </div>
   <nav class="nav nav-pills flex-column gap-1">
@@ -88,9 +88,9 @@
       <a [routerLink]="access.home()">{{ t('crumb') }}</a><span aria-hidden="true">/</span
       ><b aria-current="page">{{ t(here()) }}</b>
     </nav>
-    <button class="btn btn-outline-secondary" type="button" (click)="i.toggle()">
-      {{ i.lang() === 'ta' ? 'EN' : 'த'
-      }}<span class="d-none">{{ i.lang() === 'ta' ? 'English' : 'தமிழ்' }}</span>
+    <button class="btn btn-outline-secondary" type="button" (click)="i18n.toggle()">
+      {{ i18n.lang() === 'ta' ? 'EN' : 'த'
+      }}<span class="d-none">{{ i18n.lang() === 'ta' ? 'English' : 'தமிழ்' }}</span>
     </button>
     <details class="menuwrap" #bell>
       <summary class="btn btn-outline-secondary" [attr.aria-label]="t('notifications')">
@@ -109,9 +109,9 @@
             ><app-icon name="ticket" />{{ t('pendingN', pending()) }}</a
           >
         }
-        @for (n of urgent(); track n.id) {
+        @for (notice of urgent(); track notice.id) {
           <a class="dropdown-item" routerLink="/admin/notices"
-            ><app-icon name="alert" />{{ b(n.text) }}</a
+            ><app-icon name="alert" />{{ localText(notice.text) }}</a
           >
         }
         @if (!count()) {
@@ -147,6 +147,6 @@
       <app-page-skeleton [blocks]="page.blocks()" />
     }
     <router-outlet />
-    <p class="sampleline">{{ t('sample', i.dateTime(api.now())) }}</p>
+    <p class="sampleline">{{ t('sample', i18n.dateTime(api.now())) }}</p>
   </main>
 </div>

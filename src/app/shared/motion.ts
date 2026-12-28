@@ -39,24 +39,24 @@ export class Count implements OnDestroy {
   private timer = 0;
   constructor() {
     effect(() => {
-      const to = this.appCount(),
-        from = this.shown;
+      const target = this.appCount();
+      const before = this.shown;
       this.stop();
-      if (still() || document.hidden || from === to) {
-        this.set(to);
+      if (still() || document.hidden || before === target) {
+        this.set(target);
         return;
       }
-      const t0 = performance.now();
+      const startedAt = performance.now();
       const step = (now: number) => {
-        const k = Math.min(1, Math.max(0, (now - t0) / 800));
-        this.set(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
-        if (k < 1) this.frame = requestAnimationFrame(step);
+        const progress = Math.min(1, Math.max(0, (now - startedAt) / 800));
+        this.set(Math.round(before + (target - before) * (1 - (1 - progress) ** 3)));
+        if (progress < 1) this.frame = requestAnimationFrame(step);
       };
       this.frame = requestAnimationFrame(step);
       // Frames pause in background tabs; the right number must still end up on screen.
       this.timer = window.setTimeout(() => {
         cancelAnimationFrame(this.frame);
-        this.set(to);
+        this.set(target);
       }, 1000);
     });
   }

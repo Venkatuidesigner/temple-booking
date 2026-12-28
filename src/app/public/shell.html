@@ -2,7 +2,7 @@
 <header class="masthead noprint" [class.scrolled]="scrolled()">
   <a class="brand" routerLink="/"
     ><app-brand /><span
-      >{{ b(db.temple.name) }}<small>{{ b(db.temple.place) }}</small></span
+      >{{ localText(db.temple.name) }}<small>{{ localText(db.temple.place) }}</small></span
     ></a
   >
   <nav class="topnav" [attr.aria-label]="t('menu')">
@@ -25,10 +25,10 @@
   <button
     class="lang"
     type="button"
-    (click)="i.toggle()"
-    [attr.lang]="i.lang() === 'ta' ? 'en' : 'ta'"
+    (click)="i18n.toggle()"
+    [attr.lang]="i18n.lang() === 'ta' ? 'en' : 'ta'"
   >
-    <app-icon name="globe" />{{ i.lang() === 'ta' ? 'English' : 'தமிழ்' }}
+    <app-icon name="globe" />{{ i18n.lang() === 'ta' ? 'English' : 'தமிழ்' }}
   </button>
   <a class="btn gold cta" routerLink="/book">{{ t('bookVisit') }}</a>
 </header>
@@ -38,7 +38,7 @@
     <div class="id">
       <app-brand />
       <p>
-        <strong>{{ b(db.temple.name) }}</strong>{{ b(db.temple.place) }}
+        <strong>{{ localText(db.temple.name) }}</strong>{{ localText(db.temple.place) }}
       </p>
     </div>
     <nav aria-labelledby="footPages">
@@ -55,9 +55,9 @@
       <nav aria-labelledby="footFests">
         <h2 id="footFests">{{ t('upcoming') }}</h2>
         <ul>
-          @for (f of festivals(); track f.id) {
+          @for (festival of festivals(); track festival.id) {
             <li>
-              <a [routerLink]="['/festivals', f.id]">{{ b(f.name) }}</a>
+              <a [routerLink]="['/festivals', festival.id]">{{ localText(festival.name) }}</a>
             </li>
           }
         </ul>
@@ -66,14 +66,14 @@
     <div>
       <h2>{{ t('contact') }}</h2>
       <address>
-        <span><app-icon name="pin" />{{ b(db.temple.address) }}</span>
+        <span><app-icon name="pin" />{{ localText(db.temple.address) }}</span>
         <a [href]="'tel:' + db.temple.phone.replaceAll(' ', '')"
           ><app-icon name="phone" />{{ db.temple.phone }}</a
         >
-        @for (h of db.temple.hours; track h.from) {
+        @for (hours of db.temple.hours; track hours.from) {
           <span
-            ><app-icon name="clock" />{{ b(h.label) }}: {{ i.time(h.from) }} –
-            {{ i.time(h.to) }}</span
+            ><app-icon name="clock" />{{ localText(hours.label) }}: {{ i18n.time(hours.from) }} –
+            {{ i18n.time(hours.to) }}</span
           >
         }
         <a [href]="db.temple.mapUrl" target="_blank" rel="noopener"
@@ -83,13 +83,13 @@
     </div>
   </div>
   <p class="legal">
-    <span>{{ t('copyright', year, b(db.temple.name)) }}</span>
+    <span>{{ t('copyright', year, localText(db.temple.name)) }}</span>
     <a routerLink="/privacy">{{ t('privacy') }}</a>
     <a routerLink="/temple" fragment="credits">{{ t('credits') }}</a>
     <a class="signin-link" [routerLink]="access.home()"
       ><app-icon name="user" />{{ t(staffLink()) }}</a
     >
-    <span>{{ t('sample', i.dateTime(api.now())) }}</span>
+    <span>{{ t('sample', i18n.dateTime(api.now())) }}</span>
   </p>
 </footer>
 <nav class="tabbar noprint" [attr.aria-label]="t('menu')">

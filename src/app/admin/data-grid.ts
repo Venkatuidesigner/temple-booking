@@ -77,7 +77,7 @@ export function dateColumn<T>(
   styleUrl: './data-grid.scss',
 })
 export class DataGrid<T> {
-  i = inject(I18n);
+  i18n = inject(I18n);
   rows = input.required<T[]>();
   columns = input.required<ColDef<T>[]>();
   rowKey = input.required<(row: T) => string>();

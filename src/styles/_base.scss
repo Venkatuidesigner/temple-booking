@@ -356,7 +356,6 @@ input[type='radio'] {
 .tag.live::before {
   animation: pulse 1.8s ease-out infinite;
 }
-.bar,
 .meter {
   display: block;
   height: 6px;
@@ -364,7 +363,6 @@ input[type='radio'] {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
   overflow: hidden;
 }
-.bar i,
 .meter i {
   display: block;
   height: 100%;
@@ -417,9 +415,6 @@ dialog[open] {
     opacity: 0;
     transform: translateY(20px) scale(0.98);
   }
-}
-dialog.wide {
-  width: min(880px, calc(100vw - 32px));
 }
 dialog::backdrop {
   background: rgb(14 17 36/0.62);

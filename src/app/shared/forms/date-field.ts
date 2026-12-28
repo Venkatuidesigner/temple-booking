@@ -31,7 +31,7 @@ const DEFAULT_TIME = '18:00';
   styleUrls: ['./field.scss', './popup.scss', './date-field.scss'],
 })
 export class DateField extends PopupControl<string> {
-  i = inject(I18n);
+  i18n = inject(I18n);
   private api = inject(TempleApi);
   label = input.required<string>();
   inputId = input(nextId());
@@ -51,12 +51,12 @@ export class DateField extends PopupControl<string> {
   hasDate = computed(() => this.mode() !== 'time');
   hasTime = computed(() => this.mode() !== 'date');
   days = computed(() => monthDays(this.cursor().slice(0, 7)));
-  weekdays = computed(() => WEEK.map((day) => this.i.weekday(day)));
-  title = computed(() => `${this.i.month(this.cursor())} ${this.cursor().slice(0, 4)}`);
+  weekdays = computed(() => WEEK.map((day) => this.i18n.weekday(day)));
+  title = computed(() => `${this.i18n.month(this.cursor())} ${this.cursor().slice(0, 4)}`);
   text = computed(() => {
     if (!this.value()) return '';
-    const day = this.date() && `${this.i.shortDate(this.date())} ${this.date().slice(0, 4)}`;
-    return [day, this.time() && this.i.time(this.time())].filter(Boolean).join(', ');
+    const day = this.date() && `${this.i18n.shortDate(this.date())} ${this.date().slice(0, 4)}`;
+    return [day, this.time() && this.i18n.time(this.time())].filter(Boolean).join(', ');
   });
   readonly hours = Array.from({ length: 12 }, (_, k) => k + 1);
   /** Every five minutes, plus the saved minute if it falls between. */

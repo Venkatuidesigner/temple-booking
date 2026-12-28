@@ -1,28 +1,31 @@
-@if (f(); as f) {
+@if (festival(); as festival) {
   <header class="fest-hero">
     <div class="in">
       <div class="words">
-        <app-trail [page]="b(f.name)" [parent]="{ label: t('festivals'), path: '/festivals' }" />
-        <h1>{{ b(f.name) }}</h1>
-        <p class="lead">{{ b(f.desc) }}</p>
+        <app-trail
+          [page]="localText(festival.name)"
+          [parent]="{ label: t('festivals'), path: '/festivals' }"
+        />
+        <h1>{{ localText(festival.name) }}</h1>
+        <p class="lead">{{ localText(festival.desc) }}</p>
         <p class="when">
-          <app-icon name="calendar" />{{ i.shortDate(f.dates[0].date) }}
-          @if (f.dates.length > 1) {
-            – {{ i.shortDate(f.dates[f.dates.length - 1].date) }}
+          <app-icon name="calendar" />{{ i18n.shortDate(festival.dates[0].date) }}
+          @if (festival.dates.length > 1) {
+            – {{ i18n.shortDate(festival.dates[festival.dates.length - 1].date) }}
           }
         </p>
-        @if (f.needsApproval) {
+        @if (festival.needsApproval) {
           <p class="note"><app-icon name="alert" />{{ t('approvalNote') }}</p>
         }
         @if (canBook()) {
-          <a class="btn big gold" [routerLink]="['/book', f.id]"
+          <a class="btn big gold" [routerLink]="['/book', festival.id]"
             >{{ t('bookVisit') }}<app-icon name="arrow"
           /></a>
         } @else {
           <p class="tag pending">{{ t('noBookingYet') }}</p>
         }
       </div>
-      <app-art [type]="f.art" />
+      <app-art [type]="festival.art" />
     </div>
   </header>
   <section class="band">
@@ -30,31 +33,31 @@
       <div>
         <h2 class="title">{{ t('timings') }}</h2>
         <div class="daytabs" role="group" [attr.aria-label]="t('chooseDate')">
-          @for (d of f.dates; track d.date) {
+          @for (festivalDay of festival.dates; track festivalDay.date) {
             <button
               type="button"
-              [class.on]="day() === d.date"
-              [attr.aria-pressed]="day() === d.date"
-              (click)="day.set(d.date)"
+              [class.on]="day() === festivalDay.date"
+              [attr.aria-pressed]="day() === festivalDay.date"
+              (click)="day.set(festivalDay.date)"
             >
-              <b>{{ i.day(d.date) }}</b>{{ i.weekday(d.date) }}
+              <b>{{ i18n.day(festivalDay.date) }}</b>{{ i18n.weekday(festivalDay.date) }}
             </button>
           }
         </div>
         @for (date of [day()]; track date) {
-          <h3>{{ i.date(date) }}</h3>
+          <h3>{{ i18n.date(date) }}</h3>
           <ul class="timeline">
-            @for (s of slots(date); track s.id) {
-              <li [class.off]="s.state !== 'open'">
-                <span class="when"><app-icon name="clock" />{{ i.slot(s) }}</span>
-                <i class="meter"><i [style.width.%]="s.pct"></i></i>
-                <b>{{ s.state === 'open' ? t('left', s.left) : t($any(s.state)) }}</b>
-                @if (s.state === 'open') {
+            @for (slot of slots(date); track slot.id) {
+              <li [class.off]="slot.state !== 'open'">
+                <span class="when"><app-icon name="clock" />{{ i18n.slot(slot) }}</span>
+                <i class="meter"><i [style.width.%]="slot.pct"></i></i>
+                <b>{{ slot.state === 'open' ? t('left', slot.left) : t(slot.state) }}</b>
+                @if (slot.state === 'open') {
                   <a
                     class="btn line"
-                    [routerLink]="['/book', f.id]"
+                    [routerLink]="['/book', festival.id]"
                     [queryParams]="{ date: date }"
-                    [attr.aria-label]="t('bookVisit') + ', ' + i.slot(s)"
+                    [attr.aria-label]="t('bookVisit') + ', ' + i18n.slot(slot)"
                     ><app-icon name="arrow"
                   /></a>
                 } @else {
@@ -69,14 +72,14 @@
         <div class="sheet" appReveal>
           <h2><app-icon name="lotus" />{{ t('activities') }}</h2>
           <ul class="plain">
-            @for (a of f.activities; track $index) {
-              <li>{{ b(a) }}</li>
+            @for (activity of festival.activities; track $index) {
+              <li>{{ localText(activity) }}</li>
             }
           </ul>
         </div>
         <div class="sheet gilt" appReveal="1">
           <h2><app-icon name="alert" />{{ t('instructions') }}</h2>
-          <p>{{ b(f.instructions) }}</p>
+          <p>{{ localText(festival.instructions) }}</p>
         </div>
         <app-whatsapp-link [lines]="shareLines()" />
       </div>

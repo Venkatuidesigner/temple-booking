@@ -1,7 +1,7 @@
 <span class="form-label"
   >{{ label() }}
   @if (required()) {
-    <span class="star" role="img" [attr.aria-label]="i.t('mandatory')">*</span>
+    <span class="star" role="img" [attr.aria-label]="i18n.t('mandatory')">*</span>
   }
   @if (hint()) {
     <small>{{ hint() }}</small>
@@ -21,7 +21,7 @@
     [id]="inputId()"
     [accept]="accept"
     [disabled]="disabled() || reading()"
-    [attr.aria-label]="label() + ', ' + i.t(value() ? 'changePicture' : 'choosePicture')"
+    [attr.aria-label]="label() + ', ' + i18n.t(value() ? 'changePicture' : 'choosePicture')"
     (change)="picked(box)"
     (blur)="blurred()"
   />
@@ -30,13 +30,13 @@
   }
   <span class="ask"
     ><app-icon name="picture" />{{
-      i.t(reading() ? 'saving' : value() ? 'changePicture' : 'choosePicture')
-    }}<small>{{ i.t('pictureTypes') }}</small></span
+      i18n.t(reading() ? 'saving' : value() ? 'changePicture' : 'choosePicture')
+    }}<small>{{ i18n.t('pictureTypes') }}</small></span
   >
 </label>
 @if (value() && !required()) {
-  <button type="button" class="clear" (click)="clear()">{{ i.t('removePhoto') }}</button>
+  <button type="button" class="clear" (click)="clear()">{{ i18n.t('removePhoto') }}</button>
 }
 @if (failed()) {
-  <p class="problem" role="alert">{{ i.t('badPicture') }}</p>
+  <p class="problem" role="alert">{{ i18n.t('badPicture') }}</p>
 }

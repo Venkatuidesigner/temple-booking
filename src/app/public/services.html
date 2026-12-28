@@ -12,23 +12,23 @@
       </div>
     } @else {
       <div class="servgrid">
-        @for (s of list(); track s.id; let k = $index) {
-          <article class="serv" [class.open]="openId() === s.id" [appReveal]="k">
+        @for (service of list(); track service.id; let index = $index) {
+          <article class="serv" [class.open]="openId() === service.id" [appReveal]="index">
             <header>
               <span class="seal"><app-icon name="lotus" /></span>
-              <h2>{{ b(s.name) }}</h2>
+              <h2>{{ localText(service.name) }}</h2>
             </header>
-            <p class="sub">{{ b(s.desc) }}</p>
+            <p class="sub">{{ localText(service.desc) }}</p>
             <p class="price">
-              {{ s.contribution ? t('atTemple', s.contribution) : t('noFee') }}
+              {{ service.contribution ? t('atTemple', service.contribution) : t('noFee') }}
             </p>
             <p class="chips">
-              @for (d of s.dates; track d) {
-                <span [class.full]="left(s.id, d) <= 0">{{ i.shortDate(d) }}</span>
+              @for (day of service.dates; track day) {
+                <span [class.full]="left(service.id, day) <= 0">{{ i18n.shortDate(day) }}</span>
               }
             </p>
-            @if (openId() !== s.id) {
-              <button class="btn line" type="button" (click)="start(s.id)">
+            @if (openId() !== service.id) {
+              <button class="btn line" type="button" (click)="start(service.id)">
                 {{ t('bookServ') }}<app-icon name="arrow" />
               </button>
             } @else if (ref()) {
@@ -49,16 +49,16 @@
                   [label]="t('chooseDate')"
                   [(ngModel)]="date"
                 >
-                  @for (d of s.dates; track d) {
+                  @for (day of service.dates; track day) {
                     <label
                       appRadio
-                      [value]="d"
-                      [disabled]="left(s.id, d) <= 0"
-                      [class.off]="left(s.id, d) <= 0"
-                      ><b>{{ i.day(d) }}</b
-                      >{{ i.month(d)
+                      [value]="day"
+                      [disabled]="left(service.id, day) <= 0"
+                      [class.off]="left(service.id, day) <= 0"
+                      ><b>{{ i18n.day(day) }}</b
+                      >{{ i18n.month(day)
                       }}<small>{{
-                        left(s.id, d) > 0 ? t('left', left(s.id, d)) : t('full')
+                        left(service.id, day) > 0 ? t('left', left(service.id, day)) : t('full')
                       }}</small></label
                     >
                   }

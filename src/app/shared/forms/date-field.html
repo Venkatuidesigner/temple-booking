@@ -1,7 +1,7 @@
 <label class="form-label" [for]="inputId()" [id]="inputId() + '-label'"
   >{{ label() }}
   @if (required()) {
-    <span class="star" role="img" [attr.aria-label]="i.t('mandatory')">*</span>
+    <span class="star" role="img" [attr.aria-label]="i18n.t('mandatory')">*</span>
   }
 </label>
 <div class="box">
@@ -18,7 +18,7 @@
     [attr.aria-describedby]="invalid() ? inputId() + '-error' : null"
   >
     <span [class.blank]="!text()">{{
-      text() || i.t(hasDate() ? 'pickDate' : 'pickTime')
+      text() || i18n.t(hasDate() ? 'pickDate' : 'pickTime')
     }}</span><app-icon [name]="hasDate() ? 'calendar' : 'clock'" />
   </button>
 </div>
@@ -35,11 +35,11 @@
   @if (open()) {
     @if (hasDate()) {
       <header>
-        <button type="button" [attr.aria-label]="i.t('prev')" (click)="move(-1)">
+        <button type="button" [attr.aria-label]="i18n.t('prev')" (click)="move(-1)">
           <app-icon name="back" />
         </button>
         <strong aria-live="polite">{{ title() }}</strong>
-        <button type="button" [attr.aria-label]="i.t('nextPg')" (click)="move(1)">
+        <button type="button" [attr.aria-label]="i18n.t('nextPg')" (click)="move(1)">
           <app-icon name="arrow" />
         </button>
       </header>
@@ -54,14 +54,14 @@
             <button
               type="button"
               [class.today]="day === today()"
-              [attr.aria-label]="i.date(day)"
+              [attr.aria-label]="i18n.date(day)"
               [attr.aria-pressed]="day === date()"
               [attr.aria-disabled]="taken().includes(day) || null"
-              [attr.title]="taken().includes(day) ? i.t('dateTaken') : null"
+              [attr.title]="taken().includes(day) ? i18n.t('dateTaken') : null"
               [tabIndex]="day === cursor() ? 0 : -1"
               (click)="pickDate(day)"
             >
-              {{ i.day(day) }}
+              {{ i18n.day(day) }}
             </button>
           } @else {
             <span></span>
@@ -71,7 +71,7 @@
     }
     @if (hasTime()) {
       <div class="times">
-        <div role="group" [attr.aria-label]="i.t('hour')">
+        <div role="group" [attr.aria-label]="i18n.t('hour')">
           @for (hour of hours; track hour) {
             <button
               type="button"
@@ -82,7 +82,7 @@
             </button>
           }
         </div>
-        <div role="group" [attr.aria-label]="i.t('minute')">
+        <div role="group" [attr.aria-label]="i18n.t('minute')">
           @for (minute of minutes(); track minute) {
             <button
               type="button"
@@ -93,25 +93,25 @@
             </button>
           }
         </div>
-        <div role="group" [attr.aria-label]="i.t('amPm')">
+        <div role="group" [attr.aria-label]="i18n.t('amPm')">
           <button
             type="button"
             [attr.aria-pressed]="!!time() && !clock().pm"
             (click)="pickTime({ pm: false })"
           >
-            {{ i.t('am') }}
+            {{ i18n.t('am') }}
           </button>
           <button
             type="button"
             [attr.aria-pressed]="!!time() && clock().pm"
             (click)="pickTime({ pm: true })"
           >
-            {{ i.t('pm') }}
+            {{ i18n.t('pm') }}
           </button>
         </div>
       </div>
       <button type="button" class="btn btn-primary finish" (click)="close()">
-        {{ i.t('finish') }}
+        {{ i18n.t('finish') }}
       </button>
     }
   }

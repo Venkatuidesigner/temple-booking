@@ -46,11 +46,13 @@ export class Home extends Screen {
     this.next()
       .dates.filter((d) => d.date >= this.today)
       .map((d) => {
-        const s = this.db.slots.filter((x) => x.festivalId === this.next().id && x.date === d.date),
-          total = s.reduce((n, x) => n + x.capacity, 0);
-        const left = s
-          .filter((x) => this.R.slotState(this.db, x, this.api.now()) === 'open')
-          .reduce((n, x) => n + this.R.placesLeft(this.db, x), 0);
+        const slots = this.db.slots.filter(
+          (x) => x.festivalId === this.next().id && x.date === d.date,
+        );
+        const total = slots.reduce((n, x) => n + x.capacity, 0);
+        const left = slots
+          .filter((x) => this.rules.slotState(this.db, x, this.api.now()) === 'open')
+          .reduce((n, x) => n + this.rules.placesLeft(this.db, x), 0);
         return { date: d.date, left, pct: total ? 100 - (left / total) * 100 : 100 };
       }),
   );
@@ -58,7 +60,7 @@ export class Home extends Screen {
     return this.db.slots.some(
       (s) =>
         s.festivalId === id &&
-        ['open', 'full'].includes(this.R.slotState(this.db, s, this.api.now())),
+        ['open', 'full'].includes(this.rules.slotState(this.db, s, this.api.now())),
     );
   }
   /** The words that follow the number in "344 places left", so the number can be animated on its own. */
@@ -67,8 +69,8 @@ export class Home extends Screen {
   }
   countdown() {
     const first = this.next().dates.find((d) => d.date >= this.today)!.date;
-    const n = Math.round((Date.parse(first) - Date.parse(this.today)) / 864e5);
-    return n === 0 ? this.t('today') : n === 1 ? this.t('tomorrow') : this.t('inDays', n);
+    const days = Math.round((Date.parse(first) - Date.parse(this.today)) / 864e5);
+    return days === 0 ? this.t('today') : days === 1 ? this.t('tomorrow') : this.t('inDays', days);
   }
   /** Moves the hero photograph more slowly than the page. */
   parallax() {

@@ -24,11 +24,11 @@ export class AdminRoles extends Screen {
   private panel = viewChild.required(Drawer);
   draft = signal<Role | null>(null);
   isNew = signal(false);
-  readonly areas = this.R.CHOOSABLE_AREAS;
+  readonly areas = this.rules.CHOOSABLE_AREAS;
   readonly rowKey = (role: RoleRow) => role.id;
 
   rows = computed<RoleRow[]>(() =>
-    this.R.allRoles(this.db).map((role) => ({
+    this.rules.allRoles(this.db).map((role) => ({
       ...role,
       people: this.db.users.filter((user) => user.role === role.id).length,
     })),
@@ -49,13 +49,13 @@ export class AdminRoles extends Screen {
     );
   });
   columns = computed<ColDef<RoleRow>[]>(() => {
-    this.i.lang(); // headings are rebuilt when the language changes
-    const isCustom = (role: RoleRow) => !this.R.isBuiltIn(role.id);
+    this.i18n.lang(); // headings are rebuilt when the language changes
+    const isCustom = (role: RoleRow) => !this.rules.isBuiltIn(role.id);
     return [
       {
         colId: 'name',
         headerName: this.t('role'),
-        valueGetter: ({ data }) => data && this.b(data.name),
+        valueGetter: ({ data }) => data && this.localText(data.name),
         minWidth: 180,
       },
       {
@@ -116,7 +116,7 @@ export class AdminRoles extends Screen {
   }
   async remove(role: Role) {
     const sure = await this.alerts.confirm(
-      this.t('askRemoveRole', this.b(role.name)),
+      this.t('askRemoveRole', this.localText(role.name)),
       this.t('remove'),
     );
     if (sure) await this.act(() => this.api.deleteRole(role.id), this.t('roleRemoved'));

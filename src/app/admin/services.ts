@@ -19,7 +19,7 @@ export class AdminServices extends Screen {
   readonly rowKey = (x: ServiceBooking) => x.ref;
   bookings = computed(() => [...this.db.serviceBookings]);
   columns = computed<ColDef<ServiceBooking>[]>(() => {
-    this.i.lang(); // headings are rebuilt when the language changes
+    this.i18n.lang(); // headings are rebuilt when the language changes
     return [
       { headerName: this.t('ref'), field: 'ref' },
       {
@@ -29,14 +29,14 @@ export class AdminServices extends Screen {
       dateColumn(
         this.t('date'),
         (x) => x.date,
-        (d) => this.i.shortDate(d),
+        (d) => this.i18n.shortDate(d),
       ),
       { headerName: this.t('name'), field: 'name' },
       { headerName: this.t('mobile'), field: 'mobile' },
     ];
   });
   nameOf(id: string) {
-    return this.b(this.db.services.find((s) => s.id === id)!.name);
+    return this.localText(this.db.services.find((s) => s.id === id)!.name);
   }
   save(s: ReturnType<typeof this.list>[number]) {
     return this.act(() => this.api.saveService({ ...s }), this.t('saved'));

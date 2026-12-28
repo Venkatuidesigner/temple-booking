@@ -11,7 +11,7 @@
   @for (d of [date()]; track d) {
     <section class="sheet enter">
       <h2><app-icon name="clock" />{{ t('chooseTime') }}</h2>
-      <p class="sub">{{ i.date(d) }}</p>
+      <p class="sub">{{ i18n.date(d) }}</p>
       <app-radio-group
         class="choice slots"
         name="s"
@@ -19,22 +19,22 @@
         [ngModel]="slotId()"
         (ngModelChange)="slotId.set($event)"
       >
-        @for (s of slots(); track s.id; let k = $index) {
+        @for (slot of slots(); track slot.id; let index = $index) {
           <label
             appRadio
-            [value]="s.id"
-            [disabled]="!s.free"
-            [class.off]="!s.free"
-            [class.hot]="s.free && s.pct >= 75"
-            [style.--k]="k"
+            [value]="slot.id"
+            [disabled]="!slot.free"
+            [class.off]="!slot.free"
+            [class.hot]="slot.free && slot.pct >= 75"
+            [style.--k]="index"
             ><app-icon
               class="when"
-              [name]="s.start < '09:00' ? 'sunrise' : s.start < '17:00' ? 'sun' : 'moon'" /><b>{{
-              i.slot(s)
-            }}</b
-            ><em>{{ note(s) }}</em
-            ><i class="meter"><i [style.width.%]="s.pct"></i></i>
-            @if (s.free && s.pct >= 75) {
+              [name]="
+                slot.start < '09:00' ? 'sunrise' : slot.start < '17:00' ? 'sun' : 'moon'
+              " /><b>{{ i18n.slot(slot) }}</b
+            ><em>{{ note(slot) }}</em
+            ><i class="meter"><i [style.width.%]="slot.pct"></i></i>
+            @if (slot.free && slot.pct >= 75) {
               <small>{{ t('filling') }}</small>
             }
             <app-icon class="mark" name="check"

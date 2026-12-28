@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import qrcode from 'qrcode-generator';
 export function qrCells(text: string): boolean[][] {
-  const q = qrcode(0, 'M');
-  q.addData(text);
-  q.make();
-  const n = q.getModuleCount();
-  return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => q.isDark(y, x)));
+  const code = qrcode(0, 'M');
+  code.addData(text);
+  code.make();
+  const size = code.getModuleCount();
+  return Array.from({ length: size }, (_, y) =>
+    Array.from({ length: size }, (_, x) => code.isDark(y, x)),
+  );
 }
 @Component({
   selector: 'app-qr',

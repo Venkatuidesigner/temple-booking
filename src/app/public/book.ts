@@ -48,7 +48,7 @@ export class Book extends Screen {
   readonly stepNames = ['stChoose', 'stDetails', 'stConfirm'] as const;
   readonly petals = Array.from({ length: 18 }, (_, k) => k + 1);
   step = signal(1);
-  festId = signal('');
+  festivalId = signal('');
   date = signal('');
   slotId = signal('');
   name = signal('');
@@ -57,21 +57,21 @@ export class Book extends Screen {
   assist = signal(false);
   email = signal('');
   note = signal('');
-  bad = signal('');
+  badField = signal('');
   ref = signal('');
-  wait = signal(false);
+  waiting = signal(false);
   /** One key per attempt: a double tap or a retry can only ever make one booking. */
   private key = crypto.randomUUID();
 
-  fests = computed(() =>
+  festivals = computed(() =>
     this.db.festivals.filter((f) => f.status === 'published' && this.openDates(f.id).length),
   );
-  fest = computed(() => this.fests().find((f) => f.id === this.festId()));
-  dates = computed(() => this.openDates(this.festId()));
+  festival = computed(() => this.festivals().find((f) => f.id === this.festivalId()));
+  dates = computed(() => this.openDates(this.festivalId()));
   slot = computed(() => this.db.slots.find((s) => s.id === this.slotId()));
-  most = computed(() => {
+  maxPeople = computed(() => {
     const slot = this.slot();
-    const left = slot ? this.R.placesLeft(this.db, slot) : 1;
+    const left = slot ? this.rules.placesLeft(this.db, slot) : 1;
     return Math.min(this.db.settings.maxPeople, Math.max(left, 1));
   });
   cleanMobile = computed(() =>
@@ -83,49 +83,51 @@ export class Book extends Screen {
   constructor() {
     super();
     effect(() => {
-      const id = this.id(),
-        d = this.dateParam();
+      const id = this.id();
+      const date = this.dateParam();
       untracked(() => {
-        this.setFest(id && this.fests().some((f) => f.id === id) ? id : this.nextFest());
-        if (d && this.dates().includes(d)) this.date.set(d);
+        this.chooseFestival(
+          id && this.festivals().some((f) => f.id === id) ? id : this.nextFestival(),
+        );
+        if (date && this.dates().includes(date)) this.date.set(date);
       });
     });
   }
   /** The next festival to begin, so the calendar shows at once. One already under way comes last. */
-  private nextFest() {
+  private nextFestival() {
     const today = this.api.now().slice(0, 10);
-    const list = this.fests();
+    const list = this.festivals();
     return (list.find((f) => f.dates[0].date > today) ?? list[0])?.id ?? '';
   }
   private openDates(id: string) {
-    return this.R.bookingDates(this.db, id, this.api.now());
+    return this.rules.bookingDates(this.db, id, this.api.now());
   }
-  setFest(id: string) {
-    this.festId.set(id);
+  chooseFestival(id: string) {
+    this.festivalId.set(id);
     this.slotId.set('');
     this.date.set(this.openDates(id).length === 1 ? this.openDates(id)[0] : '');
   }
-  go(n: number, keepError = false) {
+  goTo(step: number, keepError = false) {
     if (!keepError) this.error.set('');
-    if (n > 1) this.people.update((p) => Math.min(p, this.most()));
-    this.step.set(n);
+    if (step > 1) this.people.update((p) => Math.min(p, this.maxPeople()));
+    this.step.set(step);
     window.scrollTo(0, 0);
     setTimeout(() => this.el.nativeElement.querySelector('h1')?.focus());
   }
   toReview() {
-    this.bad.set('');
+    this.badField.set('');
     try {
-      this.R.checkPerson(this.name(), this.cleanMobile(), this.email().trim());
-      this.go(3);
+      this.rules.checkPerson(this.name(), this.cleanMobile(), this.email().trim());
+      this.goTo(3);
     } catch (e) {
       this.error.set(this.message(e));
-      const c = (e as { code: string }).code;
-      this.bad.set(c === 'bad_name' ? 'name' : c === 'bad_mobile' ? 'mobile' : 'email');
-      if (this.bad() !== 'email') document.getElementById(this.bad())?.focus();
+      const code = (e as { code: string }).code;
+      this.badField.set(code === 'bad_name' ? 'name' : code === 'bad_mobile' ? 'mobile' : 'email');
+      if (this.badField() !== 'email') document.getElementById(this.badField())?.focus();
     }
   }
   async confirm() {
-    const r = await this.act(() =>
+    const booked = await this.act(() =>
       this.api.book({
         key: this.key,
         slotId: this.slotId(),
@@ -137,16 +139,16 @@ export class Book extends Screen {
         note: this.note().trim() || undefined,
       }),
     );
-    if (r) {
-      this.ref.set(r.value.ref);
-      this.wait.set(r.value.status === 'pending');
-      this.go(4);
-      void this.alerts.success(this.t(this.wait() ? 'doneWait' : 'done'), this.ref());
+    if (booked) {
+      this.ref.set(booked.value.ref);
+      this.waiting.set(booked.value.status === 'pending');
+      this.goTo(4);
+      void this.alerts.success(this.t(this.waiting() ? 'doneWait' : 'done'), this.ref());
       return;
     }
     if (this.error() === this.t('e_slot_full') || this.error() === this.t('e_slot_closed')) {
       this.slotId.set('');
-      this.go(1, true);
+      this.goTo(1, true);
     }
   }
 }

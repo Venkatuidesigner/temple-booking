@@ -25,7 +25,7 @@ export class ChangePassword extends Screen {
 
   async save() {
     const done = await this.act(async () => {
-      if (this.next() !== this.again()) throw new this.R.RuleError('password_match');
+      if (this.next() !== this.again()) throw new this.rules.RuleError('password_match');
       await this.api.changePassword(this.current(), this.next());
     }, this.t('passwordChanged'));
     if (done) void this.router.navigateByUrl(this.access.home());

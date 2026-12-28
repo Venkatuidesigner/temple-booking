@@ -28,30 +28,30 @@ type BookingRow = Booking & { festival: string; start: string };
 export class AdminBookings extends Filtered {
   status = input<BookingStatus>();
   private panel = viewChild.required(Drawer);
-  q = signal('');
+  query = signal('');
   ref = signal('');
-  why = signal('');
+  reason = signal('');
   /** The bookings in the order the grid shows them. */
   shown = signal<BookingRow[]>([]);
-  peopleN = computed(() => this.shown().reduce((total, booking) => total + booking.people, 0));
+  peopleCount = computed(() => this.shown().reduce((total, booking) => total + booking.people, 0));
   readonly rowKey = (row: BookingRow) => row.ref;
 
   list = computed<BookingRow[]>(() => {
-    const q = this.q().trim().toLowerCase();
+    const words = this.query().trim().toLowerCase();
     return this.rows()
       .filter(
         (b) =>
-          !q ||
-          b.ref.toLowerCase().includes(q) ||
-          b.mobile.includes(q) ||
-          b.name.toLowerCase().includes(q),
+          !words ||
+          b.ref.toLowerCase().includes(words) ||
+          b.mobile.includes(words) ||
+          b.name.toLowerCase().includes(words),
       )
       .map((b) => ({ ...b, festival: b.festivalId, start: this.slotOf(b).start }))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   });
 
   columns = computed<ColDef<BookingRow>[]>(() => {
-    this.i.lang(); // headings are rebuilt when the language changes
+    this.i18n.lang(); // headings are rebuilt when the language changes
     return [
       { headerName: this.t('ref'), field: 'ref', minWidth: 140 },
       { headerName: this.t('name'), field: 'name', minWidth: 120 },
@@ -64,12 +64,12 @@ export class AdminBookings extends Filtered {
       dateColumn(
         this.t('date'),
         (row) => row.date,
-        (d) => this.i.shortDate(d),
+        (d) => this.i18n.shortDate(d),
       ),
       {
         headerName: this.t('time'),
         field: 'start',
-        valueFormatter: ({ value }) => this.i.time(value),
+        valueFormatter: ({ value }) => this.i18n.time(value),
       },
       {
         headerName: this.t('count'),
@@ -95,54 +95,55 @@ export class AdminBookings extends Filtered {
       },
     ];
   });
-  cur = computed(() => this.db.bookings.find((b) => b.ref === this.ref()));
+  current = computed(() => this.db.bookings.find((b) => b.ref === this.ref()));
   constructor() {
     super();
     effect(() => {
-      const s = this.status();
-      if (s) this.statusFilter.set(s);
+      const status = this.status();
+      if (status) this.statusFilter.set(status);
     });
   }
   /** Counts ignore the status filter itself, so every chip shows what choosing it would list. */
-  countOf(s: BookingStatus) {
+  countOf(status: BookingStatus) {
     const ids = new Set(this.slots().map((x) => x.id));
-    return this.db.bookings.filter((b) => ids.has(b.slotId) && b.status === s).length;
+    return this.db.bookings.filter((b) => ids.has(b.slotId) && b.status === status).length;
   }
-  slotOf(b: Booking) {
-    return this.db.slots.find((s) => s.id === b.slotId)!;
+  slotOf(booking: Booking) {
+    return this.db.slots.find((s) => s.id === booking.slotId)!;
   }
-  open(b: Booking) {
-    this.why.set('');
-    this.ref.set(b.ref);
+  open(booking: Booking) {
+    this.reason.set('');
+    this.ref.set(booking.ref);
     this.panel().open();
   }
-  decide(b: Booking, ok: boolean) {
-    return this.act(() => this.api.decide(b.ref, ok), this.t('saved'));
+  decide(booking: Booking, approve: boolean) {
+    return this.act(() => this.api.decide(booking.ref, approve), this.t('saved'));
   }
-  cancel(b: Booking) {
-    return this.act(() => this.api.cancel(b.ref, this.why()), this.t('cancelled'));
+  cancel(booking: Booking) {
+    return this.act(() => this.api.cancel(booking.ref, this.reason()), this.t('cancelled'));
   }
-  again(b: Booking) {
-    return this.act(() => this.api.checkIn(b.ref, b.actual ?? b.people, true), this.t('saved'));
+  checkInAgain(booking: Booking) {
+    return this.act(
+      () => this.api.checkIn(booking.ref, booking.actual ?? booking.people, true),
+      this.t('saved'),
+    );
   }
-  saving = signal(false);
-  async csv() {
-    this.saving.set(true);
+  exportCsv() {
     // The export follows what is on screen, including the sort order.
-    const rows = this.shown().map((b) => {
-      const s = this.slotOf(b);
+    const rows = this.shown().map((booking) => {
+      const slot = this.slotOf(booking);
       return [
-        b.ref,
-        b.name,
-        b.mobile,
-        this.festivalName(b.festivalId),
-        b.date,
-        `${s.start}-${s.end}`,
-        b.people,
-        b.status,
-        b.actual,
-        b.createdAt,
-        b.reason,
+        booking.ref,
+        booking.name,
+        booking.mobile,
+        this.festivalName(booking.festivalId),
+        booking.date,
+        `${slot.start}-${slot.end}`,
+        booking.people,
+        booking.status,
+        booking.actual,
+        booking.createdAt,
+        booking.reason,
       ];
     });
     const headings = [
@@ -158,7 +159,6 @@ export class AdminBookings extends Filtered {
       'Booked at',
       'Cancel reason',
     ];
-    if (!(await saveCsv('bookings.csv', [headings, ...rows]))) this.toast.show(this.t('cantSave'));
-    this.saving.set(false);
+    saveCsv('bookings.csv', [headings, ...rows]);
   }
 }

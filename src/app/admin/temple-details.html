@@ -104,55 +104,55 @@
   </section>
   <section class="card card-body gap-3">
     <h2>{{ t('openHours') }}</h2>
-    @for (h of temple.hours; track h; let k = $index) {
+    @for (row of temple.hours; track row; let index = $index) {
       <div class="row g-3 align-items-end hoursrow">
         <app-text-field
           class="col-12 col-sm-6 col-xl-3"
           [label]="t('nameTa')"
-          [inputId]="'hta' + k"
+          [inputId]="'hta' + index"
           required
-          [name]="'hta' + k"
+          [name]="'hta' + index"
           lang="ta"
           [placeholder]="t('ph_hoursName')"
           [focusPlaceholder]="t('eg_hoursTa')"
-          [(ngModel)]="h.label.ta"
+          [(ngModel)]="row.label.ta"
         />
         <app-text-field
           class="col-12 col-sm-6 col-xl-3"
           [label]="t('nameEn')"
-          [inputId]="'hen' + k"
+          [inputId]="'hen' + index"
           required
-          [name]="'hen' + k"
+          [name]="'hen' + index"
           lang="en"
           [placeholder]="t('ph_hoursName')"
           [focusPlaceholder]="t('eg_hoursEn')"
-          [(ngModel)]="h.label.en"
+          [(ngModel)]="row.label.en"
         />
         <app-date-field
           class="col-6 col-xl-2"
           mode="time"
           [label]="t('from')"
-          [inputId]="'hf' + k"
+          [inputId]="'hf' + index"
           required
-          [name]="'hf' + k"
-          [(ngModel)]="h.from"
+          [name]="'hf' + index"
+          [(ngModel)]="row.from"
         />
         <app-date-field
           class="col-6 col-xl-2"
           mode="time"
           [label]="t('to')"
-          [inputId]="'ht' + k"
+          [inputId]="'ht' + index"
           required
-          [name]="'ht' + k"
-          [(ngModel)]="h.to"
+          [name]="'ht' + index"
+          [(ngModel)]="row.to"
         />
         @if (temple.hours.length > 1) {
           <div class="col-12 col-xl-2">
             <button
               class="btn btn-outline-secondary"
               type="button"
-              [attr.aria-label]="t('remove') + ': ' + b(h.label)"
-              (click)="removeHours(k)"
+              [attr.aria-label]="t('remove') + ': ' + localText(row.label)"
+              (click)="removeHours(index)"
             >
               {{ t('remove') }}
             </button>

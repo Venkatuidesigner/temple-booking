@@ -11,8 +11,8 @@ import { Avatar } from '../shared/avatar';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'person' },
   template: `
-    @if (user(); as u) {
-      <app-avatar [name]="u.name" [photo]="u.photo" /><b>{{ u.name }}</b>
+    @if (user(); as person) {
+      <app-avatar [name]="person.name" [photo]="person.photo" /><b>{{ person.name }}</b>
     }
   `,
   styles: `

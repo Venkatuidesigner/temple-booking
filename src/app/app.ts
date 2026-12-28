@@ -15,7 +15,7 @@ import { PageSkeleton } from './admin/page-skeleton';
 })
 export class App {
   api = inject(TempleApi);
-  i = inject(I18n);
+  i18n = inject(I18n);
   toast = inject(Toast);
   page = inject(PageLoading);
   /** Coming from another part of the site, the admin menu is not there yet either. */

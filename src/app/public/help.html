@@ -2,10 +2,10 @@
 <section class="band">
   <div class="in narrow textpage">
     <div class="faq">
-      @for (q of questions(); track q.ask; let first = $first) {
+      @for (question of questions(); track question.ask; let first = $first) {
         <details [open]="first">
-          <summary>{{ t(q.ask) }}<app-icon name="down" /></summary>
-          <p>{{ t(q.answer, q.value ?? '') }}</p>
+          <summary>{{ t(question.ask) }}<app-icon name="down" /></summary>
+          <p>{{ t(question.answer, question.value ?? '') }}</p>
         </details>
       }
     </div>

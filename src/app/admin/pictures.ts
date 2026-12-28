@@ -45,7 +45,7 @@ export class AdminPictures extends Screen {
       ...picture,
       usedBy: this.db.festivals
         .filter((festival) => festival.art === picture.id)
-        .map((festival) => this.b(festival.name))
+        .map((festival) => this.localText(festival.name))
         .join(', '),
     })),
   );

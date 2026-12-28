@@ -25,7 +25,7 @@ let count = 0;
   templateUrl: './drawer.html',
 })
 export class Drawer {
-  i = inject(I18n);
+  i18n = inject(I18n);
   heading = input.required<string>();
   closed = output();
   readonly titleId = `drawer-${++count}`;

@@ -60,13 +60,13 @@
     <div class="sheet lift">
       <h2 id="yourBookings" tabindex="-1">{{ t('yourBookings') }}</h2>
       <ul class="mybookings">
-        @for (x of bookings(); track x.ref) {
+        @for (booking of bookings(); track booking.ref) {
           <li>
-            <button type="button" (click)="chosen.emit(x.ref)">
+            <button type="button" (click)="chosen.emit(booking.ref)">
               <span
-                ><b>{{ b(x.festival) }}</b
-                ><small>{{ i.date(x.date) }}, {{ i.slot(x.slot) }}</small
-                ><small>{{ x.ref }} · {{ t($any('s_' + x.status)) }}</small></span
+                ><b>{{ localText(booking.festival) }}</b
+                ><small>{{ i18n.date(booking.date) }}, {{ i18n.slot(booking.slot) }}</small
+                ><small>{{ booking.ref }} · {{ statusText(booking.status) }}</small></span
               ><app-icon name="arrow" />
             </button>
           </li>

@@ -6,7 +6,6 @@
       class="btn btn-outline-secondary"
       type="button"
       [disabled]="!rows().length"
-      [appLoading]="saving()"
       (click)="download()"
     >
       <app-icon name="download" />{{ t('exportCsv') }}
@@ -54,11 +53,11 @@
 <app-data-grid class="noprint" [rows]="rows()" [columns]="columns()" [rowKey]="rowKey" />
 <!-- The grid shows one page at a time, so paper gets a plain table with every row. -->
 <section class="printsheet">
-  <h1>{{ festival() ? b(festival()!.name) : '' }}</h1>
+  <h1>{{ festival() ? localText(festival()!.name) : '' }}</h1>
   <p>
-    {{ b(db.temple.name) }}, {{ b(db.temple.place) }}
+    {{ localText(db.temple.name) }}, {{ localText(db.temple.place) }}
     @if (date()) {
-      · {{ i.date(date()) }}
+      · {{ i18n.date(date()) }}
     }
   </p>
   <table class="table table-bordered table-sm">
@@ -74,8 +73,8 @@
     <tbody>
       @for (row of rows(); track row.slot.id) {
         <tr>
-          <td>{{ i.shortDate(row.slot.date) }}</td>
-          <td>{{ i.slot(row.slot) }}</td>
+          <td>{{ i18n.shortDate(row.slot.date) }}</td>
+          <td>{{ i18n.slot(row.slot) }}</td>
           @for (key of counts; track key) {
             <td>{{ shownCount(row, key) }}</td>
           }

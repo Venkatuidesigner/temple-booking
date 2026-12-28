@@ -67,7 +67,7 @@ export class RuleError extends Error {
 export const MOBILE = /^[6-9]\d{9}$/;
 const ACTIVE = ['pending', 'confirmed', 'checkedin'];
 export const isActive = (b: Booking) => ACTIVE.includes(b.status);
-const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+const sum = (numbers: number[]) => numbers.reduce((total, n) => total + n, 0);
 
 /** Local date-times are ISO strings without a zone (India time), so they compare as text. */
 export const slotStart = (s: Slot) => `${s.date}T${s.start}`;
@@ -77,13 +77,13 @@ export const bookedCount = (db: Db, slotId: string) =>
   sum(db.bookings.filter((b) => b.slotId === slotId && isActive(b)).map((b) => b.people));
 export const placesLeft = (db: Db, s: Slot) => s.capacity - bookedCount(db, s.id);
 
-export function slotState(db: Db, s: Slot, now: string): SlotState {
-  const f = db.festivals.find((x) => x.id === s.festivalId);
-  const d = f?.dates.find((x) => x.date === s.date);
-  if (slotEnd(s) <= now) return 'past';
-  if (!f || f.status !== 'published' || !d?.open) return 'notopen';
-  if (!s.open || d.closesAt <= now) return 'closed';
-  return placesLeft(db, s) <= 0 ? 'full' : 'open';
+export function slotState(db: Db, slot: Slot, now: string): SlotState {
+  const festival = db.festivals.find((x) => x.id === slot.festivalId);
+  const day = festival?.dates.find((x) => x.date === slot.date);
+  if (slotEnd(slot) <= now) return 'past';
+  if (!festival || festival.status !== 'published' || !day?.open) return 'notopen';
+  if (!slot.open || day.closesAt <= now) return 'closed';
+  return placesLeft(db, slot) <= 0 ? 'full' : 'open';
 }
 
 /** Dates of a festival that people can still see when booking, also the full ones. */
@@ -95,13 +95,14 @@ export function bookingDates(db: Db, festivalId: string, now: string): string[] 
   return [...new Set(shown.map((s) => s.date))].sort();
 }
 
-export function cancelDeadline(db: Db, s: Slot): string {
-  const [d, t] = slotStart(s).split('T');
-  const ms = Date.parse(`${d}T${t}:00Z`) - db.settings.cancelHours * 36e5;
+export function cancelDeadline(db: Db, slot: Slot): string {
+  const [date, time] = slotStart(slot).split('T');
+  const ms = Date.parse(`${date}T${time}:00Z`) - db.settings.cancelHours * 36e5;
   return new Date(ms).toISOString().slice(0, 16);
 }
 
-const log = (
+/** Returns the data with one more line in the change log. */
+export const log = (
   db: Db,
   at: string,
   who: string,
@@ -116,14 +117,14 @@ const log = (
 const patch = <T>(list: T[], test: (x: T) => boolean, change: Partial<T>) =>
   list.map((x) => (test(x) ? { ...x, ...change } : x));
 const slotOf = (db: Db, id: string) => {
-  const s = db.slots.find((x) => x.id === id);
-  if (!s) throw new RuleError('not_found');
-  return s;
+  const slot = db.slots.find((x) => x.id === id);
+  if (!slot) throw new RuleError('not_found');
+  return slot;
 };
 const bookingOf = (db: Db, ref: string) => {
-  const b = db.bookings.find((x) => x.ref === ref);
-  if (!b) throw new RuleError('not_found');
-  return b;
+  const booking = db.bookings.find((x) => x.ref === ref);
+  if (!booking) throw new RuleError('not_found');
+  return booking;
 };
 const label = (s: Slot) => `${s.date} ${s.start}`;
 
@@ -192,9 +193,10 @@ export function cancelBooking(
   reason: string,
   byAdmin: boolean,
 ): Db {
-  const b = bookingOf(db, ref);
-  if (b.status !== 'pending' && b.status !== 'confirmed') throw new RuleError('not_active');
-  if (!byAdmin && now > cancelDeadline(db, slotOf(db, b.slotId)))
+  const booking = bookingOf(db, ref);
+  if (booking.status !== 'pending' && booking.status !== 'confirmed')
+    throw new RuleError('not_active');
+  if (!byAdmin && now > cancelDeadline(db, slotOf(db, booking.slotId)))
     throw new RuleError('cancel_late');
   if (byAdmin && !reason.trim()) throw new RuleError('required');
   return log(
@@ -203,28 +205,32 @@ export function cancelBooking(
     who,
     'Booking cancelled',
     ref,
-    b.status,
+    booking.status,
     `cancelled: ${reason}`,
   );
 }
 
 /** Moves a booking to another time of the same festival. The booking number stays the same. */
 export function changeSlot(db: Db, ref: string, slotId: string, now: string, who: string): Db {
-  const b = bookingOf(db, ref);
-  const from = slotOf(db, b.slotId);
+  const booking = bookingOf(db, ref);
+  const from = slotOf(db, booking.slotId);
   const to = slotOf(db, slotId);
-  if (b.status !== 'pending' && b.status !== 'confirmed') throw new RuleError('not_active');
+  if (booking.status !== 'pending' && booking.status !== 'confirmed')
+    throw new RuleError('not_active');
   if (now > cancelDeadline(db, from)) throw new RuleError('cancel_late');
   if (to.id === from.id) throw new RuleError('same_slot');
-  if (to.festivalId !== b.festivalId) throw new RuleError('not_found');
+  if (to.festivalId !== booking.festivalId) throw new RuleError('not_found');
   const state = slotState(db, to, now);
   if (state !== 'open') throw new RuleError(state === 'full' ? 'slot_full' : 'slot_closed');
   const sameDay = (x: Booking) =>
-    x.ref !== ref && x.mobile === b.mobile && x.date === to.date && x.festivalId === b.festivalId;
+    x.ref !== ref &&
+    x.mobile === booking.mobile &&
+    x.date === to.date &&
+    x.festivalId === booking.festivalId;
   if (db.bookings.some((x) => sameDay(x) && isActive(x))) throw new RuleError('duplicate_mobile');
   const left = placesLeft(db, to);
-  if (b.people > left) throw new RuleError('slot_full', String(left));
-  const needsApproval = db.festivals.find((f) => f.id === b.festivalId)!.needsApproval;
+  if (booking.people > left) throw new RuleError('slot_full', String(left));
+  const needsApproval = db.festivals.find((f) => f.id === booking.festivalId)!.needsApproval;
   const change: Partial<Booking> = {
     slotId: to.id,
     date: to.date,
@@ -242,8 +248,8 @@ export function changeSlot(db: Db, ref: string, slotId: string, now: string, who
 }
 
 export function decideBooking(db: Db, ref: string, approve: boolean, now: string, who: string): Db {
-  const b = bookingOf(db, ref);
-  if (b.status !== 'pending') throw new RuleError('not_active');
+  const booking = bookingOf(db, ref);
+  if (booking.status !== 'pending') throw new RuleError('not_active');
   const status = approve ? 'confirmed' : 'rejected';
   return log(
     { ...db, bookings: patch(db.bookings, (x) => x.ref === ref, { status }) },
@@ -264,11 +270,13 @@ export function checkIn(
   who: string,
   allowRepeat = false,
 ): Db {
-  const b = bookingOf(db, ref);
-  if (b.status === 'checkedin' && !allowRepeat) throw new RuleError('already_in', b.checkedInAt);
-  if (b.status === 'pending') throw new RuleError('not_approved');
-  if (b.status !== 'confirmed' && b.status !== 'checkedin') throw new RuleError('not_active');
-  if (!Number.isInteger(actual) || actual < 1 || actual > b.people)
+  const booking = bookingOf(db, ref);
+  if (booking.status === 'checkedin' && !allowRepeat)
+    throw new RuleError('already_in', booking.checkedInAt);
+  if (booking.status === 'pending') throw new RuleError('not_approved');
+  if (booking.status !== 'confirmed' && booking.status !== 'checkedin')
+    throw new RuleError('not_active');
+  if (!Number.isInteger(actual) || actual < 1 || actual > booking.people)
     throw new RuleError('bad_people');
   return log(
     {
@@ -281,25 +289,26 @@ export function checkIn(
     },
     now,
     who,
-    b.status === 'checkedin' ? 'Repeat check-in allowed' : 'Checked in',
+    booking.status === 'checkedin' ? 'Repeat check-in allowed' : 'Checked in',
     ref,
-    b.checkedInAt ?? '',
-    `${now}, ${actual} of ${b.people}`,
+    booking.checkedInAt ?? '',
+    `${now}, ${actual} of ${booking.people}`,
   );
 }
 
 export function addWalkIns(db: Db, slotId: string, count: number, now: string, who: string): Db {
-  const s = slotOf(db, slotId),
-    next = s.walkIns + count;
-  if (next > s.walkInQuota) throw new RuleError('walkin_full', String(s.walkInQuota - s.walkIns));
+  const slot = slotOf(db, slotId);
+  const next = slot.walkIns + count;
+  if (next > slot.walkInQuota)
+    throw new RuleError('walkin_full', String(slot.walkInQuota - slot.walkIns));
   if (next < 0 || !count) throw new RuleError('bad_people');
   return log(
     { ...db, slots: patch(db.slots, (x) => x.id === slotId, { walkIns: next }) },
     now,
     who,
     'Walk-ins recorded',
-    label(s),
-    s.walkIns,
+    label(slot),
+    slot.walkIns,
     next,
   );
 }
@@ -340,43 +349,48 @@ export function saveSlot(db: Db, slot: Slot, now: string, who: string): Db {
 }
 
 export function setSlotOpen(db: Db, slotId: string, open: boolean, now: string, who: string): Db {
-  const s = slotOf(db, slotId);
+  const slot = slotOf(db, slotId);
   return log(
     { ...db, slots: patch(db.slots, (x) => x.id === slotId, { open }) },
     now,
     who,
     open ? 'Slot reopened' : 'Slot closed',
-    label(s),
-    s.open ? 'open' : 'closed',
+    label(slot),
+    slot.open ? 'open' : 'closed',
     open ? 'open' : 'closed',
   );
 }
 
-export function saveFestival(db: Db, f: Festival, now: string, who: string): Db {
-  if (!f.name.ta.trim() || !f.name.en.trim() || !f.dates.length) throw new RuleError('required');
-  if (new Set(f.dates.map((d) => d.date)).size !== f.dates.length)
+export function saveFestival(db: Db, festival: Festival, now: string, who: string): Db {
+  if (!festival.name.ta.trim() || !festival.name.en.trim() || !festival.dates.length)
+    throw new RuleError('required');
+  if (new Set(festival.dates.map((d) => d.date)).size !== festival.dates.length)
     throw new RuleError('date_exists');
-  const old = db.festivals.find((x) => x.id === f.id);
+  const old = db.festivals.find((x) => x.id === festival.id);
   const lost = old?.dates.find(
     (d) =>
-      !f.dates.some((x) => x.date === d.date) &&
-      db.bookings.some((b) => b.festivalId === f.id && b.date === d.date && isActive(b)),
+      !festival.dates.some((x) => x.date === d.date) &&
+      db.bookings.some((b) => b.festivalId === festival.id && b.date === d.date && isActive(b)),
   );
   if (lost) throw new RuleError('below_booked', lost.date);
-  const dates = [...f.dates].sort((a, b) => a.date.localeCompare(b.date));
-  const next = { ...f, dates },
-    text = (x: Festival) =>
-      `${x.status}, ${x.dates.map((d) => d.date + (d.open ? ' open' : ' closed')).join('; ')}`;
+  const dates = [...festival.dates].sort((a, b) => a.date.localeCompare(b.date));
+  const next = { ...festival, dates };
+  const text = (x: Festival) =>
+    `${x.status}, ${x.dates.map((d) => d.date + (d.open ? ' open' : ' closed')).join('; ')}`;
   return log(
     {
       ...db,
-      festivals: old ? patch(db.festivals, (x) => x.id === f.id, next) : [...db.festivals, next],
-      slots: db.slots.filter((s) => s.festivalId !== f.id || dates.some((d) => d.date === s.date)),
+      festivals: old
+        ? patch(db.festivals, (x) => x.id === festival.id, next)
+        : [...db.festivals, next],
+      slots: db.slots.filter(
+        (s) => s.festivalId !== festival.id || dates.some((d) => d.date === s.date),
+      ),
     },
     now,
     who,
     old ? 'Festival changed' : 'Festival created',
-    f.name.en,
+    festival.name.en,
     old ? text(old) : '',
     text(next),
   );
@@ -457,11 +471,11 @@ export function emergencyStop(
   now: string,
   who: string,
 ): Db {
-  const f = db.festivals.find((x) => x.id === festivalId);
-  if (!f?.dates.some((d) => d.date === date)) throw new RuleError('not_found');
+  const festival = db.festivals.find((x) => x.id === festivalId);
+  if (!festival?.dates.some((d) => d.date === date)) throw new RuleError('not_found');
   if (!message.ta.trim() || !message.en.trim()) throw new RuleError('required');
   const festivals = patch(db.festivals, (x) => x.id === festivalId, {
-    dates: patch(f.dates, (d) => d.date === date, { open: false }),
+    dates: patch(festival.dates, (d) => d.date === date, { open: false }),
   });
   const notice = {
     id: 'n' + now + db.announcements.length,
@@ -475,7 +489,7 @@ export function emergencyStop(
     now,
     who,
     'Emergency stop',
-    `${f.name.en} ${date}`,
+    `${festival.name.en} ${date}`,
     'open',
     'closed',
   );
@@ -495,11 +509,11 @@ export function bookService(
 ): { db: Db; booking: ServiceBooking } {
   const same = db.serviceBookings.find((b) => b.key === input.key);
   if (same) return { db, booking: same };
-  const s = db.services.find((x) => x.id === input.serviceId);
+  const service = db.services.find((x) => x.id === input.serviceId);
   if (
     !db.settings.servicesEnabled ||
-    !s?.enabled ||
-    !s.dates.includes(input.date) ||
+    !service?.enabled ||
+    !service.dates.includes(input.date) ||
     input.date < now.slice(0, 10)
   )
     throw new RuleError('slot_closed');
@@ -507,14 +521,14 @@ export function bookService(
   if (
     db.serviceBookings.some(
       (b) =>
-        b.serviceId === s.id &&
+        b.serviceId === service.id &&
         b.date === input.date &&
         b.mobile === input.mobile &&
         b.status === 'confirmed',
     )
   )
     throw new RuleError('duplicate_mobile');
-  if (serviceLeft(db, s.id, input.date) <= 0) throw new RuleError('slot_full', '0');
+  if (serviceLeft(db, service.id, input.date) <= 0) throw new RuleError('slot_full', '0');
   const booking: ServiceBooking = { ...input, ref, createdAt: now, status: 'confirmed' };
   return {
     db: log(
@@ -524,7 +538,7 @@ export function bookService(
       'Service booked',
       ref,
       '',
-      s.name.en,
+      service.name.en,
     ),
     booking,
   };

@@ -17,13 +17,13 @@ import { ListFilter } from './list-filter';
 export class AdminNotices extends Screen {
   private panel = viewChild.required(Drawer);
   adding = signal(false);
-  ta = signal('');
-  en = signal('');
+  textTa = signal('');
+  textEn = signal('');
   urgent = signal(false);
   open() {
     this.error.set('');
-    this.ta.set('');
-    this.en.set('');
+    this.textTa.set('');
+    this.textEn.set('');
     this.urgent.set(false);
     this.adding.set(true);
     this.panel().open();
@@ -33,18 +33,18 @@ export class AdminNotices extends Screen {
     this.error.set('');
   }
   async add() {
-    const r = await this.act(
+    const added = await this.act(
       () =>
         this.api.saveAnnouncement({
           id: 'n' + crypto.randomUUID().slice(0, 8),
           date: this.api.now().slice(0, 10),
           active: true,
           urgent: this.urgent(),
-          text: { ta: this.ta(), en: this.en() },
+          text: { ta: this.textTa(), en: this.textEn() },
         }),
       this.t('saved'),
     );
-    if (r) this.panel().close();
+    if (added) this.panel().close();
   }
   nameFilter = signal('');
   choiceFilter = signal('');

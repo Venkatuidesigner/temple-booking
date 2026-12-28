@@ -9,12 +9,12 @@ import { Icon } from './icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="btn line" [href]="address()" target="_blank" rel="noopener"
-      ><app-icon name="share" />{{ i.t('whatsapp') }}</a
+      ><app-icon name="share" />{{ i18n.t('whatsapp') }}</a
     >
   `,
 })
 export class WhatsappLink {
-  i = inject(I18n);
+  i18n = inject(I18n);
   lines = input.required<string[]>();
   address = computed(() => 'https://wa.me/?text=' + encodeURIComponent(this.lines().join('\n')));
 }
