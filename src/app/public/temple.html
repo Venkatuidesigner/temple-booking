@@ -8,6 +8,8 @@
   <div class="in split top">
     <article class="prose">
       <div appReveal>
+        <h2 class="title">{{ t('aboutDeity') }}</h2>
+        <p class="historytext">{{ b(db.temple.deity) }}</p>
         <h2 class="title">{{ t('ourTemple') }}</h2>
         <p class="historytext">{{ b(db.temple.history) }}</p>
         <a class="btn line" routerLink="/gallery"

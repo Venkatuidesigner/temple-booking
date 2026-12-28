@@ -20,9 +20,9 @@ const load = (): Db => ({
   announcements: j('announcements'),
   audit: j('audit'),
 });
-const NOW = '2026-12-28T06:40',
-  FREE = 'annual-2027-01-17-14',
-  FULL = 'annual-2027-01-15-06';
+const NOW = '2026-12-18T06:40',
+  FREE = 'vaikunta-2026-12-22-14',
+  FULL = 'vaikunta-2026-12-20-06';
 const input = (o = {}) => ({
   key: 'k1',
   slotId: FREE,
@@ -104,7 +104,7 @@ test('one active booking per mobile and date; allowed again after cancelling', (
 });
 test('booking after the closing time or in a closed slot is refused', () => {
   assert.throws(
-    () => R.createBooking(load(), input(), '2027-01-16T18:00', 'A'),
+    () => R.createBooking(load(), input(), '2026-12-21T18:00', 'A'),
     code('slot_closed'),
   );
   assert.throws(
@@ -118,9 +118,9 @@ test('cancelling returns places, once, and only before the cut-off', () => {
     c = R.cancelBooking(a.db, 'A', NOW, 'Devotee', '', false);
   assert.equal(R.placesLeft(c, slot(c, FREE)), R.placesLeft(db, slot(db, FREE)));
   assert.throws(() => R.cancelBooking(c, 'A', NOW, 'Devotee', '', false), code('not_active'));
-  assert.equal(R.cancelDeadline(db, slot(db, FREE)), '2027-01-17T02:00');
+  assert.equal(R.cancelDeadline(db, slot(db, FREE)), '2026-12-22T02:00');
   assert.throws(
-    () => R.cancelBooking(a.db, 'A', '2027-01-17T02:01', 'Devotee', '', false),
+    () => R.cancelBooking(a.db, 'A', '2026-12-22T02:01', 'Devotee', '', false),
     code('cancel_late'),
   );
 });
@@ -133,7 +133,7 @@ test('second check-in is refused unless authorised', () => {
   );
 });
 test('walk-in quota holds', () => {
-  const id = 'margazhi-2026-12-28-06';
+  const id = 'margazhi-2026-12-18-06';
   assert.equal(slot(R.addWalkIns(load(), id, 14, NOW, 'x'), id).walkIns, 20);
   assert.throws(() => R.addWalkIns(load(), id, 15, NOW, 'x'), code('walkin_full'));
 });
@@ -148,7 +148,7 @@ test('capacity cannot go below what is booked, slots cannot overlap', () => {
 });
 test('approval festivals hold places while pending; rejection returns them', () => {
   const db = load(),
-    id = 'thai-friday-2027-01-29-16',
+    id = 'lamp-2027-01-29-16',
     a = R.createBooking(db, input({ slotId: id }), NOW, 'A');
   assert.equal(a.booking.status, 'pending');
   assert.throws(() => R.checkIn(a.db, 'A', 1, NOW, 'x'), code('not_approved'));
@@ -158,7 +158,7 @@ test('approval festivals hold places while pending; rejection returns them', () 
   );
 });
 test('emergency stop closes the date and publishes a notice', () => {
-  const db = R.emergencyStop(load(), 'annual', '2027-01-17', { ta: 'அ', en: 'a' }, NOW, 'x');
+  const db = R.emergencyStop(load(), 'vaikunta', '2026-12-22', { ta: 'அ', en: 'a' }, NOW, 'x');
   assert.equal(R.slotState(db, slot(db, FREE), NOW), 'notopen');
   assert.ok(db.announcements[0].urgent);
 });
@@ -169,8 +169,8 @@ test('service capacity holds', () => {
       db,
       {
         key: 's' + i,
-        serviceId: 'abhishekam',
-        date: '2027-01-15',
+        serviceId: 'thirumanjanam',
+        date: '2026-12-20',
         name: 'Test',
         mobile: String(7000000000 + i),
       },
@@ -183,8 +183,8 @@ test('service capacity holds', () => {
         db,
         {
           key: 'z',
-          serviceId: 'abhishekam',
-          date: '2027-01-15',
+          serviceId: 'thirumanjanam',
+          date: '2026-12-20',
           name: 'Test',
           mobile: '7999999999',
         },
@@ -282,7 +282,7 @@ test('changing the time keeps the number and moves the places', () => {
   assert.equal(R.bookedCount(next, other.id), R.bookedCount(db, other.id) + booking.people);
   assert.throws(() => move(FREE), code('same_slot'));
   assert.throws(() => move(FULL), code('slot_full'));
-  assert.throws(() => move(other.id, db, '2027-01-17T13:59'), code('cancel_late'));
+  assert.throws(() => move(other.id, db, '2026-12-22T13:59'), code('cancel_late'));
   const gone = R.cancelBooking(db, 'OAT-T1', NOW, 'Devotee', '', false);
   assert.throws(() => move(other.id, gone), code('not_active'));
 });
@@ -290,7 +290,7 @@ test('changing the time waits for approval again, and allows one booking a day',
   const code = (c: string) => (e: unknown) => (e as R.RuleError).code === c;
   const start = load();
   const [first, second] = start.slots.filter(
-    (s) => s.festivalId === 'annual' && s.date === '2027-01-17' && s.id !== FREE,
+    (s) => s.festivalId === 'vaikunta' && s.date === '2026-12-22' && s.id !== FREE,
   );
   const { db } = R.createBooking(start, input(), NOW, 'OAT-T1');
   const strict = {
@@ -317,6 +317,7 @@ test('temple details: complete, with a real phone number, link and hours', () =>
   assert.throws(() => save({ phone: '12' }), code('bad_phone'));
   assert.throws(() => save({ mapUrl: 'javascript:alert(1)' }), code('bad_link'));
   assert.throws(() => save({ name: { ta: '', en: 'x' } }), code('required'));
+  assert.throws(() => save({ deity: { ta: 'அ', en: '' } }), code('required'));
   assert.throws(() => save({ hours: [] }), code('required'));
   assert.throws(() => save({ hours: [{ ...morning, to: '05:00' }] }), code('bad_time'));
 });

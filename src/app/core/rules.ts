@@ -384,8 +384,8 @@ export function saveFestival(db: Db, f: Festival, now: string, who: string): Db 
 
 export function saveTemple(db: Db, temple: Temple, now: string, who: string): Db {
   const filled = (text: { ta: string; en: string }) => !!text.ta.trim() && !!text.en.trim();
-  const { name, place, address, history, hours } = temple;
-  if (![name, place, address, history, ...hours.map((h) => h.label)].every(filled))
+  const { name, place, address, deity, history, hours } = temple;
+  if (![name, place, address, deity, history, ...hours.map((h) => h.label)].every(filled))
     throw new RuleError('required');
   if (!hours.length || hours.some((h) => !h.from || !h.to)) throw new RuleError('required');
   if (hours.some((h) => h.to <= h.from)) throw new RuleError('bad_time');

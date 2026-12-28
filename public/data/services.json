@@ -1,5 +1,5 @@
 [
-  {"id":"archana","enabled":true,"name":{"ta":"அர்ச்சனை","en":"Archana"},"desc":{"ta":"உங்கள் குடும்பத்தின் பெயரில் அர்ச்சனை.","en":"Archana in your family’s name."},"contribution":20,"capacity":50,"dates":["2027-01-15","2027-01-16","2027-01-17"]},
-  {"id":"abhishekam","enabled":true,"name":{"ta":"அபிஷேகம்","en":"Abhishekam"},"desc":{"ta":"கோயில் நிர்வாகம் குறிப்பிடும் நேரத்தில் நடைபெறும்.","en":"Held at the time given by temple management."},"contribution":500,"capacity":5,"dates":["2027-01-15","2027-01-17"]},
+  {"id":"archana","enabled":true,"name":{"ta":"அர்ச்சனை","en":"Archana"},"desc":{"ta":"உங்கள் குடும்பத்தின் பெயரில் அர்ச்சனை.","en":"Archana in your family’s name."},"contribution":20,"capacity":50,"dates":["2026-12-20","2026-12-21","2026-12-22"]},
+  {"id":"thirumanjanam","enabled":true,"name":{"ta":"திருமஞ்சனம்","en":"Thirumanjanam"},"desc":{"ta":"கோயில் நிர்வாகம் குறிப்பிடும் நேரத்தில் நடைபெறும்.","en":"Held at the time given by temple management."},"contribution":500,"capacity":5,"dates":["2026-12-20","2026-12-22"]},
   {"id":"special","enabled":false,"name":{"ta":"சிறப்பு பூஜை","en":"Special pooja"},"desc":{"ta":"விவரங்கள் கோயில் அலுவலகத்தில்.","en":"Details at the temple office."},"contribution":0,"capacity":10,"dates":["2027-01-29"]}
 ]

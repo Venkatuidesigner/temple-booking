@@ -165,6 +165,33 @@
     </button>
   </section>
   <section class="card card-body gap-3">
+    <h2>{{ t('aboutDeity') }}</h2>
+    <div class="row g-3">
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('deityTa')"
+        inputId="deityTa"
+        required
+        name="deityTa"
+        lang="ta"
+        rows="4"
+        [placeholder]="t('ph_deity')"
+        [(ngModel)]="temple.deity.ta"
+      />
+      <app-text-field
+        class="col-12 col-sm-6"
+        [label]="t('deityEn')"
+        inputId="deityEn"
+        required
+        name="deityEn"
+        lang="en"
+        rows="4"
+        [placeholder]="t('ph_deity')"
+        [(ngModel)]="temple.deity.en"
+      />
+    </div>
+  </section>
+  <section class="card card-body gap-3">
     <h2>{{ t('history') }}</h2>
     <div class="row g-3">
       <app-text-field

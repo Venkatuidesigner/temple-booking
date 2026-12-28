@@ -31,7 +31,9 @@ const FILES = [
   'announcements',
   'audit',
 ] as const;
-const KEY = 'temple-demo-v2';
+const KEY = 'temple-demo-v3';
+/** Kept the older sample festivals and dates. */
+const OLD_KEY = 'temple-demo-v2';
 /** Space kept free for bookings when a picture is stored. */
 const SPARE = 300_000;
 /** Demo sign-in only. A real server keeps password hashes and never sends them to the browser. */
@@ -84,6 +86,34 @@ export class DummyTempleApi extends TempleApi {
       /* no saved copy: use the files */
     }
     await this.loadFiles();
+    this.keepOldWork();
+  }
+  /** New sample festivals arrive, but people, roles and pictures added earlier stay. */
+  private keepOldWork() {
+    try {
+      const old = JSON.parse(localStorage.getItem(OLD_KEY) ?? 'null') as Db | null;
+      const db = this.state();
+      if (!old || !db) return;
+      const next: Db = {
+        ...db,
+        users: old.users.every((user) => user.username) ? old.users : db.users,
+        roles: old.roles ?? [],
+        pictures: old.pictures ?? db.pictures,
+        temple: old.templeEdited ? { ...db.temple, ...old.temple } : db.temple,
+        templeEdited: old.templeEdited,
+      };
+      // Pictures can be large, so the old copy goes first and returns if the new one does not fit.
+      const oldText = localStorage.getItem(OLD_KEY)!;
+      localStorage.removeItem(OLD_KEY);
+      try {
+        localStorage.setItem(KEY, JSON.stringify(next));
+      } catch {
+        localStorage.setItem(OLD_KEY, oldText);
+      }
+      this.state.set(next);
+    } catch {
+      /* unreadable old copy: use the samples */
+    }
   }
   private async loadFiles() {
     try {

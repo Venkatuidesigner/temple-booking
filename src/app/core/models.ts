@@ -27,6 +27,8 @@ export type BookingStatus = 'pending' | 'confirmed' | 'checkedin' | 'cancelled' 
 export interface Temple {
   name: Bi;
   place: Bi;
+  /** A few lines about the deity. */
+  deity: Bi;
   history: Bi;
   address: Bi;
   phone: string;

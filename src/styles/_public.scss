@@ -2130,6 +2130,9 @@ html:lang(ta) .public .foot h2 {
 .historytext {
   white-space: pre-line;
 }
+.historytext + .title {
+  margin-top: 44px;
+}
 
 /* Help and privacy pages */
 .textpage {
