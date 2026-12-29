@@ -3,7 +3,7 @@
   display: block;
   font-size: 19px;
   min-height: 100vh;
-  background: light-dark(#f7f5ef, #10142a);
+  background: var(--bg);
 }
 .gate app-icon {
   vertical-align: -0.22em;
@@ -15,8 +15,8 @@
   display: flex;
   gap: 8px 10px;
   align-items: center;
-  background: var(--indigo);
-  color: #f7f5ef;
+  background: var(--maroon);
+  color: var(--ivory);
   padding: 10px 14px;
   border-bottom: 2px solid var(--gold);
 }
@@ -126,7 +126,7 @@
   opacity: 0.8;
 }
 .tabs input:checked + span {
-  background: var(--indigo);
+  background: var(--maroon);
   border-color: var(--gold);
   color: #fff;
   translate: 0 -3px;
@@ -320,7 +320,7 @@
   --icon: 32px;
 }
 .gate .bad {
-  background: #9b1c1c;
+  background: var(--alarm);
   color: #fff;
   animation: shake 0.45s;
 }
@@ -354,11 +354,11 @@
   animation: pop 0.35s var(--spring);
 }
 .card.warn {
-  background: linear-gradient(160deg, #ecd08f, #c5a568) !important;
-  color: #171c35 !important;
+  background: linear-gradient(160deg, #f3d585, #d4a034) !important;
+  color: var(--maroon) !important;
 }
 .card.no {
-  background: linear-gradient(160deg, #9a3a34, #6a211d) !important;
+  background: linear-gradient(160deg, #a8352b, #6e1a16) !important;
 }
 .card .mark {
   display: grid;
@@ -389,7 +389,7 @@
 }
 .card .help {
   background: #fff;
-  color: #252638;
+  color: #37201a;
   font-weight: 700;
   border-radius: var(--r-pill);
   padding: 6px 18px;

@@ -3,7 +3,7 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 8/5;
-  background: #252d4a;
+  background: var(--maroon-light);
 }
 img {
   display: block;
@@ -18,6 +18,6 @@ small {
   bottom: 0;
   padding: 1px 8px;
   font: 11px/1.6 var(--sans);
-  color: #f7f5ef;
-  background: rgb(23 28 53/0.66);
+  color: var(--ivory);
+  background: rgb(62 16 20 / 0.72);
 }

@@ -2,38 +2,42 @@
   <p class="alert" role="alert"><app-icon name="alert" />{{ localText(notice.text) }}</p>
 }
 <section class="hero" #banner>
-  <div class="backdrop" aria-hidden="true">
-    <img src="images/hero.jpg" alt="" fetchpriority="high" />
-  </div>
-  <div class="glow" aria-hidden="true"></div>
-  <svg class="ornament" viewBox="0 0 400 640" aria-hidden="true">
-    <path d="M20 640V250C20 120 100 20 200 20s180 100 180 230v390" />
-    <path d="M46 640V256C46 140 114 50 200 50s154 90 154 206v384" />
-    <circle cx="200" cy="20" r="6" />
-  </svg>
-  <div class="in words">
-    <p class="eyebrow"><i></i>{{ localText(db.temple.place) }}</p>
-    <h1>{{ localText(db.temple.name) }}</h1>
-    <p class="second" [attr.lang]="i18n.lang() === 'ta' ? 'en' : 'ta'">
-      {{ db.temple.name[i18n.lang() === 'ta' ? 'en' : 'ta'] }}
-    </p>
-    <p class="lead">{{ t('devotion') }}</p>
-    <div class="row">
-      <a class="btn big gold" routerLink="/book">{{ t('bookVisit') }}<app-icon name="arrow" /></a>
-      <a class="btn big ghost" routerLink="/temple">{{ t('explore') }}</a>
-      <a class="textlink" routerLink="/my-booking"
-        ><app-icon name="ticket" />{{ t('checkBooking') }}</a
-      >
+  <div class="in">
+    <div class="words">
+      <p class="eyebrow"><i></i>{{ localText(db.temple.place) }}</p>
+      <h1>{{ localText(db.temple.name) }}</h1>
+      <p class="second" [attr.lang]="i18n.lang() === 'ta' ? 'en' : 'ta'">
+        {{ db.temple.name[i18n.lang() === 'ta' ? 'en' : 'ta'] }}
+      </p>
+      <div class="divider" aria-hidden="true"></div>
+      <p class="lead">{{ t('devotion') }}</p>
+      <div class="row">
+        <a class="btn big gold" routerLink="/book">{{ t('bookVisit') }}<app-icon name="arrow" /></a>
+        <a class="btn big line" routerLink="/temple">{{ t('explore') }}</a>
+        <a class="textlink" routerLink="/my-booking"
+          ><app-icon name="ticket" />{{ t('checkBooking') }}</a
+        >
+      </div>
+    </div>
+    <div class="shrine">
+      <div class="rosette" aria-hidden="true"></div>
+      <div class="photo arched"><img src="images/night.jpg" alt="" fetchpriority="high" /></div>
+      <svg viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true">
+        <path [attr.d]="arch" />
+        <path class="light" [attr.d]="arch" pathLength="100" />
+      </svg>
+      <div class="pillar start" aria-hidden="true"></div>
+      <div class="pillar end" aria-hidden="true"></div>
+      @if (next(); as festival) {
+        <a class="soon" [routerLink]="['/festivals', festival.id]"
+          ><span>{{ t('nextFest') }}</span
+          ><b>{{ localText(festival.name) }}</b
+          ><em>{{ countdown() }}</em
+          ><app-icon name="arrow"
+        /></a>
+      }
     </div>
   </div>
-  @if (next(); as festival) {
-    <a class="soon" [routerLink]="['/festivals', festival.id]"
-      ><span>{{ t('nextFest') }}</span
-      ><b>{{ localText(festival.name) }}</b
-      ><em>{{ countdown() }}</em
-      ><app-icon name="arrow"
-    /></a>
-  }
   <a class="scrollcue" href="#next" (click)="$event.preventDefault(); scrollOn()"
     ><span>{{ t('scroll') }}</span
     ><i></i

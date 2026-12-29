@@ -1,16 +1,12 @@
-// Tamil: Hind Madurai for text, Noto Serif Tamil for headings.
-// English: Inter for text, Manrope for headings.
-@import '@fontsource/hind-madurai/tamil-400.css';
-@import '@fontsource/hind-madurai/tamil-500.css';
-@import '@fontsource/hind-madurai/tamil-600.css';
-@import '@fontsource/hind-madurai/tamil-700.css';
-@import '@fontsource/hind-madurai/latin-400.css';
-@import '@fontsource/noto-serif-tamil/tamil-500.css';
-@import '@fontsource/noto-serif-tamil/tamil-600.css';
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-500.css';
-@import '@fontsource/inter/latin-600.css';
-@import '@fontsource/inter/latin-700.css';
-@import '@fontsource/manrope/latin-500.css';
-@import '@fontsource/manrope/latin-600.css';
-@import '@fontsource/manrope/latin-700.css';
+// Both families hold Tamil and English drawn to match, so mixed lines look even.
+// Tiro Tamil, a book serif, for headings. Anek Tamil for everything else.
+@import '@fontsource/tiro-tamil/tamil-400.css';
+@import '@fontsource/tiro-tamil/latin-400.css';
+@import '@fontsource/anek-tamil/tamil-400.css';
+@import '@fontsource/anek-tamil/tamil-500.css';
+@import '@fontsource/anek-tamil/tamil-600.css';
+@import '@fontsource/anek-tamil/tamil-700.css';
+@import '@fontsource/anek-tamil/latin-400.css';
+@import '@fontsource/anek-tamil/latin-500.css';
+@import '@fontsource/anek-tamil/latin-600.css';
+@import '@fontsource/anek-tamil/latin-700.css';

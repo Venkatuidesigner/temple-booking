@@ -27,48 +27,16 @@
 <dl class="kpis row g-3">
   @for (kpi of kpis(); track kpi.label) {
     <div class="col-6 col-xl-3">
-      <div class="card card-body h-100 position-relative">
-        <dt class="small text-body-secondary pe-4">{{ t(kpi.label) }}</dt>
-        <dd class="fs-3 fw-semibold mb-0" [appCount]="kpi.count"></dd>
-        <app-icon [name]="kpiIcon[kpi.label]" />
+      <div class="card card-body h-100 {{ kpi.label }}">
+        <span class="tile"><app-icon [name]="kpiIcon[kpi.label]" /></span>
+        <dt>{{ t(kpi.label) }}</dt>
+        <dd [appCount]="kpi.count"></dd>
       </div>
     </div>
   }
 </dl>
-<section class="card card-body attn gap-2" [class.calm]="!pending() && !nearlyFull().length">
-  <h2><app-icon name="bell" />{{ t('attention') }}</h2>
-  <ul>
-    @if (pending()) {
-      <li>
-        <a routerLink="/admin/bookings" [queryParams]="{ status: 'pending' }"
-          >{{ t('pendingN', pending()) }}<app-icon name="arrow"
-        /></a>
-      </li>
-    }
-    @for (slot of nearlyFull(); track slot.id) {
-      <li>
-        <a routerLink="/admin/slots" [queryParams]="{ festival: slot.festivalId, date: slot.date }"
-          >{{
-            t(
-              'nearlyN',
-              festivalName(slot.festivalId) +
-                ', ' +
-                i18n.shortDate(slot.date) +
-                ', ' +
-                i18n.time(slot.start),
-              slot.pct
-            )
-          }}<app-icon name="arrow"
-        /></a>
-      </li>
-    }
-    @if (!pending() && !nearlyFull().length) {
-      <li>{{ t('nothing') }}</li>
-    }
-  </ul>
-</section>
 <div class="row g-3">
-  <div class="col-12">
+  <div class="col-12 col-xl-8">
     <section class="card card-body h-100 gap-2">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
@@ -101,7 +69,46 @@
       </div>
     </section>
   </div>
-  <div class="col-12">
+  <div class="col-12 col-xl-4">
+    <section
+      class="card card-body attn h-100 gap-2"
+      [class.calm]="!pending() && !nearlyFull().length"
+    >
+      <h2><app-icon name="bell" />{{ t('attention') }}</h2>
+      <ul>
+        @if (pending()) {
+          <li>
+            <a routerLink="/admin/bookings" [queryParams]="{ status: 'pending' }"
+              >{{ t('pendingN', pending()) }}<app-icon name="arrow"
+            /></a>
+          </li>
+        }
+        @for (slot of nearlyFull(); track slot.id) {
+          <li>
+            <a
+              routerLink="/admin/slots"
+              [queryParams]="{ festival: slot.festivalId, date: slot.date }"
+              >{{
+                t(
+                  'nearlyN',
+                  festivalName(slot.festivalId) +
+                    ', ' +
+                    i18n.shortDate(slot.date) +
+                    ', ' +
+                    i18n.time(slot.start),
+                  slot.pct
+                )
+              }}<app-icon name="arrow"
+            /></a>
+          </li>
+        }
+        @if (!pending() && !nearlyFull().length) {
+          <li>{{ t('nothing') }}</li>
+        }
+      </ul>
+    </section>
+  </div>
+  <div class="col-12 col-xl-8">
     <section class="card card-body h-100 gap-2">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
@@ -125,14 +132,14 @@
       <div class="cols" [class.dense]="range() > 14">
         @for (day of daily(); track day.date) {
           <div tabindex="0" [attr.data-tip]="i18n.shortDate(day.date) + ': ' + day.count">
-            <b>{{ day.count || '' }}</b><i [style.height.%]="day.height"></i
+            <b>{{ day.count || '' }}</b><i [style.--share]="day.height / 100"></i
             ><span>{{ i18n.day(day.date) }}</span>
           </div>
         }
       </div>
     </section>
   </div>
-  <div class="col-12 col-lg-6">
+  <div class="col-12 col-xl-4">
     <section class="card card-body h-100 gap-2">
       <h2>{{ t('c_status') }}</h2>
       <div class="donutwrap">
@@ -155,7 +162,20 @@
       </div>
     </section>
   </div>
-  <div class="col-12 col-lg-6">
+  <div class="col-12 col-lg-6 col-xl-8">
+    <section class="card card-body h-100 gap-2">
+      <h2>{{ t('c_fest') }}</h2>
+      @for (festival of byFestival(); track festival.id) {
+        <div class="hbar" tabindex="0" [attr.data-tip]="festival.name + ': ' + festival.people">
+          <span>{{ festival.name }}</span><i><i [style.width.%]="festival.width"></i></i
+          ><b>{{ festival.people.toLocaleString('en-IN') }}</b>
+        </div>
+      } @empty {
+        <p class="small text-body-secondary mb-0">{{ t('noData') }}</p>
+      }
+    </section>
+  </div>
+  <div class="col-12 col-lg-6 col-xl-4">
     <section class="card card-body h-100 gap-2">
       <h2>{{ t('arrivalRate') }}</h2>
       <div class="donutwrap">
@@ -175,20 +195,7 @@
       <p class="text-body-secondary text-center mb-0">{{ t('c_att') }}</p>
     </section>
   </div>
-  <div class="col-12 col-lg-6">
-    <section class="card card-body h-100 gap-2">
-      <h2>{{ t('c_fest') }}</h2>
-      @for (festival of byFestival(); track festival.id) {
-        <div class="hbar" tabindex="0" [attr.data-tip]="festival.name + ': ' + festival.people">
-          <span>{{ festival.name }}</span><i><i [style.width.%]="festival.width"></i></i
-          ><b>{{ festival.people.toLocaleString('en-IN') }}</b>
-        </div>
-      } @empty {
-        <p class="small text-body-secondary mb-0">{{ t('noData') }}</p>
-      }
-    </section>
-  </div>
-  <div class="col-12 col-lg-6">
+  <div class="col-12 col-xl-6">
     <section class="card card-body h-100 gap-2">
       <h2>{{ t('c_slot') }}</h2>
       @for (row of bySlot(); track row.start) {
@@ -206,7 +213,7 @@
       }
     </section>
   </div>
-  <div class="col-12">
+  <div class="col-12 col-xl-6">
     <section class="card card-body h-100 gap-2">
       <h2>{{ t('c_att') }}</h2>
       <p class="legend">

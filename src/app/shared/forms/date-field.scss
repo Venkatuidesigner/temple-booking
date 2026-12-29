@@ -30,9 +30,9 @@ header strong {
   }
 
   &[aria-pressed='true'] {
-    background: var(--indigo);
+    background: var(--maroon);
     border-color: var(--gold);
-    color: #f7f5ef;
+    color: var(--ivory);
     font-weight: 700;
   }
 }

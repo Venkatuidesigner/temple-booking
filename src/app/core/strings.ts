@@ -255,6 +255,9 @@ export const STRINGS = {
   nextDev: ['Next devotee', 'அடுத்த பக்தர்'],
   noSlots: ['No slots today', 'இன்று நேரப் பிரிவுகள் இல்லை'],
   // admin
+  navFestival: ['Festival work', 'திருவிழா பணிகள்'],
+  navWebsite: ['Website', 'இணையதளம்'],
+  navSystem: ['System', 'அமைப்பு'],
   dashboard: ['Dashboard', 'முகப்புப் பலகை'],
   slots: ['Slots', 'நேரப் பிரிவுகள்'],
   bookings: ['Bookings', 'முன்பதிவுகள்'],

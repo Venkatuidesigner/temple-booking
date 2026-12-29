@@ -2,11 +2,12 @@
 // Only the parts the admin screens use are included. Component and utility classes are
 // nested under .admin; reboot and typography are left out because base.scss covers them.
 
-$primary: #252d4a;
-$secondary: #62637a;
+// Bootstrap mixes shades from these, so they must be plain colours. They match styles/_tokens.scss.
+$primary: #74252a;
+$secondary: #735a4b;
 $success: #1f6b4a;
-$warning: #c5a568;
-$danger: #8c2f2a;
+$warning: #d4a034;
+$danger: #a3241c;
 $border-radius: 0.375rem;
 $enable-smooth-scroll: false;
 

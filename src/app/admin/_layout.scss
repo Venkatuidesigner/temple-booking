@@ -1,12 +1,16 @@
-/* Design system 2: administration. A working tool: flat surfaces, fine borders, no temple decoration. */
+/* Design system 2: administration. A working tool in the temple's colours: ivory, gold and maroon,
+   clear surfaces and one quiet kolam in the sidebar. */
 .admin {
-  --side: 250px;
+  --side: 256px;
+  /* Small headings and figures read best in the plain font. The page title keeps the temple's serif. */
+  --display: var(--sans);
+  --r-md: 12px;
   display: grid;
   grid-template-columns: var(--side) minmax(0, 1fr);
   min-height: 100vh;
   font-size: 14.5px;
   line-height: 1.6;
-  background: light-dark(#f7f5ef, #10142a);
+  background: var(--bg);
   transition: grid-template-columns var(--t) var(--ease);
 }
 .admin.narrow-side {
@@ -21,9 +25,9 @@
   top: 0;
   height: 100vh;
   overflow: hidden auto;
-  background: var(--indigo);
-  color: #f7f5ef;
-  padding: 14px 12px;
+  background: url('../../styles/ornaments/kolam.svg'), var(--maroon-fill);
+  color: var(--ivory);
+  padding: 16px 12px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -35,7 +39,15 @@
   gap: 12px;
   align-items: center;
   padding: 4px 6px 14px;
-  border-bottom: 1px solid rgb(247 245 239/0.1);
+  border-bottom: 1px solid rgb(212 160 52 / 0.35);
+}
+.admin .group {
+  margin: 14px 0 4px;
+  padding-inline: 15px;
+  color: var(--gold-soft);
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
 }
 .admin .who app-brand {
   color: var(--gold);
@@ -46,7 +58,9 @@
 }
 .who strong {
   display: block;
-  font: 600 13.5px/1.5 var(--display);
+  font:
+    400 16px/1.4 'Tiro Tamil',
+    var(--sans);
 }
 .who span {
   display: block;
@@ -59,7 +73,7 @@
 }
 .foot2 {
   margin-top: auto;
-  border-top: 1px solid rgb(247 245 239/0.1);
+  border-top: 1px solid rgb(212 160 52 / 0.35);
   padding-top: 10px;
   display: grid;
   gap: 2px;
@@ -74,7 +88,7 @@
   display: none;
 }
 @media (min-width: 901px) {
-  .narrow-side aside span,
+  .narrow-side aside :is(span, .group),
   .narrow-side .who p {
     display: none;
   }
@@ -89,7 +103,7 @@
   gap: 2px;
   margin-left: 22px;
   padding-left: 8px;
-  border-left: 1px solid rgb(247 245 239/0.16);
+  border-left: 1px solid rgb(255 248 230 / 0.16);
 }
 .admin aside .current {
   color: #fff;
@@ -119,9 +133,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 64px;
+  min-height: 68px;
   padding: 10px clamp(14px, 2.4vw, 32px);
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 .crumbs {
@@ -155,7 +170,7 @@
   height: 19px;
   padding: 0 5px;
   border-radius: var(--r-pill);
-  background: #8c2f2a;
+  background: var(--alarm);
   color: #fff;
   font-size: 11px;
   line-height: 19px;
@@ -188,46 +203,75 @@
   width: 100%;
 }
 .admin main h1 {
-  font-size: 23px;
+  font-family: 'Tiro Tamil', var(--sans);
+  font-size: 28px;
 }
 .admin h2 {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 600;
   letter-spacing: 0;
 }
 .admin h3 {
   font-size: 14.5px;
+  font-weight: 600;
   letter-spacing: 0;
 }
 html:lang(ta) .admin h1 {
-  font-size: 21px;
+  font-size: 26px;
 }
 .admin main > * + *,
 .admin main > :not(router-outlet) > * + * {
   margin-top: 16px;
 }
 /* Figures */
-.kpis {
+.kpis .card {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 0 14px;
+  align-content: center;
+  align-items: center;
+  transition:
+    box-shadow var(--t),
+    border-color var(--t);
+}
+.kpis .card:has(.tile) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.kpis .card:hover {
+  border-color: var(--gold);
+  box-shadow: var(--sh-2);
+}
+.kpis .tile {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--waitbg);
+  color: var(--accent);
+  --icon: 22px;
+}
+.kpis :is(.k_book, .k_dev) .tile {
+  background: color-mix(in srgb, var(--s1) 13%, var(--card));
+  color: var(--s1);
+}
+.kpis .k_in .tile {
+  background: var(--okbg);
+  color: var(--ok);
+}
+.kpis .k_canc .tile {
+  background: var(--nobg);
+  color: var(--no);
 }
 .kpis dt {
   color: var(--soft);
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.5;
-  padding-right: 28px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 .kpis dd {
-  font: 600 27px/1.3 var(--display);
-  font-variant-numeric: tabular-nums;
-}
-.kpis app-icon {
-  position: absolute;
-  right: 15px;
-  top: 15px;
-  --icon: 18px;
-  color: var(--accent);
+  font: 600 28px/1.25 var(--display);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .attn {
   border-left: 2px solid var(--gold);
@@ -245,12 +289,15 @@ html:lang(ta) .admin h1 {
   width: 100%;
   height: 190px;
   overflow: visible;
-  background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 47px);
+  background: repeating-linear-gradient(
+    color-mix(in srgb, var(--line) 70%, transparent) 0 1px,
+    transparent 1px 47px
+  );
 }
 .trend .line {
   fill: none;
   stroke: var(--s2);
-  stroke-width: 2;
+  stroke-width: 2.5;
   vector-effect: non-scaling-stroke;
   animation: fade 1s var(--ease);
 }
@@ -270,6 +317,11 @@ html:lang(ta) .admin h1 {
   height: 200px;
   align-items: stretch;
 }
+@media (min-width: 1200px) {
+  .cols {
+    height: 300px;
+  }
+}
 .cols div {
   flex: 1;
   display: flex;
@@ -282,11 +334,11 @@ html:lang(ta) .admin h1 {
 .cols i {
   display: block;
   width: 100%;
+  height: calc(var(--share) * (100% - 48px)); /* 48px for the number above and the day below */
   max-width: 34px;
   margin-inline: auto;
-  background: var(--s1);
-  border-radius: 3px 3px 0 0;
-  max-height: 148px;
+  background: linear-gradient(var(--s1), color-mix(in srgb, var(--s1) 72%, var(--card)));
+  border-radius: 6px 6px 0 0;
   min-height: 2px;
 }
 .cols div:hover i {
@@ -390,11 +442,11 @@ html:lang(ta) .admin h1 {
   display: block;
   height: 10px;
   background: var(--s1);
-  border-radius: 2px;
+  border-radius: 5px;
 }
 .hbar .track {
   background: color-mix(in srgb, var(--s1) 12%, transparent);
-  border-radius: 2px;
+  border-radius: 5px;
 }
 .hbar b {
   text-align: right;
@@ -605,7 +657,7 @@ legend {
   display: none;
 }
 .arts input:checked + span {
-  border-color: var(--indigo);
+  border-color: var(--maroon);
   box-shadow: 0 0 0 2px var(--gold);
 }
 .arts input:focus-visible + span {
@@ -709,7 +761,7 @@ legend {
   color: var(--soft);
 }
 .noticelist .urgent {
-  border-left: 3px solid #8c2f2a;
+  border-left: 3px solid var(--alarm);
 }
 .noticelist .hidden p,
 .noticelist .hidden .bubble {
@@ -770,7 +822,7 @@ legend {
     inset: 0;
     z-index: 20;
     border: 0;
-    background: rgb(14 17 36/0.55);
+    background: rgb(45 12 14 / 0.55);
     animation: fade var(--t);
   }
   .crumbs a,
@@ -831,6 +883,14 @@ legend {
   }
 }
 @media (max-width: 560px) {
+  .kpis .card:has(.tile) {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .kpis .tile {
+    grid-row: auto;
+    margin-bottom: 8px;
+  }
   .hbar {
     grid-template-columns: minmax(0, 1fr) auto;
   }

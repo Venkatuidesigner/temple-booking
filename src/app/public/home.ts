@@ -22,7 +22,10 @@ import { PHOTOS } from '../shared/photos';
   templateUrl: './home.html',
 })
 export class Home extends Screen {
-  readonly hero = PHOTOS.hero;
+  readonly hero = PHOTOS.night;
+  /** The outline of styles/ornaments/arch.svg, which cuts the photograph. */
+  readonly arch =
+    'M0 500V206A56 56 0 0 1 26 118A58 58 0 0 1 86 58A52 52 0 0 1 152 28C172 26 188 18 200 0C212 18 228 26 248 28A52 52 0 0 1 314 58A58 58 0 0 1 374 118A56 56 0 0 1 400 206V500Z';
   private banner = viewChild<ElementRef<HTMLElement>>('banner');
   /** The first few pictures of the photo gallery. */
   photos = computed(() => this.db.pictures.filter((picture) => picture.gallery).slice(0, 4));

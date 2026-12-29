@@ -92,7 +92,12 @@ export class DataGrid<T> {
     foregroundColor: 'var(--ink)',
     borderColor: 'var(--line)',
     headerBackgroundColor: 'var(--tint)',
-    headerTextColor: 'var(--soft)',
+    headerTextColor: 'var(--ink)',
+    headerFontWeight: 600,
+    headerFontSize: 13,
+    cellHorizontalPadding: 12,
+    rowHoverColor: 'color-mix(in srgb, var(--gold) 9%, transparent)',
+    rowHeight: 48,
     accentColor: 'var(--accent)',
     fontFamily: 'var(--sans)',
     fontSize: 14,
@@ -105,6 +110,9 @@ export class DataGrid<T> {
     resizable: true,
     flex: 1,
     minWidth: 90,
+    // Long Tamil headings take a second line instead of being cut.
+    wrapHeaderText: true,
+    autoHeaderHeight: true,
   };
   readonly getRowId = (params: { data: T }) => this.rowKey()(params.data);
 

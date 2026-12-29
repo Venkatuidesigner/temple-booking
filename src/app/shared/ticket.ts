@@ -59,8 +59,8 @@ export class Ticket extends Screen {
     canvas.width = width;
     canvas.height = height;
     const drawing = canvas.getContext('2d')!;
-    const sans = '"Inter","Hind Madurai",sans-serif';
-    const serif = '"Manrope","Noto Serif Tamil",serif';
+    const sans = '"Anek Tamil",sans-serif';
+    const serif = '"Tiro Tamil",serif';
     const text = (words: string, y: number, font: string, size: number, color: string) => {
       do {
         drawing.font = `${font.startsWith('700') ? '700 ' : ''}${size}px ${font.replace('700 ', '')}`;
@@ -72,12 +72,12 @@ export class Ticket extends Screen {
     };
     drawing.fillStyle = '#fff';
     drawing.fillRect(0, 0, width, height);
-    drawing.fillStyle = '#171c35';
+    drawing.fillStyle = '#4a1418';
     drawing.fillRect(0, 0, width, 140);
-    drawing.fillStyle = '#c5a568';
+    drawing.fillStyle = '#d4a034';
     drawing.fillRect(0, 140, width, 4);
-    text(this.localText(this.db.temple.name), 72, serif, 36, '#f7f5ef');
-    text(this.localText(this.db.temple.place), 114, sans, 24, '#e2cd9c');
+    text(this.localText(this.db.temple.name), 72, serif, 36, '#fff8e6');
+    text(this.localText(this.db.temple.place), 114, sans, 24, '#f0d48c');
     const cells = qrCells(this.ref());
     const cellSize = Math.floor(400 / cells.length);
     const left = (width - cellSize * cells.length) / 2;
@@ -89,10 +89,10 @@ export class Ticket extends Screen {
       ),
     );
     text(this.ref(), 665, '700 ' + sans, 56, '#000');
-    this.lines().forEach((line, k) => text(line, 735 + k * 52, sans, 32, '#252638'));
-    drawing.fillStyle = '#171c35';
+    this.lines().forEach((line, k) => text(line, 735 + k * 52, sans, 32, '#37201a'));
+    drawing.fillStyle = '#4a1418';
     drawing.fillRect(0, height - 40, width, 40);
-    drawing.fillStyle = '#c5a568';
+    drawing.fillStyle = '#d4a034';
     drawing.fillRect(0, height - 44, width, 4);
     const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), 'image/png'));
     saveFile(`${this.ref()}.png`, blob);

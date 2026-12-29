@@ -25,6 +25,8 @@
   }
 
   .btn {
+    // The gold belongs to the main action only.
+    background-image: none;
     --bs-btn-font-size: 14px;
     --bs-btn-font-weight: 600;
     gap: 8px;
@@ -47,18 +49,19 @@
   }
 
   .btn-primary {
-    --bs-btn-color: var(--onfill);
-    --bs-btn-bg: var(--fill);
-    --bs-btn-border-color: var(--fill);
-    --bs-btn-hover-color: var(--onfill);
-    --bs-btn-hover-bg: color-mix(in srgb, var(--fill) 85%, var(--gold));
-    --bs-btn-hover-border-color: var(--gold);
-    --bs-btn-active-color: var(--onfill);
-    --bs-btn-active-bg: var(--fill);
-    --bs-btn-active-border-color: var(--gold);
-    --bs-btn-disabled-color: var(--onfill);
-    --bs-btn-disabled-bg: var(--fill);
-    --bs-btn-disabled-border-color: var(--fill);
+    --bs-btn-color: var(--on-gold);
+    --bs-btn-border-color: var(--gold-edge);
+    --bs-btn-hover-color: var(--on-gold);
+    --bs-btn-hover-border-color: var(--gold-edge);
+    --bs-btn-active-color: var(--on-gold);
+    --bs-btn-active-border-color: var(--gold-edge);
+    --bs-btn-disabled-color: var(--on-gold);
+    --bs-btn-disabled-border-color: var(--gold-edge);
+    background: var(--gold-fill);
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(180deg, #f2cb6c, #dba436);
+    }
   }
 
   .btn-outline-secondary {
@@ -68,9 +71,9 @@
     --bs-btn-hover-color: var(--ink);
     --bs-btn-hover-bg: var(--tint);
     --bs-btn-hover-border-color: var(--gold);
-    --bs-btn-active-color: #f7f5ef;
-    --bs-btn-active-bg: var(--indigo);
-    --bs-btn-active-border-color: var(--indigo);
+    --bs-btn-active-color: var(--ivory);
+    --bs-btn-active-bg: var(--maroon);
+    --bs-btn-active-border-color: var(--maroon);
     --bs-btn-disabled-color: var(--soft);
     --bs-btn-disabled-border-color: var(--line);
   }
@@ -155,7 +158,10 @@
 
   // Status badges share their names with the booking statuses.
   .badge {
+    padding: 5px 10px;
+    border-radius: var(--r-pill);
     font-size: 12.5px;
+    font-weight: 600;
     color: var(--bs-warning-text-emphasis);
     background: var(--bs-warning-bg-subtle);
 
@@ -174,9 +180,9 @@
 
   // Sidebar links
   aside {
-    --bs-nav-link-color: rgb(247 245 239 / 0.76);
+    --bs-nav-link-color: rgb(255 248 230 / 0.76);
     --bs-nav-link-hover-color: #fff;
-    --bs-nav-pills-link-active-bg: var(--navy);
+    --bs-nav-pills-link-active-bg: transparent;
     --bs-nav-pills-link-active-color: #fff;
 
     .nav-link {
@@ -194,15 +200,15 @@
       }
 
       &:hover {
-        background-color: rgb(247 245 239 / 0.07);
+        background-color: rgb(255 248 230 / 0.07);
       }
 
       &.active {
-        background-color: var(--navy);
-        box-shadow: inset 2px 0 var(--gold);
+        background: linear-gradient(90deg, rgb(212 160 52 / 0.32), rgb(212 160 52 / 0.1));
+        box-shadow: inset 3px 0 var(--gold);
 
         app-icon {
-          color: var(--gold);
+          color: var(--gold-soft);
         }
       }
     }
@@ -238,14 +244,6 @@
     }
   }
 
-  .kpis app-icon {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    --icon: 18px;
-    color: var(--accent);
-  }
-
   .slotcard {
     border-left-width: 3px;
     border-left-color: var(--ok);
@@ -276,7 +274,7 @@
   }
 
   .statuschips .btn.active .badge {
-    color: var(--indigo);
+    color: var(--maroon);
     background: var(--gold);
   }
 
@@ -341,7 +339,7 @@
   }
 
   .card.attn {
-    border-left: 2px solid var(--gold);
+    border-left: 3px solid var(--gold);
 
     &.calm {
       border-left-color: var(--ok);
@@ -358,13 +356,13 @@
 
   aside {
     .nav {
-      --bs-nav-link-color: rgb(247 245 239 / 0.76);
+      --bs-nav-link-color: rgb(255 248 230 / 0.76);
       --bs-nav-link-hover-color: #fff;
     }
 
     .nav-link {
       padding: 8px 15px;
-      color: rgb(247 245 239 / 0.76);
+      color: rgb(255 248 230 / 0.76);
       text-align: left;
       text-decoration: none;
       border-radius: var(--r-sm);
@@ -500,5 +498,35 @@
 
   .tick {
     min-height: 40px;
+  }
+}
+
+.admin {
+  .attn li a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+  }
+
+  .attn li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  // The panel for adding and editing opens with a gold line under its title.
+  .offcanvas-header {
+    padding-block: 18px;
+    border-bottom: 2px solid var(--gold) !important;
+    background: var(--tint);
+  }
+
+  .offcanvas-title {
+    font:
+      400 22px/1.4 'Tiro Tamil',
+      var(--sans);
+  }
+
+  .empty::before {
+    content: none;
   }
 }

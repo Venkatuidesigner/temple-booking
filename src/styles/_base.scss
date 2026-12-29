@@ -1,26 +1,26 @@
 /* Shared tokens and controls. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f7f5ef, #10142a);
-  --card: light-dark(#fff, #1b213d);
-  --ink: light-dark(#252638, #f7f5ef);
-  --soft: light-dark(#62637a, #aeb0c6);
-  --line: light-dark(#e6dfd0, #323a5e);
-  --tint: light-dark(#efebe0, #232a4a);
-  --main: light-dark(#70443f, #e2cd9c);
-  --fill: light-dark(#252d4a, #c5a568);
-  --onfill: light-dark(#f7f5ef, #171c35);
-  --accent: light-dark(#7d6330, #c5a568);
-  --s1: light-dark(#3b4a7d, #8696d6);
-  --s2: light-dark(#b08a3e, #d9b56a);
+  --bg: light-dark(#fffaf0, #1a0f0d);
+  --card: light-dark(#fffefb, #281916);
+  --ink: light-dark(#37201a, #fbf1dc);
+  --soft: light-dark(#735a4b, #c9b195);
+  --line: light-dark(#ecdcbd, #4b342a);
+  --tint: light-dark(#fbf0d8, #33211b);
+  --main: light-dark(#8a2a20, #f0d48c);
+  --fill: light-dark(#7a2126, #d4a034);
+  --onfill: light-dark(#fff8e6, #3b0d11);
+  --accent: light-dark(#85590a, #e0b355);
+  --s1: light-dark(#8f3230, #d9857c);
+  --s2: light-dark(#d09a2a, #e8bf62);
   --ok: light-dark(#1f6b4a, #80d1a8);
-  --okbg: light-dark(#e3f0e8, #15372c);
-  --wait: light-dark(#7a5510, #eec774);
-  --waitbg: light-dark(#f7ecd2, #3a2e14);
-  --no: light-dark(#8c2f2a, #f2a69d);
-  --nobg: light-dark(#f6e3e0, #42201f);
-  --sans: 'Inter', 'Hind Madurai', 'Noto Sans Tamil', system-ui, sans-serif;
-  --display: 'Manrope', 'Noto Serif Tamil', 'Noto Sans Tamil', system-ui, sans-serif;
+  --okbg: light-dark(#e4f1e6, #15372c);
+  --wait: light-dark(#7d5206, #f0c874);
+  --waitbg: light-dark(#fcedc4, #40300f);
+  --no: light-dark(#9c2a20, #f2a69d);
+  --nobg: light-dark(#fae4de, #4a201d);
+  --sans: 'Anek Tamil', system-ui, sans-serif;
+  --display: 'Tiro Tamil', 'Anek Tamil', Georgia, serif;
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -41,6 +41,9 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* The heading font has one weight; a browser must not thicken it by itself. */
+  font-synthesis: none;
+  font-variant-numeric: lining-nums;
 }
 :lang(ta) body,
 html:lang(ta) body {
@@ -66,15 +69,15 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 600;
+  font-weight: 400;
   text-wrap: balance;
   line-height: 1.25;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.005em;
 }
 /* Tamil letters are wider and taller than Latin ones: more line height, no tight tracking. */
 html:lang(ta) :is(h1, h2, h3) {
   letter-spacing: 0;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 img {
   max-width: 100%;
@@ -94,7 +97,7 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
-  box-shadow: 0 0 0 2px var(--indigo);
+  box-shadow: 0 0 0 2px var(--maroon);
 }
 main:focus,
 h1:focus {
@@ -103,7 +106,7 @@ h1:focus {
 }
 ::selection {
   background: var(--gold);
-  color: var(--indigo);
+  color: var(--maroon);
 }
 
 /* Buttons */
@@ -116,10 +119,10 @@ h1:focus {
   gap: 10px;
   min-height: 48px;
   padding: 8px 24px;
-  border: 1px solid var(--fill);
+  border: 1px solid var(--gold-edge);
   border-radius: var(--r-sm);
-  background: var(--fill);
-  color: var(--onfill);
+  background: var(--gold-fill);
+  color: var(--on-gold);
   font-weight: 600;
   text-decoration: none;
   text-align: center;
@@ -136,14 +139,20 @@ h1:focus {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255/0.28) 50%, transparent 65%);
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.55) 50%,
+    transparent 65%
+  );
   translate: -110% 0;
   transition: translate 0.7s var(--ease);
   pointer-events: none;
 }
 .btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgb(23 28 53/0.2);
+  filter: saturate(1.08);
+  box-shadow: 0 10px 24px rgb(180 125 24 / 0.3);
 }
 .btn:hover:not(:disabled)::after {
   translate: 110% 0;
@@ -158,31 +167,27 @@ h1:focus {
 }
 .btn.line {
   background: transparent;
-  color: var(--ink);
-  border-color: color-mix(in srgb, var(--ink) 25%, transparent);
+  color: var(--main);
+  border-color: color-mix(in srgb, var(--gold) 75%, var(--line));
 }
 .btn.line:hover:not(:disabled) {
   border-color: var(--gold);
   background: color-mix(in srgb, var(--gold) 12%, transparent);
 }
 .btn.gold {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: #171c35;
-}
-.btn.gold:hover:not(:disabled) {
-  background: var(--gold-soft);
-  border-color: var(--gold-soft);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 6px 18px rgb(180 125 24 / 0.28);
 }
 .btn.ghost {
-  background: rgb(247 245 239/0.06);
-  border-color: rgb(247 245 239/0.5);
-  color: #f7f5ef;
+  background: rgb(255 248 230 / 0.06);
+  border-color: rgb(255 248 230 / 0.5);
+  color: var(--ivory);
   backdrop-filter: blur(8px);
 }
 .btn.ghost:hover:not(:disabled) {
-  background: rgb(247 245 239/0.16);
-  border-color: #f7f5ef;
+  background: rgb(255 248 230 / 0.16);
+  border-color: var(--ivory);
 }
 .btn.big {
   min-height: 58px;
@@ -190,8 +195,8 @@ h1:focus {
   padding-inline: 30px;
 }
 .btn.stop {
-  background: #8c2f2a;
-  border-color: #8c2f2a;
+  background: var(--alarm);
+  border-color: var(--alarm);
   color: #fff;
 }
 .btn app-icon {
@@ -367,7 +372,7 @@ input[type='radio'] {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--gold), var(--s2));
+  background: linear-gradient(90deg, var(--gold-soft), var(--s2));
 }
 
 /* Surfaces */
@@ -417,7 +422,7 @@ dialog[open] {
   }
 }
 dialog::backdrop {
-  background: rgb(14 17 36/0.62);
+  background: rgb(45 12 14 / 0.62);
   backdrop-filter: blur(5px);
 }
 dialog > * + *,
@@ -434,8 +439,8 @@ dialog form > * + * {
   bottom: calc(100% + 6px);
   left: 50%;
   translate: -50%;
-  background: var(--indigo);
-  color: #f7f5ef;
+  background: var(--maroon);
+  color: var(--ivory);
   padding: 5px 11px;
   border-radius: var(--r-sm);
   font-size: 13px;
@@ -457,8 +462,8 @@ dialog form > * + * {
   padding: 13px 24px;
   border-radius: var(--r-md);
   border-left: 3px solid var(--gold);
-  background: var(--indigo);
-  color: #f7f5ef;
+  background: var(--maroon);
+  color: var(--ivory);
   font-weight: 600;
   box-shadow: var(--sh-3);
   opacity: 0;

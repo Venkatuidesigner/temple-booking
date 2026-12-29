@@ -28,6 +28,10 @@ interface MenuLink {
   icon: IconName;
   area: Area;
 }
+interface MenuGroup {
+  label?: Key;
+  links: MenuLink[];
+}
 const SETTINGS = '/admin/settings';
 const COLLAPSED = 'temple-admin-narrow';
 
@@ -54,15 +58,25 @@ export class AdminShell extends Screen {
   private host: HTMLElement = inject(ElementRef).nativeElement;
   open = signal(false);
   narrow = signal(this.saved());
-  private allLinks: MenuLink[] = [
-    { path: '/admin', label: 'dashboard', icon: 'grid', area: 'dashboard' },
-    { path: '/admin/festivals', label: 'festivals', icon: 'festival', area: 'festivals' },
-    { path: '/admin/pictures', label: 'pictures', icon: 'picture', area: 'pictures' },
-    { path: '/admin/slots', label: 'slots', icon: 'clock', area: 'slots' },
-    { path: '/admin/bookings', label: 'bookings', icon: 'ticket', area: 'bookings' },
-    { path: '/admin/reports', label: 'reports', icon: 'chart', area: 'reports' },
-    { path: '/admin/services', label: 'services', icon: 'lotus', area: 'services' },
-    { path: '/admin/notices', label: 'notices', icon: 'megaphone', area: 'notices' },
+  private allGroups: MenuGroup[] = [
+    { links: [{ path: '/admin', label: 'dashboard', icon: 'grid', area: 'dashboard' }] },
+    {
+      label: 'navFestival',
+      links: [
+        { path: '/admin/festivals', label: 'festivals', icon: 'festival', area: 'festivals' },
+        { path: '/admin/slots', label: 'slots', icon: 'clock', area: 'slots' },
+        { path: '/admin/bookings', label: 'bookings', icon: 'ticket', area: 'bookings' },
+        { path: '/admin/reports', label: 'reports', icon: 'chart', area: 'reports' },
+      ],
+    },
+    {
+      label: 'navWebsite',
+      links: [
+        { path: '/admin/pictures', label: 'pictures', icon: 'picture', area: 'pictures' },
+        { path: '/admin/services', label: 'services', icon: 'lotus', area: 'services' },
+        { path: '/admin/notices', label: 'notices', icon: 'megaphone', area: 'notices' },
+      ],
+    },
   ];
   /** The signed-in user as saved now, so a new photo shows at once. */
   me = computed(() => this.db.users.find((u) => u.id === this.auth.user()?.id) ?? this.auth.user());
@@ -73,9 +87,16 @@ export class AdminShell extends Screen {
     { path: `${SETTINGS}/roles`, label: 'roles', icon: 'check', area: 'roles' },
   ];
   /** Only what this person's role opens. */
-  links = computed(() => this.allLinks.filter((l) => this.access.can(l.area)));
+  groups = computed(() =>
+    this.allGroups
+      .map((group) => ({ ...group, links: group.links.filter((l) => this.access.can(l.area)) }))
+      .filter((group) => group.links.length),
+  );
   settingsLinks = computed(() => this.allSettings.filter((l) => this.access.can(l.area)));
-  private pages = computed(() => [...this.links(), ...this.settingsLinks()]);
+  private pages = computed(() => [
+    ...this.groups().flatMap((group) => group.links),
+    ...this.settingsLinks(),
+  ]);
   private url = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),

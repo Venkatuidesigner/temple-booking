@@ -1,0 +1,142 @@
+/* Temple ornament for the public site and the gate: a kolam weave, a lotus frieze, dividers, pillars and
+   the carved arch. Drawn as thin gold lines and kept behind the content. */
+.tint,
+.night,
+.foot,
+.fest-hero,
+.summary {
+  background-image: url('./ornaments/kolam.svg');
+}
+
+/* A lotus under the heading of each section */
+.title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 150px;
+  height: 28px;
+  background: url('./ornaments/divider-start.svg') no-repeat;
+}
+.rv .title::after,
+.rv.title::after {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.1s var(--ease) 0.25s;
+}
+.rv.shown .title::after,
+.rv.shown.title::after {
+  clip-path: inset(0);
+}
+
+/* The frieze closes the header and the photo banners, and opens the dark sections */
+.masthead::after,
+.pagehead::after,
+.night::before,
+.foot::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: url('./ornaments/frieze.svg') repeat-x center bottom;
+  pointer-events: none;
+}
+.masthead::after {
+  top: 100%;
+  rotate: 180deg;
+  opacity: 0.75;
+}
+.pagehead::after {
+  bottom: 0;
+}
+.night::before,
+.foot::before {
+  top: 0;
+  rotate: 180deg;
+}
+
+/* The arch cut into photographs */
+.arched {
+  mask: url('./ornaments/arch.svg') center / 100% 100% no-repeat;
+}
+
+/* Rosette turning slowly behind the hero, and resting in the corner of the dark pages */
+.rosette {
+  position: absolute;
+  aspect-ratio: 1;
+  background: url('./ornaments/rosette.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.fest-hero::before,
+.foot::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 520px;
+  aspect-ratio: 1;
+  background: url('./ornaments/rosette.svg') center / contain no-repeat;
+  opacity: 0.22;
+  pointer-events: none;
+}
+.fest-hero::before {
+  left: -240px;
+  bottom: -260px;
+}
+.foot::after {
+  right: -200px;
+  bottom: -240px;
+}
+
+.pillar {
+  background: url('./ornaments/pillar.svg') center bottom / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Pillars stand at both sides of the sign-in card */
+.signin {
+  position: relative;
+}
+.signin::before,
+.signin::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 80px;
+  height: 100%;
+  max-height: 500px;
+  background: url('./ornaments/pillar.svg') center bottom / contain no-repeat;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.signin::before {
+  right: calc(100% + 28px);
+}
+.signin::after {
+  left: calc(100% + 28px);
+}
+.public .signin > * + * {
+  margin-top: 22px;
+}
+
+.divider {
+  background: url('./ornaments/divider.svg') no-repeat;
+}
+.public .empty::before {
+  content: '';
+  width: 200px;
+  height: 28px;
+  background: url('./ornaments/divider.svg') no-repeat;
+}
+
+@media (max-width: 760px) {
+  .signin::before,
+  .signin::after {
+    display: none;
+  }
+}
+@media print {
+  .tint,
+  .summary {
+    background-image: none;
+  }
+}

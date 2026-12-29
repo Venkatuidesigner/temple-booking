@@ -75,18 +75,18 @@ export class AdminReports extends Screen {
         (row) => row.slot.date,
         (iso) => this.i18n.date(iso),
       ),
-      minWidth: 210,
+      minWidth: 170,
     },
     {
       headerName: this.t('time'),
-      minWidth: 210,
+      minWidth: 170,
       valueGetter: ({ data }) => data?.slot.start,
       valueFormatter: ({ data }) => (data ? this.i18n.slot(data.slot) : ''),
     },
     ...COUNTS.map((key): ColDef<ReportRow> => ({
       headerName: this.t(key === 'cancelled' ? 's_cancelled' : key),
       valueGetter: ({ data }) => data && this.shownCount(data, key),
-      minWidth: 110,
+      minWidth: 126,
     })),
   ]);
 

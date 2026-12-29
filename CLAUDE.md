@@ -47,6 +47,9 @@ Before finishing a change, run `npx prettier --check src tests tools`, `npm test
 
 ## Conventions
 
+- The look: gold is the main colour, maroon for text and dark surfaces, ivory backgrounds. Use the names in `src/styles/_tokens.scss` and `_base.scss`, never a colour written by hand. Bootstrap's own shades in `admin/_bootstrap.scss` must match them.
+- Fonts: Tiro Tamil for headings, Anek Tamil for the rest. Each holds both languages. Tiro has one weight, so do not ask for bold.
+- Temple ornament (kolam, frieze, arch, pillars) lives in `src/styles/ornaments` and `_ornaments.scss`. It stays behind the content, and admin has only the sidebar kolam.
 - Code should be easy to read: full names, one `const` per line, short comments that explain why.
 - Standalone components with signals and `OnPush`. Templates and styles go in separate `.html` and `.scss` files, apart from very small components.
 - Bootstrap is for administration only, under the `.admin` class. The public site and the gate use `src/styles`.

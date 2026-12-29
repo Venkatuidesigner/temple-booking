@@ -75,6 +75,16 @@
     transform-origin: bottom;
   }
 }
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes travel {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
 @keyframes spin {
   to {
     rotate: 360deg;

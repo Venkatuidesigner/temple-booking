@@ -38,10 +38,10 @@ export class Dashboard extends Filtered {
   };
   private readonly colors: Record<BookingStatus, string> = {
     pending: 'var(--s2)',
-    confirmed: '#2f7d5c',
+    confirmed: '#4c8a5e',
     checkedin: 'var(--s1)',
-    cancelled: '#a4524c',
-    rejected: '#8d8e9e',
+    cancelled: '#c98b6b',
+    rejected: '#b5a48e',
   };
   trendTotal = computed(() => sum(this.daily().map((day) => day.count)));
   /** Running total of bookings over the chosen days, drawn in a 100 × 40 box. */
