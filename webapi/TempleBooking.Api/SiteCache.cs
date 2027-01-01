@@ -1,7 +1,7 @@
 namespace TempleBooking.Api;
 
 /// <summary>
-/// Keeps the public site answer for a few seconds. When booking opens, many people load it in the same
+/// Keeps the public answers for a few seconds. When booking opens, many people load it in the same
 /// moment, and one database read then serves them all. Booking itself always checks the real numbers.
 /// </summary>
 public static class SiteCache

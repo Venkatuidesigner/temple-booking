@@ -1,5 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
+  PUBLIC_PARTS_OF_AREA,
+  PublicPart,
   PublicSite,
   STAFF_LISTS,
   SignInResult,
@@ -32,9 +34,8 @@ import { RuleError, isBuiltIn } from './rules';
 import { Server } from './server';
 import { TempleApi } from './temple-api';
 
-/** Data younger than this is not read again when a page opens. */
-const FRESH_FOR_STAFF = 5_000;
-const FRESH_FOR_VISITORS = 30_000;
+/** Signing in reads all lists, so the page that opens right after it does not read them again. */
+const JUST_LOADED = 1_000;
 /** New entries of these lists are shown first. */
 const NEWEST_FIRST: (keyof Db)[] = ['bookings', 'serviceBookings', 'announcements', 'users'];
 
@@ -55,7 +56,6 @@ export class HttpTempleApi extends TempleApi {
   /** Counts what was saved here, so an answer that was on its way meanwhile does not undo it. */
   private changes = 0;
   private loadedAt = 0;
-  private checkedAt = new Map<string, number>();
 
   /** India time by the server's clock. A wrong clock on the phone does no harm. */
   now() {
@@ -120,20 +120,35 @@ export class HttpTempleApi extends TempleApi {
     return found;
   }
 
-  async refresh(area?: Area) {
-    const lists = this.readable.filter((name) => area && isFor(name, area));
-    const key = lists.length ? area! : 'site';
-    const freshFor = lists.length ? FRESH_FOR_STAFF : FRESH_FOR_VISITORS;
-    const readAt = Math.max(this.loadedAt, this.checkedAt.get(key) ?? 0);
-    if (!this.state() || Date.now() - readAt < freshFor) return;
-    await this.readAgain(lists);
-    this.checkedAt.set(key, Date.now());
+  async refreshPublic(parts: readonly PublicPart[]) {
+    await this.readParts(parts);
   }
-  /** Reads these staff lists, or the public data when there are none. */
-  private async readAgain(lists: StaffList[] = []) {
+  async refresh(area: Area) {
+    if (Date.now() - this.loadedAt < JUST_LOADED) return;
+    const lists = this.readable.filter((name) => isFor(name, area));
+    await this.readParts([...lists, ...(PUBLIC_PARTS_OF_AREA[area] ?? [])]);
+  }
+  /** Reads only these parts again. What did not change stays as it is on the screen. */
+  private async readParts(parts: readonly (StaffList | PublicPart)[]) {
     const before = this.changes;
-    const fresh: Partial<Db> = lists.length ? await this.readLists(lists) : await this.readSite();
-    if (!lists.length) for (const name of this.readable) delete fresh[name]; // staff see more
+    const answers = await Promise.all(parts.map((part) => this.server.get(this.addressOf(part))));
+    if (before !== this.changes) return;
+    const fresh: Partial<Db> = Object.fromEntries(
+      parts.map((part, index) => [part, answers[index]]),
+    );
+    if (fresh.festivals) fresh.festivals = byFirstDate(fresh.festivals);
+    this.replaceParts(fresh);
+  }
+  /** Staff read their own longer list, with drafts and everything that is switched off. */
+  private addressOf(part: StaffList | PublicPart) {
+    const staffList = this.readable.find((name) => name === part);
+    return staffList ? STAFF_LISTS[staffList].address : `public/${part}`;
+  }
+  /** Everything visitors see, after a change that touches more than one list. */
+  private async readSiteAgain() {
+    const before = this.changes;
+    const fresh: Partial<Db> = await this.readSite();
+    for (const name of this.readable) delete fresh[name]; // staff have the longer list
     if (before === this.changes) this.replaceParts(fresh);
   }
 
@@ -233,8 +248,6 @@ export class HttpTempleApi extends TempleApi {
   }
   async checkIn(ref: string, actual: number) {
     await this.server.post(`gate/bookings/${encodeURIComponent(ref)}/check-in`, { actual });
-    this.loadedAt = 0; // the dashboard has to count again
-    this.checkedAt.clear();
   }
   async walkIns(slotId: string, count: number) {
     const address = `gate/slots/${encodeURIComponent(slotId)}/walk-ins`;
@@ -301,7 +314,7 @@ export class HttpTempleApi extends TempleApi {
     this.changes++;
     this.replaceParts({ settings: saved });
     // Switching services on also brings their list. The change itself is saved already.
-    void this.readAgain().catch(() => undefined);
+    void this.readSiteAgain().catch(() => undefined);
   }
   async saveUser(user: User, password?: string) {
     const photo = user.photo && (await this.server.storeImage(user.photo));
@@ -370,7 +383,7 @@ export class HttpTempleApi extends TempleApi {
         serviceBookings: [],
       };
     });
-    if (hadLists) void this.readAgain().catch(() => undefined);
+    if (hadLists) void this.readSiteAgain().catch(() => undefined);
   }
 
   // Keeping the answers

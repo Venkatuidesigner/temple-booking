@@ -37,17 +37,24 @@ Mobile numbers and booking numbers travel in the body, not in the address, so th
 
 ### Public website, no sign-in
 
-| #   | Method | Address                        | Purpose                                   | Request               | Answer            |
-| --- | ------ | ------------------------------ | ----------------------------------------- | --------------------- | ----------------- |
-| 1   | GET    | `/public/site`                 | Everything the public pages show          |                       | `PublicSite`      |
-| 2   | GET    | `/public/festivals/{id}/slots` | Fresh places left, before choosing a time |                       | `SlotWithCount[]` |
-| 3   | POST   | `/bookings`                    | Book a visit                              | `BookingInput`        | `Booking`         |
-| 4   | POST   | `/bookings/find`               | Find one booking                          | `BookingLookup`       | `Booking`         |
-| 5   | POST   | `/bookings/change-time`        | Move to another time                      | `ChangeTimeInput`     | `Booking`         |
-| 6   | POST   | `/bookings/cancel`             | Cancel my booking                         | `BookingLookup`       | `Booking`         |
-| 7   | POST   | `/bookings/send-code`          | Send a one-time code by SMS               | `SendCodeInput`       | 204               |
-| 8   | POST   | `/bookings/find-by-code`       | List the bookings of a mobile number      | `CodeLookup`          | `Booking[]`       |
-| 9   | POST   | `/service-bookings`            | Book a pooja or service                   | `ServiceBookingInput` | `ServiceBooking`  |
+| #   | Method | Address                        | Purpose                                      | Request               | Answer                |
+| --- | ------ | ------------------------------ | -------------------------------------------- | --------------------- | --------------------- |
+| 1   | GET    | `/public/site`                 | Everything public, for the first page opened |                       | `PublicSite`          |
+| 2   | GET    | `/public/festivals/{id}/slots` | Fresh places left, before choosing a time    |                       | `SlotWithCount[]`     |
+| 50  | GET    | `/public/festivals`            | Festivals on the website                     |                       | `Festival[]`          |
+| 51  | GET    | `/public/slots`                | Their time slots with the places taken       |                       | `SlotWithCount[]`     |
+| 52  | GET    | `/public/pictures`             | Pictures of the gallery and the festivals    |                       | `Picture[]`           |
+| 53  | GET    | `/public/services`             | Poojas and services on offer                 |                       | `ServiceWithPlaces[]` |
+| 54  | GET    | `/public/announcements`        | Announcements shown now                      |                       | `Announcement[]`      |
+| 55  | GET    | `/public/temple`               | Name, address, hours and history             |                       | `Temple`              |
+| 56  | GET    | `/public/settings`             | Booking rules a visitor should know          |                       | `SiteSettings`        |
+| 3   | POST   | `/bookings`                    | Book a visit                                 | `BookingInput`        | `Booking`             |
+| 4   | POST   | `/bookings/find`               | Find one booking                             | `BookingLookup`       | `Booking`             |
+| 5   | POST   | `/bookings/change-time`        | Move to another time                         | `ChangeTimeInput`     | `Booking`             |
+| 6   | POST   | `/bookings/cancel`             | Cancel my booking                            | `BookingLookup`       | `Booking`             |
+| 7   | POST   | `/bookings/send-code`          | Send a one-time code by SMS                  | `SendCodeInput`       | 204                   |
+| 8   | POST   | `/bookings/find-by-code`       | List the bookings of a mobile number         | `CodeLookup`          | `Booking[]`           |
+| 9   | POST   | `/service-bookings`            | Book a pooja or service                      | `ServiceBookingInput` | `ServiceBooking`      |
 
 ### Staff account
 
@@ -652,7 +659,8 @@ These come only from the server:
 | `checkIn`             | 28                                                      |
 | `checkInAgain`        | 25                                                      |
 | `setDayOpen`          | 16                                                      |
-| `refresh`             | 1, or the lists of one area                             |
+| `refreshPublic`       | Some of 50 to 56: what the page shows                   |
+| `refresh`             | The lists of one area                                   |
 | `refreshPlaces`       | 2, or 18 for staff                                      |
 | `walkIns`             | 29                                                      |
 | `savePicture`         | 30 for a new file, then 32 or 33                        |
@@ -669,12 +677,13 @@ These come only from the server:
 
 ## 7. How the app uses it
 
-1. **Places left** come from `booked` and `left`. They are read again when someone opens the date and time choice, and when a time turns out to be full.
-2. **My booking.** A visitor's browser holds only the bookings they made or found themselves.
-3. **Gate** reads call 26 every 15 seconds, because several gates may work together.
-4. **Staff lists** are read at sign-in, only those the role allows, and again when a page opens.
-5. **Errors** become a `RuleError` with the code. `offline` and `slow` are made in the browser.
-6. **Token.** It is kept until the tab closes. After a change of password the app signs in again by itself.
+1. **Public pages.** The first page loads everything with call 1. Each click after that reads only what the page shows, such as 50, 51 and 52 for Festivals. The list is `PARTS_OF_PAGE` in `public/shell.ts`.
+2. **Places left** come from `booked` and `left`. They are read again when someone opens the date and time choice, and when a time turns out to be full.
+3. **My booking.** A visitor's browser holds only the bookings they made or found themselves.
+4. **Gate** reads call 26 every 15 seconds, because several gates may work together.
+5. **Staff lists** are read at sign-in, only those the role allows. After that each click reads the lists of that page again.
+6. **Errors** become a `RuleError` with the code. `offline` and `slow` are made in the browser.
+7. **Token.** It is kept until the tab closes. After a change of password the app signs in again by itself.
 
 ## 8. Questions to settle first
 

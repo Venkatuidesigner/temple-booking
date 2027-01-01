@@ -3,10 +3,24 @@ import { ViewportScroller } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Access } from '../core/access';
+import type { PublicPart } from '../core/api-models';
 import { Screen } from '../core/base';
 import type { Key } from '../core/strings';
 import { Brand } from '../shared/brand';
 import { Icon } from '../shared/icon';
+
+/** What each public page reads from the server when it opens. The ticket needs the festival and slot. */
+const PARTS_OF_PAGE: Record<string, readonly PublicPart[]> = {
+  '': ['festivals', 'slots', 'pictures', 'announcements'],
+  festivals: ['festivals', 'slots', 'pictures'],
+  book: ['festivals', 'slots', 'settings'],
+  'my-booking': ['festivals', 'slots', 'settings'],
+  services: ['services', 'settings'],
+  temple: ['temple'],
+  gallery: ['pictures'],
+  help: ['settings', 'temple'],
+  privacy: ['settings', 'temple'],
+};
 
 @Component({
   selector: 'app-public',
@@ -20,13 +34,18 @@ export class PublicShell extends Screen {
   constructor() {
     super();
     inject(ViewportScroller).setOffset([0, 72]); // anchor links stop below the sticky header
-    // A page left open for hours shows new festivals and notices at the next step.
+    // Each page shows what the server has now, also when the website was left open for hours.
     inject(Router)
       .events.pipe(takeUntilDestroyed())
       .subscribe((event) => {
-        if (event instanceof NavigationEnd)
-          this.api.refresh().catch((problem) => this.toast.show(this.message(problem)));
+        // The data for the first page has only just been loaded.
+        if (event instanceof NavigationEnd && event.id > 1) this.readPage(event.urlAfterRedirects);
       });
+  }
+  private readPage(address: string) {
+    const page = address.split(/[/?#]/)[1]; // "festivals" from "/festivals/lamp?day=1"
+    const parts = PARTS_OF_PAGE[page] ?? [];
+    this.api.refreshPublic(parts).catch((problem) => this.toast.show(this.message(problem)));
   }
   readonly year = this.api.now().slice(0, 4);
   /** Every public page, for the site map in the footer. */

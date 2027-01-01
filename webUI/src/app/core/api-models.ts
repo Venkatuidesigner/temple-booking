@@ -36,6 +36,9 @@ export interface StopResult {
   announcement: Announcement;
 }
 
+/** The parts of the public data that can be read one by one, from public/festivals and so on. */
+export type PublicPart = Exclude<keyof PublicSite, 'now'>;
+
 /** The lists for staff: where each one is read, and the areas whose pages need it. */
 export const STAFF_LISTS = {
   festivals: {
@@ -55,3 +58,9 @@ export const STAFF_LISTS = {
   roles: { address: 'admin/roles', areas: ['users', 'roles'] },
 } as const satisfies Record<string, { address: string; areas: readonly Area[] }>;
 export type StaffList = keyof typeof STAFF_LISTS;
+
+/** What the pages of an area show besides the staff lists. */
+export const PUBLIC_PARTS_OF_AREA: Partial<Record<Area, readonly PublicPart[]>> = {
+  services: ['settings'],
+  settings: ['settings', 'temple'],
+};

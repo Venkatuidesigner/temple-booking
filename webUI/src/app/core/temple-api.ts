@@ -1,4 +1,5 @@
 import { Signal } from '@angular/core';
+import type { PublicPart } from './api-models';
 import type {
   Announcement,
   Area,
@@ -32,8 +33,10 @@ export abstract class TempleApi {
   abstract readonly isSample: boolean;
   abstract now(): string;
   abstract load(): Promise<void>;
-  /** Reads what the pages of an area show again, or the public data without one. */
-  abstract refresh(area?: Area): Promise<void>;
+  /** Reads the parts a public page shows again. */
+  abstract refreshPublic(parts: readonly PublicPart[]): Promise<void>;
+  /** Reads what the pages of an area show again. */
+  abstract refresh(area: Area): Promise<void>;
   /** Reads the places left of one festival again. Never fails: older counts stay instead. */
   abstract refreshPlaces(festivalId: string): Promise<void>;
 

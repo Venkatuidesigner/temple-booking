@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Screen } from '../core/base';
 import type { Temple } from '../core/models';
@@ -15,8 +15,10 @@ import { PlaceMap } from '../shared/place-map';
   templateUrl: './temple-details.html',
 })
 export class AdminTempleDetails extends Screen {
-  draft = signal<Temple>(structuredClone(this.db.temple));
-  mapUrl = signal(this.draft().mapUrl);
+  private saved = computed(() => this.db.temple);
+  /** What is typed here stays until the temple details themselves change. */
+  draft = linkedSignal<Temple>(() => structuredClone(this.saved()));
+  mapUrl = linkedSignal(() => this.saved().mapUrl);
   /** The map appears only for links that name the place. */
   hasMap = computed(() => {
     const link = this.mapUrl().trim();

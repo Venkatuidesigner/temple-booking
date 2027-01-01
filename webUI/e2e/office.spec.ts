@@ -124,3 +124,50 @@ test('a new temple phone number reaches the website', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('contentinfo').getByText('04298 200 300')).toBeVisible();
 });
+
+const CALLS = [
+  { path: 'festivals', calls: ['festivals', 'pictures', 'slots'] },
+  { path: 'pictures', calls: ['festivals', 'pictures'] },
+  { path: 'slots', calls: ['festivals', 'slots'] },
+  { path: 'bookings', calls: ['bookings', 'festivals', 'slots'] },
+  { path: 'reports', calls: ['bookings', 'festivals', 'slots'] },
+  { path: 'services', calls: ['service-bookings', 'services', 'settings'] },
+  { path: 'notices', calls: ['announcements'] },
+  { path: 'settings', calls: ['settings', 'temple'] },
+  { path: 'settings/temple', calls: ['settings', 'temple'] },
+  { path: 'settings/users', calls: ['roles', 'users'] },
+  { path: 'settings/roles', calls: ['roles', 'users'] },
+];
+test('each click in the side menu reads the data of that page from the server', async ({
+  page,
+}) => {
+  await openAdmin(page, 'festivals', 'Festivals');
+  const menu = page.getByRole('complementary');
+  await menu.getByRole('button', { name: 'Settings' }).click();
+  await menu.locator('a[href="#/admin"]').first().click();
+  await page.waitForTimeout(1_200); // the lists read while signing in count as new for a second
+  let seen: string[] = [];
+  page.on('response', (answer) => {
+    const part = answer.url().split(/\/api\/(?:admin|public)\//)[1];
+    if (part && answer.ok()) seen.push(part);
+  });
+  for (const { path, calls } of CALLS) {
+    seen = [];
+    await menu.locator(`a[href="#/admin/${path}"]`).click();
+    await expect.poll(() => [...seen].sort(), { message: path }).toEqual(calls);
+  }
+});
+
+test('temple details changed by someone else are shown', async ({ page }) => {
+  await openAdmin(page, 'notices', 'Announcements');
+  await page.waitForTimeout(1_200);
+  await page.route('**/api/public/temple', async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({
+      response: answer,
+      json: { ...(await answer.json()), phone: '04298 111 222' },
+    });
+  });
+  await page.goto('/#/admin/settings/temple');
+  await expect(page.locator('#tphone')).toHaveValue('04298 111 222');
+});

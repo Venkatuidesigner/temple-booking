@@ -13,7 +13,7 @@ public class AdminTests(TestApi api) : IClassFixture<TestApi>
     {
         var swagger = await visitor.GetAsync("/swagger/v1/swagger.json").Ok<JsonElement>();
         var apis = swagger.GetProperty("paths").EnumerateObject().SelectMany(x => x.Value.EnumerateObject()).ToList();
-        Assert.Equal(49, apis.Count);
+        Assert.Equal(56, apis.Count);
         Assert.All(apis, x => Assert.True(x.Value.TryGetProperty("summary", out _), x.Value.ToString()));
         Assert.All(apis, x => Assert.Contains(
             x.Value.GetProperty("responses").EnumerateObject(), answer => answer.Name.StartsWith('2')));
@@ -46,6 +46,21 @@ public class AdminTests(TestApi api) : IClassFixture<TestApi>
             await gate.GetAsync($"/api/admin/{list}").Refused(403, "not_allowed");
     }
 
+    [Theory]
+    [InlineData("festivals")]
+    [InlineData("slots")]
+    [InlineData("pictures")]
+    [InlineData("services")]
+    [InlineData("announcements")]
+    [InlineData("temple")]
+    [InlineData("settings")]
+    public async Task Each_public_list_is_the_same_as_in_the_whole_site(string list)
+    {
+        var site = await visitor.GetAsync("/api/public/site").Ok<JsonElement>();
+        var alone = await visitor.GetAsync($"/api/public/{list}").Ok<JsonElement>();
+        Assert.Equal(site.GetProperty(list).GetRawText(), alone.GetRawText());
+    }
+
     [Fact]
     public async Task Public_site_hides_what_is_not_public()
     {
@@ -53,7 +68,9 @@ public class AdminTests(TestApi api) : IClassFixture<TestApi>
         var draft = await admin.Post("/api/admin/festivals", Festival("Hidden", "2026-12-28")).Ok<Festival>();
         var slot = await admin.Post("/api/admin/slots", new NewSlotInput(
             draft.Id, new(2026, 12, 28), new(6, 0), new(8, 0), 10, 0)).Ok<SlotWithCount>();
-        var text = await visitor.GetStringAsync("/api/public/site");
+        var text = await visitor.GetStringAsync("/api/public/site")
+            + await visitor.GetStringAsync("/api/public/festivals")
+            + await visitor.GetStringAsync("/api/public/slots");
         Assert.DoesNotContain(draft.Id, text);
         Assert.DoesNotContain(slot.Id, text);
         Assert.DoesNotContain("\"mobile\"", text);

@@ -10,26 +10,46 @@ public class SiteService(
 {
     public async Task<PublicSite> Public()
     {
-        var temple = await db.Temple.AsNoTracking().Include(x => x.Hours).SingleAsync();
-        var settings = (await db.Settings.AsNoTracking().SingleAsync()).ToModel();
-        var published = await festivals.Festivals(publishedOnly: true);
-        var shown = published.Select(x => x.Art).ToList();
+        return new PublicSite(
+            Now: clock.Now,
+            Temple: await TempleDetails(),
+            Settings: await Settings(),
+            Festivals: await Festivals(),
+            Slots: await festivals.Slots(publishedOnly: true),
+            Pictures: await Pictures(),
+            Services: await Services(),
+            Announcements: await Announcements());
+    }
+
+    public async Task<Temple> TempleDetails() =>
+        (await db.Temple.AsNoTracking().Include(x => x.Hours).SingleAsync()).ToModel();
+
+    public async Task<SiteSettings> Settings() =>
+        (await db.Settings.AsNoTracking().SingleAsync()).ToModel();
+
+    public Task<List<Festival>> Festivals() => festivals.Festivals(publishedOnly: true);
+
+    /// <summary>Pictures of the gallery and of the festivals on the website.</summary>
+    public async Task<List<Picture>> Pictures()
+    {
+        var shown = (await Festivals()).Select(x => x.Art).ToList();
         var pictures = await db.Pictures.AsNoTracking()
             .Where(x => x.IsActive && (x.InGallery || shown.Contains(x.Id)))
             .ToListAsync();
+        return pictures.Select(x => x.ToModel()).ToList();
+    }
+
+    /// <summary>Empty while the temple has service booking switched off.</summary>
+    public async Task<List<ServiceWithPlaces>> Services() =>
+        (await Settings()).ServicesEnabled ? await services.Offered() : [];
+
+    public async Task<List<Announcement>> Announcements()
+    {
         var notices = await db.Announcements.AsNoTracking()
             .Where(x => x.IsActive)
             .OrderByDescending(x => x.NoticeDate)
             .ToListAsync();
-        return new PublicSite(
-            Now: clock.Now,
-            Temple: temple.ToModel(),
-            Settings: settings,
-            Festivals: published,
-            Slots: await festivals.Slots(publishedOnly: true),
-            Pictures: pictures.Select(x => x.ToModel()).ToList(),
-            Services: settings.ServicesEnabled ? await services.Offered() : [],
-            Announcements: notices.Select(x => x.ToModel()).ToList());
+        return notices.Select(x => x.ToModel()).ToList();
     }
 
     public Task<SiteSettings> ChangeSettings(SiteSettings input) => db.InOneStep(async () =>

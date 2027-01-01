@@ -64,6 +64,7 @@ export class DummyTempleApi extends TempleApi {
     return this.state()!.settings.demoNow!;
   }
   /** Everything is in this browser, so nothing can be out of date or has to be hidden. */
+  async refreshPublic() {}
   async refresh() {}
   async refreshPlaces() {}
   forgetStaff() {}

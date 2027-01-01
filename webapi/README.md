@@ -1,6 +1,6 @@
 # Temple booking API
 
-The server for the temple booking website: .NET 10 and SQL Server. All 49 APIs are listed in Swagger, where you can also try them.
+The server for the temple booking website: .NET 10 and SQL Server. All 56 APIs are listed in Swagger, where you can also try them.
 
 The website in [webUI](../webUI/README.md) gets its data from here. Only the demo website on GitHub Pages still runs on sample data.
 

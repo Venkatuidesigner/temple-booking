@@ -63,3 +63,39 @@ test('a wrong festival address does not break the page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('main').getByRole('link', { name: 'Festivals' })).toBeVisible();
 });
+
+const CALLS = [
+  { link: 'Festivals', calls: ['festivals', 'pictures', 'slots'] },
+  { link: 'Poojas and services', calls: ['services', 'settings'] },
+  { link: 'My booking', calls: ['festivals', 'settings', 'slots'] },
+  { link: 'Home', calls: ['announcements', 'festivals', 'pictures', 'slots'] },
+];
+test('each click in the menu reads the data of that page from the server', async ({ page }) => {
+  await page.goto('/#/privacy');
+  const menu = page.getByRole('navigation', { name: 'Menu' });
+  await expect(menu.getByRole('link', { name: 'Home' })).toBeVisible();
+  let seen: string[] = [];
+  page.on('response', (answer) => {
+    const part = answer.url().split('/api/public/')[1];
+    if (part && answer.ok()) seen.push(part);
+  });
+  for (const { link, calls } of CALLS) {
+    seen = [];
+    await menu.getByRole('link', { name: link }).click();
+    await expect.poll(() => [...seen].sort(), { message: link }).toEqual(calls);
+  }
+});
+
+test('a festival changed on the server shows after the next click', async ({ page }) => {
+  await page.goto('/');
+  const menu = page.getByRole('navigation', { name: 'Menu' });
+  await expect(menu.getByRole('link', { name: 'Home' })).toBeVisible();
+  await page.route('**/api/public/festivals', async (route) => {
+    const answer = await route.fetch();
+    const festivals = await answer.json();
+    festivals[1].name.en = 'Changed on the server';
+    await route.fulfill({ response: answer, json: festivals });
+  });
+  await menu.getByRole('link', { name: 'Festivals' }).click();
+  await expect(page.getByRole('main').getByText('Changed on the server').first()).toBeVisible();
+});
