@@ -126,23 +126,25 @@ export class AdminUsers extends Screen {
   });
 
   /** Nobody can switch off their own account or change their own role. */
-  may(u: User) {
-    return !this.isMe(u) && this.rules.canManage(this.access.role(), this.rules.roleOf(this.db, u));
+  may(user: User) {
+    return (
+      !this.isMe(user) && this.rules.canManage(this.access.role(), this.rules.roleOf(this.db, user))
+    );
   }
-  async flip(u: User) {
-    if (u.active) {
-      const question = this.t('askUserOff', u.name);
+  async flip(user: User) {
+    if (user.active) {
+      const question = this.t('askUserOff', user.name);
       const sure = await this.alerts.confirm(question, this.t('turnOff'), this.t('askUserOffNote'));
       if (!sure) return;
     }
-    await this.act(() => this.api.saveUser({ ...u, active: !u.active }), this.t('saved'));
+    await this.act(() => this.api.saveUser({ ...user, active: !user.active }), this.t('saved'));
   }
-  roleName(u: User) {
-    const role = this.rules.roleOf(this.db, u);
+  roleName(user: User) {
+    const role = this.rules.roleOf(this.db, user);
     return role ? this.localText(role.name) : '';
   }
-  isMe(u: User) {
-    return u.id === this.auth.user()?.id;
+  isMe(user: User) {
+    return user.id === this.auth.user()?.id;
   }
   open(user?: User) {
     this.password.set('');
@@ -170,7 +172,8 @@ export class AdminUsers extends Screen {
       photo: draft.photo || undefined,
     };
     if (!(await this.act(() => this.api.saveUser(user, this.password()), this.t('saved')))) return;
-    if (this.isMe(user)) this.auth.set(user);
+    const saved = this.db.users.find((other) => other.id === user.id);
+    if (saved && this.isMe(saved)) this.auth.set(saved);
     this.panel().close();
   }
   closed() {

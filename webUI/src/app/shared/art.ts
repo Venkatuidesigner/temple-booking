@@ -11,5 +11,5 @@ import { TempleApi } from '../core/temple-api';
 export class Art {
   private api = inject(TempleApi);
   type = input.required<string>();
-  picture = computed(() => this.api.db()?.pictures.find((x) => x.id === this.type()));
+  picture = computed(() => this.api.db()?.pictures.find((picture) => picture.id === this.type()));
 }

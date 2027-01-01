@@ -15,17 +15,22 @@ import { WhatsappLink } from './whatsapp-link';
 })
 export class Ticket extends Screen {
   ref = input.required<string>();
-  booking = computed(() => this.db.bookings.find((b) => b.ref === this.ref())!);
-  festival = computed(() => this.db.festivals.find((f) => f.id === this.booking().festivalId)!);
-  slot = computed(() => this.db.slots.find((s) => s.id === this.booking().slotId)!);
+  booking = computed(() => this.db.bookings.find((booking) => booking.ref === this.ref())!);
+  // Both can be missing for an old booking whose festival or day was taken off the website.
+  festival = computed(() =>
+    this.db.festivals.find((festival) => festival.id === this.booking().festivalId),
+  );
+  slot = computed(() => this.db.slots.find((slot) => slot.id === this.booking().slotId));
+  festivalName = computed(() => this.localText(this.festival()?.name ?? this.db.temple.name));
+  time = computed(() => (this.slot() ? this.i18n.slot(this.slot()!) : '–'));
   live = computed(() => ['confirmed', 'pending', 'checkedin'].includes(this.booking().status));
   statusKey = computed(() => ('s_' + this.booking().status) as Key);
   lines() {
     const booking = this.booking();
     return [
-      this.localText(this.festival().name),
+      this.festivalName(),
       this.i18n.date(booking.date),
-      this.i18n.slot(this.slot()),
+      this.time(),
       `${booking.name}, ${this.i18n.people(booking.people)}`,
       this.t(this.statusKey()),
     ];
@@ -89,12 +94,14 @@ export class Ticket extends Screen {
       ),
     );
     text(this.ref(), 665, '700 ' + sans, 56, '#000');
-    this.lines().forEach((line, k) => text(line, 735 + k * 52, sans, 32, '#252638'));
+    this.lines().forEach((line, index) => text(line, 735 + index * 52, sans, 32, '#252638'));
     drawing.fillStyle = '#171c35';
     drawing.fillRect(0, height - 40, width, 40);
     drawing.fillStyle = '#c5a568';
     drawing.fillRect(0, height - 44, width, 4);
-    const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), 'image/png'));
+    const blob = await new Promise<Blob>((done) =>
+      canvas.toBlob((file) => done(file!), 'image/png'),
+    );
     saveFile(`${this.ref()}.png`, blob);
   }
 }

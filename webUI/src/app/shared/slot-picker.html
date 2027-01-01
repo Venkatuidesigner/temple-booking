@@ -8,10 +8,10 @@
   />
 </section>
 @if (date()) {
-  @for (d of [date()]; track d) {
+  @for (chosenDate of [date()]; track chosenDate) {
     <section class="sheet enter">
       <h2><app-icon name="clock" />{{ t('chooseTime') }}</h2>
-      <p class="sub">{{ i18n.date(d) }}</p>
+      <p class="sub">{{ i18n.date(chosenDate) }}</p>
       <app-radio-group
         class="choice slots"
         name="s"

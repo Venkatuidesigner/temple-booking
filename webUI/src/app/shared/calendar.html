@@ -23,7 +23,7 @@
       <span>{{ weekday }}</span>
     }
   </div>
-  @for (m of [month()]; track m) {
+  @for (shownMonth of [month()]; track shownMonth) {
     <app-radio-group
       class="grid"
       name="d"

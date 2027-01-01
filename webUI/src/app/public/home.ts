@@ -30,37 +30,40 @@ export class Home extends Screen {
   private still =
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   today = this.api.now().slice(0, 10);
-  notices = computed(() => this.db.announcements.filter((n) => n.active && !n.urgent));
-  urgent = computed(() => this.db.announcements.filter((n) => n.active && n.urgent));
+  notices = computed(() =>
+    this.db.announcements.filter((notice) => notice.active && !notice.urgent),
+  );
+  urgent = computed(() => this.db.announcements.filter((notice) => notice.active && notice.urgent));
   upcoming = computed(() =>
     this.db.festivals.filter(
-      (f) => f.status === 'published' && f.dates.some((d) => d.date >= this.today),
+      (festival) =>
+        festival.status === 'published' && festival.dates.some((day) => day.date >= this.today),
     ),
   );
   /** The next festival that has not started yet and takes bookings. */
   next = computed(() => {
-    const open = this.upcoming().filter((f) => f.dates.some((d) => d.open));
-    return open.find((f) => f.dates[0].date > this.today) ?? open[0];
+    const open = this.upcoming().filter((festival) => festival.dates.some((day) => day.open));
+    return open.find((festival) => festival.dates[0].date > this.today) ?? open[0];
   });
   days = computed(() =>
     this.next()
-      .dates.filter((d) => d.date >= this.today)
-      .map((d) => {
+      .dates.filter((day) => day.date >= this.today)
+      .map((day) => {
         const slots = this.db.slots.filter(
-          (x) => x.festivalId === this.next().id && x.date === d.date,
+          (slot) => slot.festivalId === this.next().id && slot.date === day.date,
         );
-        const total = slots.reduce((n, x) => n + x.capacity, 0);
+        const total = slots.reduce((total, slot) => total + slot.capacity, 0);
         const left = slots
-          .filter((x) => this.rules.slotState(this.db, x, this.api.now()) === 'open')
-          .reduce((n, x) => n + this.rules.placesLeft(this.db, x), 0);
-        return { date: d.date, left, pct: total ? 100 - (left / total) * 100 : 100 };
+          .filter((slot) => this.rules.slotState(this.db, slot, this.api.now()) === 'open')
+          .reduce((total, slot) => total + this.rules.placesLeft(this.db, slot), 0);
+        return { date: day.date, left, pct: total ? 100 - (left / total) * 100 : 100 };
       }),
   );
   isOpen(id: string) {
     return this.db.slots.some(
-      (s) =>
-        s.festivalId === id &&
-        ['open', 'full'].includes(this.rules.slotState(this.db, s, this.api.now())),
+      (slot) =>
+        slot.festivalId === id &&
+        ['open', 'full'].includes(this.rules.slotState(this.db, slot, this.api.now())),
     );
   }
   /** The words that follow the number in "344 places left", so the number can be animated on its own. */
@@ -68,7 +71,7 @@ export class Home extends Screen {
     return ' ' + this.t('left', '').trim();
   }
   countdown() {
-    const first = this.next().dates.find((d) => d.date >= this.today)!.date;
+    const first = this.next().dates.find((day) => day.date >= this.today)!.date;
     const days = Math.round((Date.parse(first) - Date.parse(this.today)) / 864e5);
     return days === 0 ? this.t('today') : days === 1 ? this.t('tomorrow') : this.t('inDays', days);
   }

@@ -36,7 +36,8 @@ export interface Temple {
   hours: { label: Bi; from: string; to: string }[];
 }
 export interface Settings {
-  demoNow: string;
+  /** The fixed clock of the sample data. */
+  demoNow?: string;
   maxPeople: number;
   cancelHours: number;
   servicesEnabled: boolean;
@@ -89,6 +90,8 @@ export interface Slot {
   walkInQuota: number;
   walkIns: number;
   open: boolean;
+  /** People booked, counted by the server. Without it, the bookings at hand are counted. */
+  booked?: number;
 }
 export interface Booking {
   ref: string;
@@ -116,6 +119,8 @@ export interface TempleService {
   contribution: number;
   capacity: number;
   dates: string[];
+  /** Places left by date, counted by the server. */
+  left?: Record<string, number>;
 }
 export interface ServiceBooking {
   ref: string;
@@ -143,7 +148,39 @@ export interface AuditEntry {
   after: string;
 }
 
-/** Everything the dummy JSON holds. The real API keeps this in SQL Server. */
+/** A time slot as the gate sees it. */
+export interface GateSlot extends Slot {
+  festivalName: Bi;
+  booked: number;
+  /** People checked in so far. */
+  arrived: number;
+}
+/** Only what the gate needs: no email, note or full mobile number. */
+export interface GateBooking {
+  ref: string;
+  name: string;
+  /** The last 4 digits. */
+  mobileEnd: string;
+  festivalId: string;
+  festivalName: Bi;
+  date: string;
+  slotId: string;
+  start: string;
+  end: string;
+  people: number;
+  assist: boolean;
+  status: BookingStatus;
+  checkedInAt?: string;
+  actual?: number;
+}
+export interface GateDay {
+  date: string;
+  slots: GateSlot[];
+  /** The latest check-ins, newest first. */
+  arrivals: GateBooking[];
+}
+
+/** What the screens read. A visitor has only the public parts and their own bookings. */
 export interface Db {
   temple: Temple;
   /** Set once an administrator saves the temple details, so the sample file no longer replaces them. */
@@ -170,5 +207,12 @@ export interface BookingInput {
   assist: boolean;
   email?: string;
   note?: string;
+}
+export interface ServiceBookingInput {
+  key: string;
+  serviceId: string;
+  date: string;
+  name: string;
+  mobile: string;
 }
 export type SlotState = 'open' | 'full' | 'closed' | 'past' | 'notopen';

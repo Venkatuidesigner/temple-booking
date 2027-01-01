@@ -17,17 +17,19 @@ import { WhatsappLink } from '../shared/whatsapp-link';
 export class FestivalPage extends Screen {
   id = input.required<string>();
   festival = computed(() =>
-    this.db.festivals.find((f) => f.id === this.id() && f.status === 'published'),
+    this.db.festivals.find(
+      (festival) => festival.id === this.id() && festival.status === 'published',
+    ),
   );
   /** The first date that has not passed, until the devotee picks another. */
   day = linkedSignal(() => {
     const dates = this.festival()?.dates ?? [];
-    return (dates.find((x) => x.date >= this.api.now().slice(0, 10)) ?? dates[0])?.date ?? '';
+    return (dates.find((day) => day.date >= this.api.now().slice(0, 10)) ?? dates[0])?.date ?? '';
   });
   shareLines = computed(() => {
     const festival = this.festival();
     if (!festival) return [];
-    const days = festival.dates.map((d) => this.i18n.shortDate(d.date));
+    const days = festival.dates.map((day) => this.i18n.shortDate(day.date));
     return [
       this.localText(festival.name),
       this.localText(this.db.temple.name),
@@ -37,19 +39,21 @@ export class FestivalPage extends Screen {
   });
   slots(date: string) {
     return this.db.slots
-      .filter((s) => s.festivalId === this.id() && s.date === date)
+      .filter((slot) => slot.festivalId === this.id() && slot.date === date)
       .sort((a, b) => a.start.localeCompare(b.start))
-      .map((s) => {
-        const left = this.rules.placesLeft(this.db, s);
+      .map((slot) => {
+        const left = this.rules.placesLeft(this.db, slot);
         return {
-          ...s,
-          state: this.rules.slotState(this.db, s, this.api.now()) as Key,
+          ...slot,
+          state: this.rules.slotState(this.db, slot, this.api.now()) as Key,
           left,
-          pct: 100 - (left / s.capacity) * 100,
+          pct: 100 - (left / slot.capacity) * 100,
         };
       });
   }
   canBook() {
-    return this.festival()!.dates.some((d) => this.slots(d.date).some((s) => s.state === 'open'));
+    return this.festival()!.dates.some((day) =>
+      this.slots(day.date).some((slot) => slot.state === 'open'),
+    );
   }
 }

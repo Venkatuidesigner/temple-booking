@@ -30,6 +30,6 @@ export class Gallery extends Screen {
   /** Goes round: after the last photo comes the first. */
   move(step: number) {
     const count = this.photos().length;
-    this.at.update((n) => (n + step + count) % count);
+    this.at.update((index) => (index + step + count) % count);
   }
 }

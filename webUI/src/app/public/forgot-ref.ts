@@ -28,8 +28,11 @@ export class ForgotRef extends Screen {
     this.found()
       .map((booking) => ({
         ...booking,
-        festival: this.db.festivals.find((f) => f.id === booking.festivalId)!.name,
-        slot: this.db.slots.find((s) => s.id === booking.slotId)!,
+        // Both can be missing for an old booking whose festival or day was taken off the website.
+        festival:
+          this.db.festivals.find((festival) => festival.id === booking.festivalId)?.name ??
+          this.db.temple.name,
+        slot: this.db.slots.find((slot) => slot.id === booking.slotId),
       }))
       .sort((a, b) => b.date.localeCompare(a.date)),
   );

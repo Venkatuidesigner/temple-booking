@@ -2,7 +2,7 @@
   <span class="badge"><app-icon name="gate" /></span>
   <div class="ttl">
     <h1>{{ t('gate') }}</h1>
-    <span>{{ i18n.date(today) }}</span>
+    <span>{{ i18n.date(today()) }}</span>
   </div>
   <button type="button" (click)="i18n.toggle()">
     {{ i18n.lang() === 'ta' ? 'English' : 'தமிழ்' }}
@@ -24,8 +24,16 @@
 </header>
 <main>
   <div class="desk">
+    @if (dayError()) {
+      <p class="err" role="alert">
+        {{ dayError() }}
+        @if (day()) {
+          {{ t('oldCounts') }}
+        }
+      </p>
+    }
     @if (slot(); as slot) {
-      <h2 class="fest"><app-icon name="festival" />{{ festivalOf(slot.festivalId) }}</h2>
+      <h2 class="fest"><app-icon name="festival" />{{ localText(slot.festivalName) }}</h2>
       <app-radio-group
         class="tabs"
         name="slot"
@@ -37,22 +45,20 @@
           <label appRadio [value]="option.id"
             >{{ i18n.slot(option) }}
             @if (manyFestivals()) {
-              <small>{{ festivalOf(option.festivalId) }}</small>
+              <small>{{ localText(option.festivalName) }}</small>
             }
-            <small>{{
-              t('seats', rules.bookedCount(db, option.id), option.capacity)
-            }}</small></label
+            <small>{{ t('seats', option.booked, option.capacity) }}</small></label
           >
         }
       </app-radio-group>
       <div class="nums">
         <section class="arrive">
-          <div class="ring" [style.--p]="booked() ? (came() / booked()) * 100 : 0">
-            <b [appCount]="came()"></b>
+          <div class="ring" [style.--p]="slot.booked ? (slot.arrived / slot.booked) * 100 : 0">
+            <b [appCount]="slot.arrived"></b>
           </div>
           <div>
             <h2>{{ t('arrived') }}</h2>
-            <p>{{ t('expected', booked()) }}</p>
+            <p>{{ t('expected', slot.booked) }}</p>
           </div>
         </section>
         <section>
@@ -82,8 +88,10 @@
       @if (walkInError()) {
         <p class="err" role="alert">{{ walkInError() }}</p>
       }
-    } @else {
+    } @else if (day()) {
       <p class="empty"><app-icon name="clock" />{{ t('noSlots') }}</p>
+    } @else if (!dayError()) {
+      <p class="empty" role="status"><app-icon name="clock" />{{ t('loading') }}</p>
     }
 
     @if (!current()) {
@@ -97,7 +105,8 @@
           autocomplete="off"
           autocapitalize="characters"
           [(ngModel)]="query"
-        /><button class="go"><app-icon name="search" />{{ t('check') }}</button
+        /><button class="go" [appLoading]="busy()">
+          <app-icon name="search" />{{ t('check') }}</button
         ><button class="alt" type="button" (click)="scanning() ? stop() : scan()">
           <app-icon [name]="scanning() ? 'cross' : 'qr'" />{{ t(scanning() ? 'stopScan' : 'scan') }}
         </button>
@@ -113,8 +122,8 @@
             <li>
               <button type="button" (click)="pick(match)">
                 <b>{{ match.name }}</b><span
-                  >{{ festivalOf(match.festivalId) }}, {{ i18n.shortDate(match.date) }},
-                  {{ i18n.time(slotOf(match).start) }}, {{ i18n.people(match.people) }},
+                  >{{ localText(match.festivalName) }}, {{ i18n.shortDate(match.date) }},
+                  {{ i18n.time(match.start) }}, {{ i18n.people(match.people) }},
                   {{ statusText(match.status) }}</span
                 >
               </button>
@@ -124,7 +133,7 @@
       }
       @if (error()) {
         <p class="big bad" role="alert"><app-icon name="alert" />{{ error() }}</p>
-      } @else if (!matches().length) {
+      } @else if (api.isSample && !matches().length) {
         <p class="sub">{{ t('tryIt', 'OAT-GATE2', '9000000002') }}</p>
       }
     }
@@ -138,10 +147,10 @@
         /></span>
         <h2>{{ verdict().text }}</h2>
         <p class="nm">{{ booking.name }}</p>
-        <p>{{ booking.ref }}, {{ hideMobile(booking.mobile) }}</p>
-        <p>{{ festivalOf(booking.festivalId) }}</p>
+        <p>{{ booking.ref }}, {{ '••••••' + booking.mobileEnd }}</p>
+        <p>{{ localText(booking.festivalName) }}</p>
         <p>
-          {{ i18n.shortDate(booking.date) }}, {{ i18n.slot(slotOf(booking)) }},
+          {{ i18n.shortDate(booking.date) }}, {{ i18n.slot(booking) }},
           {{ i18n.people(booking.people) }}
         </p>
         @if (booking.assist) {
@@ -187,6 +196,8 @@
         }
       </ul>
     </section>
-    <p class="sampleline">{{ t('sample', i18n.dateTime(api.now())) }}</p>
+    @if (api.isSample) {
+      <p class="sampleline">{{ t('sample', i18n.dateTime(api.now())) }}</p>
+    }
   </aside>
 </main>

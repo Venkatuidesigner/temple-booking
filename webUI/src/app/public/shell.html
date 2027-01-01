@@ -89,7 +89,9 @@
     <a class="signin-link" [routerLink]="access.home()"
       ><app-icon name="user" />{{ t(staffLink()) }}</a
     >
-    <span>{{ t('sample', i18n.dateTime(api.now())) }}</span>
+    @if (api.isSample) {
+      <span>{{ t('sample', i18n.dateTime(api.now())) }}</span>
+    }
   </p>
 </footer>
 <nav class="tabbar noprint" [attr.aria-label]="t('menu')">

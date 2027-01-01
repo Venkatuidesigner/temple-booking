@@ -15,14 +15,16 @@ import { PageHead } from '../shared/page-head';
 export class Festivals extends Screen {
   list = computed(() =>
     this.db.festivals.filter(
-      (f) => f.status === 'published' && f.dates.some((d) => d.date >= this.api.now().slice(0, 10)),
+      (festival) =>
+        festival.status === 'published' &&
+        festival.dates.some((day) => day.date >= this.api.now().slice(0, 10)),
     ),
   );
   isOpen(id: string) {
     return this.db.slots.some(
-      (s) =>
-        s.festivalId === id &&
-        ['open', 'full'].includes(this.rules.slotState(this.db, s, this.api.now())),
+      (slot) =>
+        slot.festivalId === id &&
+        ['open', 'full'].includes(this.rules.slotState(this.db, slot, this.api.now())),
     );
   }
 }

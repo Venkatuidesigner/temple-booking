@@ -65,7 +65,9 @@
             <button type="button" (click)="chosen.emit(booking.ref)">
               <span
                 ><b>{{ localText(booking.festival) }}</b
-                ><small>{{ i18n.date(booking.date) }}, {{ i18n.slot(booking.slot) }}</small
+                ><small
+                  >{{ i18n.date(booking.date)
+                  }}{{ booking.slot ? ', ' + i18n.slot(booking.slot) : '' }}</small
                 ><small>{{ booking.ref }} · {{ statusText(booking.status) }}</small></span
               ><app-icon name="arrow" />
             </button>

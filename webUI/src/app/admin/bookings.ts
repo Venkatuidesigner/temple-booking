@@ -40,13 +40,17 @@ export class AdminBookings extends Filtered {
     const words = this.query().trim().toLowerCase();
     return this.rows()
       .filter(
-        (b) =>
+        (booking) =>
           !words ||
-          b.ref.toLowerCase().includes(words) ||
-          b.mobile.includes(words) ||
-          b.name.toLowerCase().includes(words),
+          booking.ref.toLowerCase().includes(words) ||
+          booking.mobile.includes(words) ||
+          booking.name.toLowerCase().includes(words),
       )
-      .map((b) => ({ ...b, festival: b.festivalId, start: this.slotOf(b).start }))
+      .map((booking) => ({
+        ...booking,
+        festival: booking.festivalId,
+        start: this.slotOf(booking).start,
+      }))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   });
 
@@ -64,7 +68,7 @@ export class AdminBookings extends Filtered {
       dateColumn(
         this.t('date'),
         (row) => row.date,
-        (d) => this.i18n.shortDate(d),
+        (date) => this.i18n.shortDate(date),
       ),
       {
         headerName: this.t('time'),
@@ -95,7 +99,7 @@ export class AdminBookings extends Filtered {
       },
     ];
   });
-  current = computed(() => this.db.bookings.find((b) => b.ref === this.ref()));
+  current = computed(() => this.db.bookings.find((booking) => booking.ref === this.ref()));
   constructor() {
     super();
     effect(() => {
@@ -105,11 +109,13 @@ export class AdminBookings extends Filtered {
   }
   /** Counts ignore the status filter itself, so every chip shows what choosing it would list. */
   countOf(status: BookingStatus) {
-    const ids = new Set(this.slots().map((x) => x.id));
-    return this.db.bookings.filter((b) => ids.has(b.slotId) && b.status === status).length;
+    const ids = new Set(this.slots().map((slot) => slot.id));
+    return this.db.bookings.filter(
+      (booking) => ids.has(booking.slotId) && booking.status === status,
+    ).length;
   }
   slotOf(booking: Booking) {
-    return this.db.slots.find((s) => s.id === booking.slotId)!;
+    return this.db.slots.find((slot) => slot.id === booking.slotId)!;
   }
   open(booking: Booking) {
     this.reason.set('');
@@ -124,7 +130,7 @@ export class AdminBookings extends Filtered {
   }
   checkInAgain(booking: Booking) {
     return this.act(
-      () => this.api.checkIn(booking.ref, booking.actual ?? booking.people, true),
+      () => this.api.checkInAgain(booking.ref, booking.actual ?? booking.people),
       this.t('saved'),
     );
   }

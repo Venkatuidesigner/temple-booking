@@ -44,7 +44,7 @@ export class AdminRoles extends Screen {
     const area = this.choiceFilter();
     return this.rows().filter(
       (role) =>
-        (!area || role.areas.some((x) => x === area)) &&
+        (!area || role.areas.some((choice) => choice === area)) &&
         (role.name.en.toLowerCase().includes(name) || role.name.ta.includes(name)),
     );
   });
@@ -94,7 +94,7 @@ export class AdminRoles extends Screen {
   }
 
   open(id?: string) {
-    const role = this.db.roles.find((x) => x.id === id);
+    const role = this.db.roles.find((role) => role.id === id);
     this.error.set('');
     this.isNew.set(!role);
     this.draft.set(
@@ -106,7 +106,9 @@ export class AdminRoles extends Screen {
   }
   allow(area: Area, on: boolean) {
     this.draft.update((role) => {
-      const chosen = this.areas.filter((x) => (x === area ? on : role!.areas.includes(x)));
+      const chosen = this.areas.filter((choice) =>
+        choice === area ? on : role!.areas.includes(choice),
+      );
       return { ...role!, areas: chosen };
     });
   }

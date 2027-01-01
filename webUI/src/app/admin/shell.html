@@ -147,6 +147,8 @@
       <app-page-skeleton [blocks]="page.blocks()" />
     }
     <router-outlet />
-    <p class="sampleline">{{ t('sample', i18n.dateTime(api.now())) }}</p>
+    @if (api.isSample) {
+      <p class="sampleline">{{ t('sample', i18n.dateTime(api.now())) }}</p>
+    }
   </main>
 </div>

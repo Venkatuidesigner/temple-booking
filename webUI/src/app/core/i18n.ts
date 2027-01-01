@@ -3,16 +3,16 @@ import type { Bi, Lang, Slot } from './models';
 import { Key, STRINGS } from './strings';
 
 const store = {
-  get: (k: string) => {
+  get: (key: string) => {
     try {
-      return localStorage.getItem(k);
+      return localStorage.getItem(key);
     } catch {
       return null;
     }
   },
-  set: (k: string, v: string) => {
+  set: (key: string, value: string) => {
     try {
-      localStorage.setItem(k, v);
+      localStorage.setItem(key, value);
     } catch {
       /* storage is optional */
     }
@@ -29,20 +29,20 @@ export class I18n {
     });
   }
   toggle() {
-    this.lang.update((l) => (l === 'ta' ? 'en' : 'ta'));
+    this.lang.update((lang) => (lang === 'ta' ? 'en' : 'ta'));
   }
 
   t(key: Key, ...args: (string | number)[]): string {
     return args.reduce<string>(
-      (s, a, i) => s.replaceAll(`{${i}}`, String(a)),
+      (text, value, index) => text.replaceAll(`{${index}}`, String(value)),
       STRINGS[key][this.lang() === 'en' ? 0 : 1],
     );
   }
   localText(text: Bi): string {
     return text[this.lang()];
   }
-  people(n: number) {
-    return n === 1 ? this.t('person1') : this.t('people', n);
+  people(count: number) {
+    return count === 1 ? this.t('person1') : this.t('people', count);
   }
 
   private format(iso: string, options: Intl.DateTimeFormatOptions) {
@@ -74,8 +74,8 @@ export class I18n {
     if (this.lang() === 'en') return `${clock} ${hour < 12 ? 'AM' : 'PM'}`;
     return `${hour < 4 ? 'இரவு' : hour < 12 ? 'காலை' : hour < 16 ? 'மதியம்' : hour < 19 ? 'மாலை' : 'இரவு'} ${clock}`;
   }
-  slot(s: Pick<Slot, 'start' | 'end'>) {
-    return `${this.time(s.start)} – ${this.time(s.end)}`;
+  slot(slot: Pick<Slot, 'start' | 'end'>) {
+    return `${this.time(slot.start)} – ${this.time(slot.end)}`;
   }
   dateTime(iso: string) {
     return `${this.shortDate(iso)}, ${this.time(iso.slice(11, 16))}`;

@@ -43,10 +43,15 @@ export class MyBooking extends Screen {
   changing = signal(false);
   newDate = signal('');
   newSlot = signal('');
-  booking = computed(() => this.db.bookings.find((b) => b.ref === this.found()));
-  slot = computed(() => this.db.slots.find((s) => s.id === this.booking()?.slotId));
-  festival = computed(() => this.db.festivals.find((f) => f.id === this.booking()?.festivalId));
-  changeUntil = computed(() => this.rules.cancelDeadline(this.db, this.slot()!));
+  booking = computed(() => this.db.bookings.find((booking) => booking.ref === this.found()));
+  slot = computed(() => this.db.slots.find((slot) => slot.id === this.booking()?.slotId));
+  festival = computed(() =>
+    this.db.festivals.find((festival) => festival.id === this.booking()?.festivalId),
+  );
+  changeUntil = computed(() => {
+    const slot = this.slot();
+    return slot ? this.rules.cancelDeadline(this.db, slot) : '';
+  });
   canCancel = computed(
     () =>
       !!this.booking() &&

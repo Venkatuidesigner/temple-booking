@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Screen } from '../core/base';
 import { Calendar } from './calendar';
@@ -27,30 +27,38 @@ export class SlotPicker extends Screen {
   date = model('');
   slotId = model('');
 
+  constructor() {
+    super();
+    // Places go quickly when booking opens, so they are counted again before someone chooses.
+    effect(() => {
+      void this.api.refreshPlaces(this.festivalId());
+    });
+  }
+
   private all = computed(() =>
     this.db.slots
-      .filter((s) => s.festivalId === this.festivalId())
+      .filter((slot) => slot.festivalId === this.festivalId())
       .sort((a, b) => a.start.localeCompare(b.start))
-      .map((s) => {
-        const left = this.rules.placesLeft(this.db, s);
-        const state = this.rules.slotState(this.db, s, this.api.now());
-        const mine = s.id === this.current();
+      .map((slot) => {
+        const left = this.rules.placesLeft(this.db, slot);
+        const state = this.rules.slotState(this.db, slot, this.api.now());
+        const mine = slot.id === this.current();
         return {
-          ...s,
+          ...slot,
           left,
           state,
           mine,
           free: state === 'open' && !mine && left >= this.people(),
-          pct: 100 - (left / s.capacity) * 100,
+          pct: 100 - (left / slot.capacity) * 100,
         };
       }),
   );
-  slots = computed(() => this.all().filter((s) => s.date === this.date()));
+  slots = computed(() => this.all().filter((slot) => slot.date === this.date()));
   days = computed(() =>
     this.rules.bookingDates(this.db, this.festivalId(), this.api.now()).map((date) => {
-      const slots = this.all().filter((s) => s.date === date);
-      const left = slots.filter((s) => s.free).reduce((n, s) => n + s.left, 0);
-      const full = slots.some((s) => s.state === 'full' || s.state === 'open');
+      const slots = this.all().filter((slot) => slot.date === date);
+      const left = slots.filter((slot) => slot.free).reduce((total, slot) => total + slot.left, 0);
+      const full = slots.some((slot) => slot.state === 'full' || slot.state === 'open');
       return {
         date,
         off: !left,
@@ -63,8 +71,8 @@ export class SlotPicker extends Screen {
     this.date.set(date);
     this.slotId.set('');
   }
-  note(s: { mine: boolean; state: string; left: number }) {
-    if (s.mine) return this.t('yourTime');
-    return s.state === 'open' ? this.t('left', s.left) : this.t(s.state as 'full');
+  note(slot: { mine: boolean; state: string; left: number }) {
+    if (slot.mine) return this.t('yourTime');
+    return slot.state === 'open' ? this.t('left', slot.left) : this.t(slot.state as 'full');
   }
 }

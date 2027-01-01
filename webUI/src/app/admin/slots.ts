@@ -35,25 +35,30 @@ export class AdminSlots extends Screen {
   isNew = signal(false);
   messageTa = signal('');
   messageEn = signal('');
-  chosenFestival = computed(() => this.db.festivals.find((x) => x.id === this.festivalId()));
-  festivalOptions = computed(() =>
-    this.db.festivals.map((x) => ({ value: x.id, label: this.localText(x.name) })),
+  chosenFestival = computed(() =>
+    this.db.festivals.find((festival) => festival.id === this.festivalId()),
   );
-  dateOptions = computed(() =>
-    (this.chosenFestival()?.dates ?? []).map((d) => ({
-      value: d.date,
-      label: this.i18n.date(d.date),
+  festivalOptions = computed(() =>
+    this.db.festivals.map((festival) => ({
+      value: festival.id,
+      label: this.localText(festival.name),
     })),
   );
-  day = computed(() => this.chosenFestival()?.dates.find((d) => d.date === this.date()));
+  dateOptions = computed(() =>
+    (this.chosenFestival()?.dates ?? []).map((day) => ({
+      value: day.date,
+      label: this.i18n.date(day.date),
+    })),
+  );
+  day = computed(() => this.chosenFestival()?.dates.find((day) => day.date === this.date()));
   rows = computed(() =>
     this.db.slots
-      .filter((s) => s.festivalId === this.festivalId() && s.date === this.date())
+      .filter((slot) => slot.festivalId === this.festivalId() && slot.date === this.date())
       .sort((a, b) => a.start.localeCompare(b.start))
-      .map((s) => ({
-        ...s,
-        booked: this.rules.bookedCount(this.db, s.id),
-        state: this.rules.slotState(this.db, s, this.api.now()),
+      .map((slot) => ({
+        ...slot,
+        booked: this.rules.bookedCount(this.db, slot.id),
+        state: this.rules.slotState(this.db, slot, this.api.now()),
       })),
   );
   constructor() {
@@ -64,7 +69,7 @@ export class AdminSlots extends Screen {
       untracked(() => {
         this.pickFestival(
           festivalId ??
-            this.db.festivals.find((x) => x.dates[0].date > this.api.now())?.id ??
+            this.db.festivals.find((festival) => festival.dates[0].date > this.api.now())?.id ??
             this.db.festivals[0].id,
         );
         if (date) this.date.set(date);
@@ -72,8 +77,8 @@ export class AdminSlots extends Screen {
     });
   }
   totals = computed(() => {
-    const capacity = this.rows().reduce((n, s) => n + s.capacity, 0);
-    const booked = this.rows().reduce((n, s) => n + s.booked, 0);
+    const capacity = this.rows().reduce((total, slot) => total + slot.capacity, 0);
+    const booked = this.rows().reduce((total, slot) => total + slot.booked, 0);
     return { capacity, booked, pct: capacity ? (booked / capacity) * 100 : 0 };
   });
   pct(a: number, b: number) {
@@ -89,7 +94,7 @@ export class AdminSlots extends Screen {
     const last = this.rows().at(-1);
     this.draft.set(
       slot
-        ? { ...this.db.slots.find((x) => x.id === slot.id)! }
+        ? { ...this.db.slots.find((other) => other.id === slot.id)! }
         : {
             id: 's' + crypto.randomUUID().slice(0, 8),
             festivalId: this.festivalId(),
@@ -116,12 +121,13 @@ export class AdminSlots extends Screen {
     await this.act(() => this.api.setSlotOpen(slot.id, !slot.open), this.t('saved'));
   }
   async toggleDay() {
-    const festival = structuredClone(this.chosenFestival()!);
-    const day = festival.dates.find((x) => x.date === this.date())!;
+    const day = this.day()!;
     const question = this.t('askDayOff', this.i18n.shortDate(day.date));
     if (day.open && !(await this.alerts.confirm(question, this.t('closeSlot')))) return;
-    day.open = !day.open;
-    await this.act(() => this.api.saveFestival(festival), this.t('saved'));
+    await this.act(
+      () => this.api.setDayOpen(this.festivalId(), day.date, !day.open),
+      this.t('saved'),
+    );
   }
   openStop() {
     this.messageTa.set(STRINGS.stopTa[1]);

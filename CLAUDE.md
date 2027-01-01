@@ -1,6 +1,6 @@
 # Temple festival booking
 
-Festival-day slot booking for Sri Ranganathar Temple, Mecheri. Angular 22, Tamil and English. The app runs on sample JSON and keeps changes in the browser. The server is in `webapi` (.NET 10, SQL Server, Swagger), and the app is not connected to it yet. `webUI` is the website and `webapi` is the server. See `webUI/README.md` for setup, demo logins and the sample data files. Paths below are inside `webUI`.
+Festival-day slot booking for Sri Ranganathar Temple, Mecheri. Angular 22, Tamil and English. The app gets its data from the server in `webapi` (.NET 10, SQL Server, Swagger). The demo build on GitHub Pages runs on sample JSON and keeps changes in the browser. `webUI` is the website and `webapi` is the server. See `webUI/README.md` for setup, demo logins and the sample data files. Paths below are inside `webUI`.
 
 ## What the project has
 
@@ -27,12 +27,15 @@ Roles: super administrator, temple administrator, gate staff, and custom roles m
 
 Website, from the `webUI` folder, with Node 22.22.3:
 
-    npm start        # http://localhost:4200
+    npm start        # http://localhost:4200, needs the server on port 5080
+    npm run start:demo    # sample data, no server
     npm test         # booking rules and phone formatting
+    npm run e2e      # Playwright, with its own API and database
     npm run build
+    npm run build:demo    # what GitHub Pages publishes
     npm run data     # writes public/data again from tools/make-dummy-data.mjs
 
-Before finishing a change, run `npx prettier --check src tests tools`, `npm test` and `npm run build`.
+Before finishing a change, run `npx prettier --check src tests tools e2e`, `npm test`, `npm run e2e` and `npm run build`.
 
 The server, from the `webapi` folder:
 
@@ -42,12 +45,14 @@ The server, from the `webapi` folder:
 ## How it fits together
 
 - `core/rules.ts` holds every booking rule as pure functions: data in, new data out, `RuleError` when a rule says no. Put rules here, not in screens, and test them in `tests/rules.test.ts`.
-- `core/temple-api.ts` is the contract for data. `core/dummy-temple-api.ts` is the sample version. A real API replaces it in `app.config.ts`.
+- `core/temple-api.ts` is the contract for data. `core/http-temple-api.ts` uses the server and `core/dummy-temple-api.ts` is the sample version; change both together. `core/data-source.ts` chooses, and the `demo` configuration in `angular.json` swaps it.
+- `src/environments` has `environment.ts` for production and `environment.development.ts` for development. Keep the same names in both, and no secrets.
+- Every call goes through `core/api-interceptor.ts`, and every problem becomes a `RuleError` in `core/api-errors.ts`. A new error code needs an entry in `RULE_CODES` and an `e_` text.
 - `core/base.ts` has `Screen`, the base class of the pages. It gives `t()` for texts, `localText()` for data stored in both languages, `i18n` for dates and times, `rules`, and `act()` to run a command with a loader and error message.
 - `core/strings.ts` holds all texts as `[English, Tamil]`. Every new text needs both.
 - `core/access.ts` decides which pages a role can open.
 - `shared/forms` has the form controls, built on ControlValueAccessor. `shared/slot-picker` is used for new bookings and for changing one.
-- The app uses a fixed date, `demoNow` in `public/data/settings.json`. Use `api.now()`, never the real clock.
+- The sample data uses a fixed date, `demoNow` in `public/data/settings.json`; otherwise the server's clock counts. Use `api.now()`, never the real clock.
 - When the shape or dates of the sample data change, raise the version in `KEY` in `dummy-temple-api.ts`, or browsers keep the old copy.
 
 - `webapi` repeats the rules of `rules.ts` in `Services`. Change both together. Every table has `created_date`, `created_by`, `modified_date`, `modified_by` and `is_active`, filled by `TempleDb`.
@@ -72,4 +77,4 @@ The server, from the `webapi` folder:
 
 ## Publishing
 
-A push to `main` runs the tests, builds, and publishes to GitHub Pages (`.github/workflows/pages.yml`, in the top folder): https://venkatuidesigner.github.io/temple-booking/
+A push to `main` runs the tests, builds, and publishes the demo build to GitHub Pages (`.github/workflows/pages.yml`, in the top folder): https://venkatuidesigner.github.io/temple-booking/

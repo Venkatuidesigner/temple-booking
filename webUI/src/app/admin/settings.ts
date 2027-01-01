@@ -10,13 +10,15 @@ import { LoadingButton } from '../shared/loading-button';
   templateUrl: './settings.html',
 })
 export class AdminSettings extends Screen {
-  resetDialog = viewChild.required<ElementRef<HTMLDialogElement>>('resetDialog');
-  draft = computed(() => ({ ...this.db.settings }));
+  resetDialog = viewChild<ElementRef<HTMLDialogElement>>('resetDialog');
+  private saved = computed(() => this.db.settings);
+  /** What is typed here stays until the settings themselves change. */
+  draft = computed(() => ({ ...this.saved() }));
   save() {
     return this.act(() => this.api.saveSettings({ ...this.draft() }), this.t('saved'));
   }
   async reset() {
-    await this.act(() => this.api.reset(), this.t('saved'));
-    this.resetDialog().nativeElement.close();
+    await this.act(async () => this.api.reset?.(), this.t('saved'));
+    this.resetDialog()?.nativeElement.close();
   }
 }

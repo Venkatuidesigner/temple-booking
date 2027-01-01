@@ -1,4 +1,4 @@
-import { Directive, Injectable, inject, signal } from '@angular/core';
+import { Directive, ErrorHandler, Injectable, inject, signal } from '@angular/core';
 import { Alerts } from './alerts';
 import { I18n } from './i18n';
 import type { Bi, BookingStatus, Db } from './models';
@@ -28,6 +28,7 @@ export abstract class Screen {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly rules = rules;
+  private errors = inject(ErrorHandler);
   /** Screens are only shown once data has loaded. */
   get db(): Db {
     return this.api.db()!;
@@ -43,10 +44,17 @@ export abstract class Screen {
   statusText(status: BookingStatus) {
     return this.t(`s_${status}`);
   }
-  message(e: unknown): string {
-    if (!(e instanceof rules.RuleError)) throw e;
-    const detail = /^\d{4}-\d\d-\d\dT/.test(e.detail) ? this.i18n.dateTime(e.detail) : e.detail;
-    return this.t(('e_' + e.code) as Key, detail);
+  message(problem: unknown): string {
+    if (problem instanceof rules.RuleError)
+      return this.t(`e_${problem.code}`, this.readable(problem.detail));
+    // A fault in the app itself. The person gets a plain message, and the console gets the details.
+    this.errors.handleError(problem);
+    return this.t('e_server_error');
+  }
+  /** Dates in a detail are shown as people write them. */
+  private readable(detail: string) {
+    if (/^\d{4}-\d\d-\d\dT/.test(detail)) return this.i18n.dateTime(detail);
+    return /^\d{4}-\d\d-\d\d$/.test(detail) ? this.i18n.date(detail) : detail;
   }
   /** Runs one command: blocks double taps, shows the message if a rule refuses. */
   async act<T>(work: () => Promise<T>, ok?: string): Promise<{ value: T } | null> {
@@ -57,8 +65,8 @@ export abstract class Screen {
       const value = await work();
       if (ok) void this.alerts.success(ok);
       return { value };
-    } catch (e) {
-      this.error.set(this.message(e));
+    } catch (problem) {
+      this.error.set(this.message(problem));
       return null;
     } finally {
       this.busy.set(false);

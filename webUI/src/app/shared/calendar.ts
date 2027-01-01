@@ -34,24 +34,24 @@ export class Calendar {
   value = model('');
   label = input('');
   at = signal(0);
-  months = computed(() => [...new Set(this.days().map((d) => d.date.slice(0, 7)))]);
+  months = computed(() => [...new Set(this.days().map((day) => day.date.slice(0, 7)))]);
   month = computed(() => this.months()[this.at()] ?? this.months()[0] ?? '');
   title = computed(() => `${this.i18n.month(this.month() + '-01')} ${this.month().slice(0, 4)}`);
   weekdays = computed(() => WEEK.map((day) => this.i18n.weekday(day)));
   cells = computed(() =>
     monthDays(this.month()).map(
-      (date) => date && { date, day: this.days().find((d) => d.date === date) },
+      (date) => date && { date, day: this.days().find((day) => day.date === date) },
     ),
   );
   constructor() {
     // Show the month of the chosen date, or the first month when the list of days changes.
     effect(() => {
       const months = this.months();
-      const v = this.value();
-      untracked(() => this.at.set(Math.max(0, months.indexOf(v.slice(0, 7)))));
+      const value = this.value();
+      untracked(() => this.at.set(Math.max(0, months.indexOf(value.slice(0, 7)))));
     });
   }
   move(step: number) {
-    this.at.update((n) => Math.min(Math.max(n + step, 0), this.months().length - 1));
+    this.at.update((index) => Math.min(Math.max(index + step, 0), this.months().length - 1));
   }
 }

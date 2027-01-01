@@ -14,7 +14,7 @@ import { WEEK, addDays, addMonths, monthDays } from '../month';
 import { formControl, nextId } from './control';
 import { PopupControl } from './popup-control';
 
-const pad = (n: number) => String(n).padStart(2, '0');
+const pad = (number: number) => String(number).padStart(2, '0');
 const DEFAULT_TIME = '18:00';
 
 /**
@@ -58,10 +58,10 @@ export class DateField extends PopupControl<string> {
     const day = this.date() && `${this.i18n.shortDate(this.date())} ${this.date().slice(0, 4)}`;
     return [day, this.time() && this.i18n.time(this.time())].filter(Boolean).join(', ');
   });
-  readonly hours = Array.from({ length: 12 }, (_, k) => k + 1);
+  readonly hours = Array.from({ length: 12 }, (_, index) => index + 1);
   /** Every five minutes, plus the saved minute if it falls between. */
   minutes = computed(() => {
-    const steps = Array.from({ length: 12 }, (_, k) => k * 5);
+    const steps = Array.from({ length: 12 }, (_, index) => index * 5);
     const saved = this.time() ? this.clock().minute : 0;
     return [...new Set([...steps, saved])].sort((a, b) => a - b);
   });

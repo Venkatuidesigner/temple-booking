@@ -42,18 +42,23 @@ export class AdminReports extends Screen {
   festivalId = signal(this.db.festivals[0]?.id ?? '');
   date = signal('');
 
-  festival = computed(() => this.db.festivals.find((f) => f.id === this.festivalId()));
+  festival = computed(() =>
+    this.db.festivals.find((festival) => festival.id === this.festivalId()),
+  );
   festivals = computed(() =>
-    this.db.festivals.map((f) => ({ value: f.id, label: this.localText(f.name) })),
+    this.db.festivals.map((festival) => ({
+      value: festival.id,
+      label: this.localText(festival.name),
+    })),
   );
   private slots = computed(() =>
     this.db.slots
-      .filter((s) => s.festivalId === this.festivalId())
+      .filter((slot) => slot.festivalId === this.festivalId())
       .sort((a, b) => this.rules.slotStart(a).localeCompare(this.rules.slotStart(b))),
   );
   dates = computed(() => [
     { value: '', label: this.t('all') },
-    ...[...new Set(this.slots().map((s) => s.date))].map((date) => ({
+    ...[...new Set(this.slots().map((slot) => slot.date))].map((date) => ({
       value: date,
       label: this.i18n.date(date),
     })),
@@ -61,11 +66,11 @@ export class AdminReports extends Screen {
 
   rows = computed<ReportRow[]>(() =>
     this.slots()
-      .filter((s) => !this.date() || s.date === this.date())
+      .filter((slot) => !this.date() || slot.date === this.date())
       .map((slot) => this.rowOf(slot)),
   );
   totals = computed(() => {
-    const total = (key: Count) => this.rows().reduce((n, row) => n + row[key], 0);
+    const total = (key: Count) => this.rows().reduce((total, row) => total + row[key], 0);
     return Object.fromEntries(COUNTS.map((key) => [key, total(key)])) as Record<Count, number>;
   });
   columns = computed<ColDef<ReportRow>[]>(() => [
@@ -91,10 +96,12 @@ export class AdminReports extends Screen {
   ]);
 
   private rowOf(slot: Slot): ReportRow {
-    const bookings = this.db.bookings.filter((b) => b.slotId === slot.id);
-    const people = (list: Booking[]) => list.reduce((n, b) => n + b.people, 0);
-    const arrived = bookings.reduce((n, b) => n + (b.actual ?? 0), 0);
-    const expected = bookings.filter((b) => b.status === 'confirmed' || b.status === 'checkedin');
+    const bookings = this.db.bookings.filter((booking) => booking.slotId === slot.id);
+    const people = (list: Booking[]) => list.reduce((total, b) => total + b.people, 0);
+    const arrived = bookings.reduce((total, b) => total + (b.actual ?? 0), 0);
+    const expected = bookings.filter(
+      (booking) => booking.status === 'confirmed' || booking.status === 'checkedin',
+    );
     const ended = this.rules.slotEnd(slot) <= this.api.now();
     return {
       slot,
@@ -104,7 +111,7 @@ export class AdminReports extends Screen {
       arrived,
       noShows: ended ? people(expected) - arrived : 0,
       walkins: slot.walkIns,
-      cancelled: people(bookings.filter((b) => b.status === 'cancelled')),
+      cancelled: people(bookings.filter((booking) => booking.status === 'cancelled')),
     };
   }
   shownCount(row: ReportRow, key: Count): number | string {

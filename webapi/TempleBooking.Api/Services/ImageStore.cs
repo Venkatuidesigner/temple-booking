@@ -1,13 +1,14 @@
 namespace TempleBooking.Api.Services;
 
-/// <summary>Keeps uploaded images in a folder next to the API.</summary>
-public class ImageStore(IWebHostEnvironment environment)
+/// <summary>Keeps uploaded images in a folder next to the API, or in the one set as Uploads:Folder.</summary>
+public class ImageStore(IWebHostEnvironment environment, IConfiguration configuration)
 {
     public const int MostBytes = 3 * 1024 * 1024;
     public const string Address = "/uploads";
 
     public string Folder { get; } =
-        Directory.CreateDirectory(Path.Combine(environment.ContentRootPath, "uploads")).FullName;
+        Directory.CreateDirectory(
+            Path.Combine(environment.ContentRootPath, configuration["Uploads:Folder"] ?? "uploads")).FullName;
 
     public async Task<string> Save(IFormFile file)
     {

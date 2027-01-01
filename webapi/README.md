@@ -2,7 +2,7 @@
 
 The server for the temple booking website: .NET 10 and SQL Server. All 49 APIs are listed in Swagger, where you can also try them.
 
-The website does not use it yet. It still runs on its sample data. What has to change there is in [../docs/api.md](../docs/api.md), part 7.
+The website in [webUI](../webUI/README.md) gets its data from here. Only the demo website on GitHub Pages still runs on sample data.
 
 ## Run it
 
@@ -48,7 +48,9 @@ The tests start the whole API and send real requests to it, on a new SQLite file
 | `Jwt__Key`                                     | A secret text of at least 32 letters, for the sign-in tokens   |
 | `FirstAdmin__Username`, `__Password`, `__Name` | The first super administrator. Needed for the first start only |
 
-Keep these on the server, never in this repository. It is public.
+Uploaded pictures are kept in the folder `uploads` next to the API. Set `Uploads__Folder` to use another one.
+
+Keep the settings on the server, never in this repository. It is public.
 
 SMS is not connected. Until a class for the SMS company replaces `NoSms` in `Program.cs`, the API for one-time codes answers `sms_off`.
 

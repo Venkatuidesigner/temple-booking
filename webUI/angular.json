@@ -47,17 +47,12 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": ["data/**"]
               }
             ],
-            "styles": [
-              "src/styles.scss"
-            ],
-            "allowedCommonJsDependencies": [
-              "jsqr",
-              "qrcode-generator",
-              "sweetalert2"
-            ],
+            "styles": ["src/styles.scss"],
+            "allowedCommonJsDependencies": ["jsqr", "qrcode-generator", "sweetalert2"],
             "inlineStyleLanguage": "scss",
             "stylePreprocessorOptions": {
               "sass": {
@@ -97,7 +92,27 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ]
+            },
+            "demo": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/data-source.ts",
+                  "with": "src/app/core/data-source.demo.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -109,7 +124,11 @@
               "buildTarget": "temple-booking:build:production"
             },
             "development": {
-              "buildTarget": "temple-booking:build:development"
+              "buildTarget": "temple-booking:build:development",
+              "proxyConfig": "proxy.conf.mjs"
+            },
+            "demo": {
+              "buildTarget": "temple-booking:build:development,demo"
             }
           },
           "defaultConfiguration": "development"

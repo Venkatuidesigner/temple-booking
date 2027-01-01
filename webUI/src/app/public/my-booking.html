@@ -44,7 +44,9 @@
         <button class="link" type="button" (click)="forgot.set(true); error.set('')">
           {{ t('forgotRef') }}
         </button>
-        <p class="hintbox">{{ t('tryIt', 'OAT-DEMO2', '9000000001') }}</p>
+        @if (api.isSample) {
+          <p class="hintbox">{{ t('tryIt', 'OAT-DEMO2', '9000000001') }}</p>
+        }
       </form>
     } @else if (changing()) {
       <app-trail [page]="t('myBooking')" />

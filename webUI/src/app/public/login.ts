@@ -20,11 +20,13 @@ export class Login extends Screen {
   private access = inject(Access);
   private router = inject(Router);
   denied = input<string>();
+  /** Set when the server ended the sign-in. */
+  ended = input<string>();
   username = signal('');
   password = signal('');
 
-  role(u: User) {
-    const role = this.rules.roleOf(this.db, u);
+  role(user: User) {
+    const role = this.rules.roleOf(this.db, user);
     return role ? this.localText(role.name) : '';
   }
   async signIn() {

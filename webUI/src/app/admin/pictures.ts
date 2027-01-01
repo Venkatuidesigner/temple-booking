@@ -69,7 +69,7 @@ export class AdminPictures extends Screen {
   });
 
   open(id?: string) {
-    const picture = this.db.pictures.find((x) => x.id === id);
+    const picture = this.db.pictures.find((picture) => picture.id === id);
     this.error.set('');
     this.isNew.set(!picture);
     this.draft.set(

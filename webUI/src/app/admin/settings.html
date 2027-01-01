@@ -46,23 +46,25 @@
   </div>
   <button class="btn btn-primary align-self-start" [appLoading]="busy()">{{ t('save') }}</button>
 </form>
-<section class="card card-body border-danger-subtle gap-2">
-  <h2>{{ t('reset') }}</h2>
-  <p>{{ t('resetLine') }}</p>
-  <button class="btn btn-danger align-self-start" type="button" (click)="resetDialog.showModal()">
-    {{ t('reset') }}
-  </button>
-</section>
-<dialog #resetDialog>
-  <p>{{ t('resetLine') }}</p>
-  <div class="d-flex flex-wrap gap-2">
-    <button class="btn btn-danger" type="button" [appLoading]="busy()" (click)="reset()">
-      {{ t('reset') }}</button><button
-      class="btn btn-outline-secondary"
-      type="button"
-      (click)="resetDialog.close()"
-    >
-      {{ t('close') }}
+@if (api.isSample) {
+  <section class="card card-body border-danger-subtle gap-2">
+    <h2>{{ t('reset') }}</h2>
+    <p>{{ t('resetLine') }}</p>
+    <button class="btn btn-danger align-self-start" type="button" (click)="resetDialog.showModal()">
+      {{ t('reset') }}
     </button>
-  </div>
-</dialog>
+  </section>
+  <dialog #resetDialog>
+    <p>{{ t('resetLine') }}</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-danger" type="button" [appLoading]="busy()" (click)="reset()">
+        {{ t('reset') }}</button><button
+        class="btn btn-outline-secondary"
+        type="button"
+        (click)="resetDialog.close()"
+      >
+        {{ t('close') }}
+      </button>
+    </div>
+  </dialog>
+}

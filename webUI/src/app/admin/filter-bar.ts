@@ -16,13 +16,18 @@ export class FilterBar extends Screen {
   page = input.required<Filtered>();
 
   festivals = computed(() =>
-    this.withAll(this.db.festivals.map((f) => ({ value: f.id, label: this.localText(f.name) }))),
+    this.withAll(
+      this.db.festivals.map((festival) => ({
+        value: festival.id,
+        label: this.localText(festival.name),
+      })),
+    ),
   );
   dates = computed(() =>
     this.withAll(
       this.page()
         .dates()
-        .map((d) => ({ value: d, label: this.i18n.shortDate(d) })),
+        .map((date) => ({ value: date, label: this.i18n.shortDate(date) })),
     ),
   );
   times = computed(() =>
@@ -33,7 +38,9 @@ export class FilterBar extends Screen {
     ),
   );
   statuses = computed(() =>
-    this.withAll(this.page().statuses.map((s) => ({ value: s, label: this.t(`s_${s}`) }))),
+    this.withAll(
+      this.page().statuses.map((status) => ({ value: status, label: this.t(`s_${status}`) })),
+    ),
   );
 
   private withAll(options: SelectOption[]): SelectOption[] {

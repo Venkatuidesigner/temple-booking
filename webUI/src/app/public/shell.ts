@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ViewportScroller } from '@angular/common';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Access } from '../core/access';
 import { Screen } from '../core/base';
 import type { Key } from '../core/strings';
@@ -19,6 +20,13 @@ export class PublicShell extends Screen {
   constructor() {
     super();
     inject(ViewportScroller).setOffset([0, 72]); // anchor links stop below the sticky header
+    // A page left open for hours shows new festivals and notices at the next step.
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (event instanceof NavigationEnd)
+          this.api.refresh().catch((problem) => this.toast.show(this.message(problem)));
+      });
   }
   readonly year = this.api.now().slice(0, 4);
   /** Every public page, for the site map in the footer. */
@@ -38,7 +46,8 @@ export class PublicShell extends Screen {
   festivals = computed(() => {
     const today = this.api.now().slice(0, 10);
     return this.db.festivals.filter(
-      (f) => f.status === 'published' && f.dates.some((d) => d.date >= today),
+      (festival) =>
+        festival.status === 'published' && festival.dates.some((day) => day.date >= today),
     );
   });
   /** "Login" for visitors; the way back to work for someone already signed in. */

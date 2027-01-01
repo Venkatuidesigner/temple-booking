@@ -9,17 +9,18 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import jsQR from 'jsqr';
 import { Access } from '../core/access';
-import { Auth } from '../core/auth';
 import { Screen } from '../core/base';
 import { Radio, RadioGroup, TextField } from '../shared/forms';
 import { LoadingButton } from '../shared/loading-button';
-import type { Booking } from '../core/models';
+import type { GateBooking, GateDay } from '../core/models';
 import { Icon } from '../shared/icon';
 import { Count } from '../shared/motion';
 import { Qty } from '../shared/qty';
+
+const REFRESH_EVERY = 15_000;
 
 @Component({
   selector: 'app-gate',
@@ -29,107 +30,93 @@ import { Qty } from '../shared/qty';
   templateUrl: './gate.html',
 })
 export class Gate extends Screen implements OnDestroy {
-  auth = inject(Auth);
   access = inject(Access);
-  private router = inject(Router);
   private video = viewChild<ElementRef<HTMLVideoElement>>('video');
-  today = this.api.now().slice(0, 10);
+  /** Read from the server again and again, because several gates work at the same time. */
+  day = signal<GateDay | null>(null);
+  dayError = signal('');
+  today = computed(() => this.day()?.date ?? this.api.now().slice(0, 10));
   slotId = signal('');
   query = signal('');
-  matches = signal<Booking[]>([]);
-  ref = signal('');
+  matches = signal<GateBooking[]>([]);
+  current = signal<GateBooking | null>(null);
   actual = signal(1);
   scanning = signal(false);
   walkInError = signal('');
   private stream?: MediaStream;
-  slots = computed(() =>
-    this.db.slots
-      .filter(
-        (s) =>
-          s.date === this.today &&
-          this.db.festivals.some((f) => f.id === s.festivalId && f.status === 'published'),
-      )
-      .sort((a, b) => a.start.localeCompare(b.start)),
-  );
+  private timer = window.setInterval(() => {
+    if (!document.hidden) void this.refreshDay();
+  }, REFRESH_EVERY);
+  private latestRead = 0;
+
+  slots = computed(() => this.day()?.slots ?? []);
+  arrivals = computed(() => this.day()?.arrivals ?? []);
   slot = computed(
     () =>
-      this.slots().find((s) => s.id === this.slotId()) ??
-      this.slots().find((s) => this.rules.slotEnd(s) > this.api.now()) ??
+      this.slots().find((slot) => slot.id === this.slotId()) ??
+      this.slots().find((slot) => this.rules.slotEnd(slot) > this.api.now()) ??
       this.slots()[0],
   );
   /** Two festivals can share a day; then each time slot also says which one it belongs to. */
-  manyFestivals = computed(() => new Set(this.slots().map((s) => s.festivalId)).size > 1);
-  private inSlot = computed(() =>
-    this.db.bookings.filter((b) => b.slotId === this.slot()?.id && this.rules.isActive(b)),
-  );
-  booked = computed(() => this.inSlot().reduce((n, b) => n + b.people, 0));
-  came = computed(() => this.inSlot().reduce((n, b) => n + (b.actual ?? 0), 0));
-  /** The latest check-ins for today's slots, newest first. */
-  arrivals = computed(() =>
-    this.db.bookings
-      .filter((b) => b.status === 'checkedin' && b.date === this.today && !!b.checkedInAt)
-      .sort((a, b) => b.checkedInAt!.localeCompare(a.checkedInAt!))
-      .slice(0, 8),
-  );
-  current = computed(() => this.db.bookings.find((b) => b.ref === this.ref()));
+  manyFestivals = computed(() => new Set(this.slots().map((slot) => slot.festivalId)).size > 1);
   verdict = computed<{ kind: 'yes' | 'warn' | 'no'; text: string }>(() => {
     const booking = this.current()!;
     if (booking.status === 'checkedin')
       return { kind: 'no', text: this.t('e_already_in', this.i18n.dateTime(booking.checkedInAt!)) };
     if (booking.status === 'pending') return { kind: 'no', text: this.t('e_not_approved') };
     if (booking.status !== 'confirmed') return { kind: 'no', text: this.t('e_not_active') };
-    if (booking.date !== this.today)
+    if (booking.date !== this.today())
       return { kind: 'no', text: this.t('otherDay', this.i18n.date(booking.date)) };
     return booking.slotId === this.slot()?.id
       ? { kind: 'yes', text: this.t('okEnter') }
-      : { kind: 'warn', text: this.t('otherSlot', this.i18n.slot(this.slotOf(booking))) };
+      : { kind: 'warn', text: this.t('otherSlot', this.i18n.slot(booking)) };
   });
-  festivalOf(id: string) {
-    const festival = this.db.festivals.find((f) => f.id === id);
-    return festival ? this.localText(festival.name) : '';
+
+  constructor() {
+    super();
+    void this.refreshDay();
   }
-  slotOf(booking: Booking) {
-    return this.db.slots.find((s) => s.id === booking.slotId)!;
+  /** Keeps the last counts when the connection is gone, and says that they may be old. */
+  async refreshDay() {
+    const read = ++this.latestRead;
+    try {
+      const day = await this.api.gateDay();
+      if (read !== this.latestRead) return;
+      this.day.set(day);
+      this.dayError.set('');
+    } catch (problem) {
+      if (read === this.latestRead) this.dayError.set(this.message(problem));
+    }
   }
-  hideMobile(mobile: string) {
-    return '••••••' + mobile.slice(-4);
-  }
-  pick(booking: Booking) {
+  pick(booking: GateBooking) {
     this.stop();
     this.error.set('');
     this.matches.set([]);
     this.actual.set(booking.people);
-    this.ref.set(booking.ref);
+    this.current.set(booking);
     setTimeout(() =>
       document.querySelector('.gate .card')?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
     );
   }
-  search(text: string) {
-    const wanted = text.trim().toUpperCase();
-    this.error.set('');
+  async search(text: string) {
     this.matches.set([]);
-    const found = /^\d{10}$/.test(wanted)
-      ? this.db.bookings
-          .filter((b) => b.mobile === wanted)
-          .sort((a, b) => Number(b.date === this.today) - Number(a.date === this.today))
-      : this.db.bookings.filter(
-          (b) => b.ref === (wanted.startsWith('OAT-') ? wanted : 'OAT-' + wanted),
-        );
-    if (found.length === 1) this.pick(found[0]);
-    else if (found.length) this.matches.set(found);
+    const found = await this.act(() => this.api.searchGate(text));
+    if (!found) return;
+    const bookings = found.value;
+    if (bookings.length === 1) this.pick(bookings[0]);
+    else if (bookings.length) this.matches.set(bookings);
     else this.error.set(this.t('e_not_found'));
   }
-  async checkIn(booking: Booking) {
-    if (
-      await this.act(
-        () => this.api.checkIn(booking.ref, this.actual()),
-        this.t('inDone', booking.name),
-      )
-    )
-      this.next();
+  async checkIn(booking: GateBooking) {
+    const done = await this.act(
+      () => this.api.checkIn(booking.ref, this.actual()),
+      this.t('inDone', booking.name),
+    );
+    void this.refreshDay();
+    if (done) this.next();
   }
   next() {
-    this.ref.set('');
+    this.current.set(null);
     this.query.set('');
     this.error.set('');
     setTimeout(() => document.getElementById('q')?.focus());
@@ -137,13 +124,15 @@ export class Gate extends Screen implements OnDestroy {
   async addWalkIns(count: number) {
     this.walkInError.set('');
     const earlierError = this.error();
-    if (!(await this.act(() => this.api.walkIns(this.slot()!.id, count))))
-      this.walkInError.set(this.error());
+    const done = await this.act(async () => {
+      await this.api.walkIns(this.slot()!.id, count);
+      await this.refreshDay();
+    });
+    if (!done) this.walkInError.set(this.error());
     this.error.set(earlierError);
   }
   signOut() {
-    this.auth.set(null);
-    void this.router.navigate(['/login']);
+    void this.access.signOut();
   }
 
   async scan() {
@@ -173,7 +162,7 @@ export class Gate extends Screen implements OnDestroy {
           if (code?.data) {
             this.stop();
             this.query.set(code.data);
-            this.search(code.data);
+            void this.search(code.data);
             return;
           }
         }
@@ -187,10 +176,11 @@ export class Gate extends Screen implements OnDestroy {
   }
   stop() {
     this.scanning.set(false);
-    this.stream?.getTracks().forEach((t) => t.stop());
+    this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = undefined;
   }
   ngOnDestroy() {
+    clearInterval(this.timer);
     this.stop();
   }
 }

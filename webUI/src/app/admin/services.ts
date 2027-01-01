@@ -15,8 +15,10 @@ import { DataGrid, dateColumn } from './data-grid';
   templateUrl: './services.html',
 })
 export class AdminServices extends Screen {
-  list = computed(() => structuredClone(this.db.services));
-  readonly rowKey = (x: ServiceBooking) => x.ref;
+  private saved = computed(() => this.db.services);
+  /** What is typed here stays until the services themselves change. */
+  list = computed(() => structuredClone(this.saved()));
+  readonly rowKey = (booking: ServiceBooking) => booking.ref;
   bookings = computed(() => [...this.db.serviceBookings]);
   columns = computed<ColDef<ServiceBooking>[]>(() => {
     this.i18n.lang(); // headings are rebuilt when the language changes
@@ -28,17 +30,17 @@ export class AdminServices extends Screen {
       },
       dateColumn(
         this.t('date'),
-        (x) => x.date,
-        (d) => this.i18n.shortDate(d),
+        (booking) => booking.date,
+        (date) => this.i18n.shortDate(date),
       ),
       { headerName: this.t('name'), field: 'name' },
       { headerName: this.t('mobile'), field: 'mobile' },
     ];
   });
   nameOf(id: string) {
-    return this.localText(this.db.services.find((s) => s.id === id)!.name);
+    return this.localText(this.db.services.find((service) => service.id === id)!.name);
   }
-  save(s: ReturnType<typeof this.list>[number]) {
-    return this.act(() => this.api.saveService({ ...s }), this.t('saved'));
+  save(service: ReturnType<typeof this.list>[number]) {
+    return this.act(() => this.api.saveService({ ...service }), this.t('saved'));
   }
 }

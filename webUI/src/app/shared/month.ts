@@ -9,12 +9,12 @@ export function monthDays(month: string): (string | null)[] {
   const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
   return [
     ...Array<null>(lead).fill(null),
-    ...Array.from({ length }, (_, k) => iso(Date.UTC(year, number - 1, k + 1))),
+    ...Array.from({ length }, (_, index) => iso(Date.UTC(year, number - 1, index + 1))),
   ];
 }
 
 /** Seven dates from a Sunday, for the weekday headings. 4 January 2026 was a Sunday. */
-export const WEEK = Array.from({ length: 7 }, (_, k) => iso(Date.UTC(2026, 0, 4 + k)));
+export const WEEK = Array.from({ length: 7 }, (_, index) => iso(Date.UTC(2026, 0, 4 + index)));
 
 export const addDays = (date: string, days: number) => iso(Date.parse(date) + days * DAY);
 

@@ -1,6 +1,6 @@
 # API list and interfaces
 
-The server of the temple booking app. It is built in [webapi](../webapi/README.md), where Swagger shows the same list and lets you try each API. The app itself still runs on sample JSON through `DummyTempleApi`. The list comes from the methods in `webUI/src/app/core/temple-api.ts`, the rules in `webUI/src/app/core/rules.ts` and the data each screen reads.
+The server of the temple booking app. It is built in [webapi](../webapi/README.md), where Swagger shows the same list and lets you try each API. The app uses it through `HttpTempleApi`; only the demo website runs on sample JSON. The list comes from the methods in `webUI/src/app/core/temple-api.ts`, the rules in `webUI/src/app/core/rules.ts` and the data each screen reads.
 
 - Server: ASP.NET Core, with SQL Server. Tables are in [database.md](database.md).
 - Base address: `/api`, on the same server as the website. All bodies are JSON, except the picture upload.
@@ -13,7 +13,7 @@ The server of the temple booking app. It is built in [webapi](../webapi/README.m
 4. [What the server must check](#4-what-the-server-must-check)
 5. [Error codes](#5-error-codes)
 6. [Which app method calls which API](#6-which-app-method-calls-which-api)
-7. [Changes needed in the app](#7-changes-needed-in-the-app)
+7. [How the app uses it](#7-how-the-app-uses-it)
 8. [Questions to settle first](#8-questions-to-settle-first)
 
 ## 1. Common rules
@@ -611,7 +611,7 @@ The app already has Tamil and English texts for these.
 | `already_in`               | When the booking was checked in              |
 | `below_booked`             | People booked, or the date that has bookings |
 
-New codes that need texts in `strings.ts`:
+These come only from the server:
 
 | Status | Code           | When                                                         |
 | ------ | -------------- | ------------------------------------------------------------ |
@@ -647,7 +647,13 @@ New codes that need texts in `strings.ts`:
 | `setSlotOpen`         | 21                                                      |
 | `decide`              | 23                                                      |
 | `cancel`              | 24                                                      |
-| `checkIn`             | 28, or 25 with `allowRepeat`                            |
+| `gateDay`             | 26                                                      |
+| `searchGate`          | 27                                                      |
+| `checkIn`             | 28                                                      |
+| `checkInAgain`        | 25                                                      |
+| `setDayOpen`          | 16                                                      |
+| `refresh`             | 1, or the lists of one area                             |
+| `refreshPlaces`       | 2, or 18 for staff                                      |
 | `walkIns`             | 29                                                      |
 | `savePicture`         | 30 for a new file, then 32 or 33                        |
 | `deletePicture`       | 34                                                      |
@@ -658,21 +664,17 @@ New codes that need texts in `strings.ts`:
 | `saveUser`            | 30 for a new photo, then 44 or 45                       |
 | `saveRole`            | 47 or 48                                                |
 | `deleteRole`          | 49                                                      |
-| `reset`               | None. It belongs to the sample data and goes away.      |
 
 `HttpTempleApi` picks `POST` when the id is not in its data yet, and `PUT` when it is.
 
-## 7. Changes needed in the app
+## 7. How the app uses it
 
-Writing `HttpTempleApi` is most of the work, but not all. The screens now read every booking from `api.db()`, and a real server cannot send those to the public.
-
-1. **Places left.** `bookedCount` and `serviceLeft` count bookings in the browser. They must use `booked` and `left` from the server, or every slot would look empty to devotees.
-2. **My booking and the ticket** look in `db.bookings`. `HttpTempleApi` has to add the devotee's own booking there after calls 3, 4, 5, 6 and 8.
-3. **Gate.** Search, counts and arrivals read `db.bookings`. They should use calls 26 and 27, and refresh now and then because several gates may work together.
-4. **Open or close a day** on the Slots page calls `saveFestival`. It needs its own method for call 16, so a role with slots but not festivals can use it.
-5. **Errors.** `Screen.message()` understands only `RuleError`. Turn `ApiError` into it, and add a text for "no connection".
-6. **Token.** Keep it with the user in `core/auth.ts`, send it with an HTTP interceptor, and go to the login page on 401.
-7. **Remove** the sample-data line, the reset button, the code shown on screen and the demo passwords.
+1. **Places left** come from `booked` and `left`. They are read again when someone opens the date and time choice, and when a time turns out to be full.
+2. **My booking.** A visitor's browser holds only the bookings they made or found themselves.
+3. **Gate** reads call 26 every 15 seconds, because several gates may work together.
+4. **Staff lists** are read at sign-in, only those the role allows, and again when a page opens.
+5. **Errors** become a `RuleError` with the code. `offline` and `slow` are made in the browser.
+6. **Token.** It is kept until the tab closes. After a change of password the app signs in again by itself.
 
 ## 8. Questions to settle first
 

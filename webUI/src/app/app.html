@@ -3,6 +3,9 @@
 } @else if (!api.db()) {
   <div class="boot" role="status">
     <p>{{ i18n.t(api.failed() ? 'loadFail' : 'loading') }}</p>
+    @if (api.failed()) {
+      <button class="btn" type="button" (click)="api.load()">{{ i18n.t('tryAgain') }}</button>
+    }
   </div>
 }
 @if (api.db()) {

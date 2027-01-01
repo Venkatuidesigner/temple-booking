@@ -43,5 +43,5 @@ export class Skeleton {
   width = input('100%');
   gap = input('12px');
   minWidth = input('0px');
-  boxes = computed(() => Array.from({ length: this.rows() * this.columns() }, (_, k) => k));
+  boxes = computed(() => Array.from({ length: this.rows() * this.columns() }, (_, index) => index));
 }

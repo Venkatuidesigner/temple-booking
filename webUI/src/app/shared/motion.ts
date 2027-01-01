@@ -60,9 +60,9 @@ export class Count implements OnDestroy {
       }, 1000);
     });
   }
-  private set(n: number) {
-    this.shown = n;
-    this.el.textContent = n.toLocaleString('en-IN');
+  private set(count: number) {
+    this.shown = count;
+    this.el.textContent = count.toLocaleString('en-IN');
   }
   private stop() {
     cancelAnimationFrame(this.frame);

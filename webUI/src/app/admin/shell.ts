@@ -3,9 +3,11 @@ import {
   Component,
   ElementRef,
   computed,
+  effect,
   inject,
   linkedSignal,
   signal,
+  untracked,
   ViewEncapsulation,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -65,7 +67,9 @@ export class AdminShell extends Screen {
     { path: '/admin/notices', label: 'notices', icon: 'megaphone', area: 'notices' },
   ];
   /** The signed-in user as saved now, so a new photo shows at once. */
-  me = computed(() => this.db.users.find((u) => u.id === this.auth.user()?.id) ?? this.auth.user());
+  me = computed(
+    () => this.db.users.find((user) => user.id === this.auth.user()?.id) ?? this.auth.user(),
+  );
   private allSettings: MenuLink[] = [
     { path: SETTINGS, label: 'general', icon: 'list', area: 'settings' },
     { path: `${SETTINGS}/temple`, label: 'templeDetails', icon: 'temple', area: 'settings' },
@@ -73,30 +77,44 @@ export class AdminShell extends Screen {
     { path: `${SETTINGS}/roles`, label: 'roles', icon: 'check', area: 'roles' },
   ];
   /** Only what this person's role opens. */
-  links = computed(() => this.allLinks.filter((l) => this.access.can(l.area)));
-  settingsLinks = computed(() => this.allSettings.filter((l) => this.access.can(l.area)));
+  links = computed(() => this.allLinks.filter((link) => this.access.can(link.area)));
+  settingsLinks = computed(() => this.allSettings.filter((link) => this.access.can(link.area)));
   private pages = computed(() => [...this.links(), ...this.settingsLinks()]);
   private url = toSignal(
     this.router.events.pipe(
-      filter((e) => e instanceof NavigationEnd),
+      filter((event) => event instanceof NavigationEnd),
       map(() => this.router.url),
     ),
     { initialValue: this.router.url },
   );
-  here = computed(() => {
+  private current = computed(() => {
     const path = this.url().split('?')[0];
-    return this.pages().find((l) => l.path === path)?.label ?? 'dashboard';
+    return this.pages().find((link) => link.path === path);
   });
+  here = computed(() => this.current()?.label ?? 'dashboard');
   inSettings = computed(() => this.url().startsWith(SETTINGS));
   /** The submenu follows the page, and can be opened or closed by hand in between. */
   settingsOpen = linkedSignal(() => this.inSettings());
   pending = computed(() =>
-    this.access.can('bookings') ? this.db.bookings.filter((b) => b.status === 'pending').length : 0,
+    this.access.can('bookings')
+      ? this.db.bookings.filter((booking) => booking.status === 'pending').length
+      : 0,
   );
   urgent = computed(() =>
-    this.access.can('notices') ? this.db.announcements.filter((n) => n.active && n.urgent) : [],
+    this.access.can('notices')
+      ? this.db.announcements.filter((notice) => notice.active && notice.urgent)
+      : [],
   );
   count = computed(() => this.pending() + this.urgent().length);
+  constructor() {
+    super();
+    // Other people work on the same data, so each page reads its lists again when it opens.
+    effect(() => {
+      this.url();
+      const area = untracked(this.current)?.area;
+      if (area) this.api.refresh(area).catch((problem) => this.toast.show(this.message(problem)));
+    });
+  }
   role() {
     const role = this.access.role();
     return role ? this.localText(role.name) : '';
@@ -105,16 +123,16 @@ export class AdminShell extends Screen {
     this.open.set(false);
     this.host
       .querySelectorAll('details[open]')
-      .forEach((d) => ((d as HTMLDetailsElement).open = false));
+      .forEach((menu) => ((menu as HTMLDetailsElement).open = false));
   }
   /** A click anywhere else closes the open menus. */
-  outside(e: Event) {
-    this.host.querySelectorAll<HTMLDetailsElement>('details[open]').forEach((d) => {
-      if (!d.contains(e.target as Node)) d.open = false;
+  outside(event: Event) {
+    this.host.querySelectorAll<HTMLDetailsElement>('details[open]').forEach((menu) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
     });
   }
   toggleSide() {
-    this.narrow.update((v) => !v);
+    this.narrow.update((narrow) => !narrow);
     try {
       localStorage.setItem(COLLAPSED, this.narrow() ? '1' : '');
     } catch {
@@ -129,7 +147,6 @@ export class AdminShell extends Screen {
     }
   }
   out() {
-    this.auth.set(null);
-    void this.router.navigate(['/login']);
+    void this.access.signOut();
   }
 }

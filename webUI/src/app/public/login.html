@@ -4,6 +4,8 @@
     <form class="sheet signin" novalidate (ngSubmit)="signIn()">
       @if (denied() && auth.user(); as user) {
         <p class="err" role="alert">{{ t('denied', role(user)) }}</p>
+      } @else if (ended() && !error()) {
+        <p class="err" role="alert">{{ t('e_signed_out') }}</p>
       }
       <app-text-field
         [label]="t('username')"

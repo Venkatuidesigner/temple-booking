@@ -32,7 +32,7 @@ export class AdminTempleDetails extends Screen {
   removeHours(index: number) {
     this.draft.update((temple) => ({
       ...temple,
-      hours: temple.hours.filter((_, k) => k !== index),
+      hours: temple.hours.filter((_, other) => other !== index),
     }));
   }
   async save() {

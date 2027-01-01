@@ -21,9 +21,10 @@ export const STRINGS = {
   optional: ['optional', 'விருப்பம்'],
   loading: ['Loading…', 'ஏற்றப்படுகிறது…'],
   loadFail: [
-    'The temple data could not be loaded. Please reload the page.',
-    'தகவலை ஏற்ற முடியவில்லை. பக்கத்தை மீண்டும் திறக்கவும்.',
+    'The temple data could not be loaded. Check the internet connection and try again.',
+    'தகவலை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
   ],
+  tryAgain: ['Try again', 'மீண்டும் முயற்சி'],
   sample: ['Sample data. The app’s clock is set to {0}.', 'மாதிரித் தகவல். செயலியின் நேரம்: {0}.'],
   people: ['{0} people', '{0} பேர்'],
   person1: ['1 person', 'ஒருவர்'],
@@ -761,5 +762,40 @@ export const STRINGS = {
     'புதிய கடவுச்சொற்கள் இரண்டும் ஒன்றாக இல்லை.',
   ],
   e_password_wrong: ['The current password is wrong.', 'தற்போதைய கடவுச்சொல் தவறு.'],
+  e_signed_out: [
+    'Your sign-in has ended. Please sign in again.',
+    'உங்கள் உள்நுழைவு முடிந்துவிட்டது. மீண்டும் உள்நுழையவும்.',
+  ],
+  e_not_allowed: ['Your role does not allow this.', 'உங்கள் பொறுப்பில் இதைச் செய்ய அனுமதி இல்லை.'],
+  e_too_many: [
+    'Too many tries. Please wait a minute and try again.',
+    'பல முறை முயற்சித்துவிட்டீர்கள். ஒரு நிமிடம் கழித்து மீண்டும் முயற்சிக்கவும்.',
+  ],
+  e_too_long: [
+    'One of the texts is too long. The most is {0} letters.',
+    'ஒரு பதிவு மிக நீளமாக உள்ளது. அதிகபட்சம் {0} எழுத்துகள்.',
+  ],
+  e_bad_image: [
+    'Use a JPEG, PNG or WebP picture of up to 3 MB.',
+    '3 MB வரையிலான JPEG, PNG அல்லது WebP படத்தைப் பயன்படுத்தவும்.',
+  ],
+  e_other_day: ['This booking is for {0}, not today.', 'இந்த முன்பதிவு {0} அன்றுக்கானது, இன்றைக்கு அல்ல.'],
+  e_sms_off: [
+    'Codes cannot be sent by SMS yet. Please ask the temple office.',
+    'SMS மூலம் குறியீடு அனுப்பும் வசதி இன்னும் இல்லை. கோயில் அலுவலகத்தை அணுகவும்.',
+  ],
+  e_server_error: [
+    'Something went wrong. Please try again in a moment.',
+    'ஏதோ தவறு நேர்ந்தது. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.',
+  ],
+  e_offline: [
+    'There is no connection to the temple server. Check the internet and try again.',
+    'கோயில் சேவையகத்துடன் இணைப்பு இல்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+  ],
+  e_slow: [
+    'The server took too long to answer. Please try again.',
+    'பதில் வரத் தாமதமாகிறது. மீண்டும் முயற்சிக்கவும்.',
+  ],
+  oldCounts: ['These counts may be old.', 'இந்த எண்ணிக்கை பழையதாக இருக்கலாம்.'],
 } as const satisfies Record<string, readonly [string, string]>;
 export type Key = keyof typeof STRINGS;

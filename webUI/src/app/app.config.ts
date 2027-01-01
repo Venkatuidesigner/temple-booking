@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   provideRouter,
   withComponentInputBinding,
@@ -8,13 +8,13 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { routes } from './app.routes';
-import { DummyTempleApi } from './core/dummy-temple-api';
-import { TempleApi } from './core/temple-api';
+import { apiInterceptor } from './core/api-interceptor';
+import { dataSource } from './core/data-source';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([apiInterceptor])),
     provideRouter(
       routes,
       withHashLocation(),
@@ -22,6 +22,6 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
       withViewTransitions({ skipInitialTransition: true }),
     ),
-    { provide: TempleApi, useClass: DummyTempleApi }, // swap for HttpTempleApi when the backend is ready
+    dataSource,
   ],
 };

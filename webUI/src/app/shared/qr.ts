@@ -20,7 +20,7 @@ export class Qr {
   cells = computed(() => qrCells(this.text()));
   path = computed(() =>
     this.cells()
-      .flatMap((r, y) => r.map((d, x) => (d ? `M${x} ${y}h1v1h-1z` : '')))
+      .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : '')))
       .join(''),
   );
 }

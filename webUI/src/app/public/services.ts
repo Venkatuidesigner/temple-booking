@@ -30,7 +30,7 @@ export class Services extends Screen {
   ref = signal('');
   private key = '';
   list = computed(() =>
-    this.db.settings.servicesEnabled ? this.db.services.filter((s) => s.enabled) : [],
+    this.db.settings.servicesEnabled ? this.db.services.filter((service) => service.enabled) : [],
   );
   left(id: string, date: string) {
     return this.rules.serviceLeft(this.db, id, date);

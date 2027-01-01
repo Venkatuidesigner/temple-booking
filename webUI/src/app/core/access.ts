@@ -29,13 +29,14 @@ const PATHS: Record<Area, string> = {
 export class Access {
   private api = inject(TempleApi);
   private auth = inject(Auth);
-  private loaded = toObservable(computed(() => !!this.api.db() || this.api.failed()));
+  private router = inject(Router);
+  private loaded = toObservable(computed(() => !!this.api.db()));
 
   role = computed(() => {
     const db = this.api.db();
     const signedIn = this.auth.user();
     if (!db || !signedIn) return undefined;
-    const user = db.users.find((u) => u.id === signedIn.id);
+    const user = db.users.find((user) => user.id === signedIn.id);
     return user?.active ? roleOf(db, user) : undefined;
   });
   /** The page to open after signing in. */
@@ -50,9 +51,22 @@ export class Access {
   can(area: Area) {
     return !!this.role()?.areas.includes(area);
   }
-  /** Roles are part of the data, so a guard has to wait for it. */
+  /** Roles are part of the data, so a guard has to wait for it, also while someone tries again. */
   ready() {
     return firstValueFrom(this.loaded.pipe(filter(Boolean)));
+  }
+
+  async signOut() {
+    this.auth.set(null);
+    await this.router.navigate(['/login']);
+    this.api.forgetStaff(); // only now, because the page that was open still showed the data
+  }
+  /** The server no longer accepts the sign-in: it is too old, or the person was switched off. */
+  async sessionEnded() {
+    this.auth.set(null);
+    if (/^\/(admin|gate|change-password)/.test(this.router.url))
+      await this.router.navigate(['/login'], { queryParams: { ended: 1 } });
+    this.api.forgetStaff();
   }
 }
 

@@ -56,12 +56,12 @@ export class AdminFestivals extends Screen {
   rows = computed<FestivalRow[]>(() =>
     this.db.festivals.map((festival) => {
       const { capacity, booked, pct } = this.stats(festival.id);
-      const dates = festival.dates.map((d) => d.date).sort();
+      const dates = festival.dates.map((day) => day.date).sort();
       return {
         ...festival,
         first: dates[0],
         last: dates[dates.length - 1],
-        openDays: festival.dates.filter((d) => d.open).length,
+        openDays: festival.dates.filter((day) => day.open).length,
         capacity,
         booked,
         filled: Math.round(pct),
@@ -94,7 +94,7 @@ export class AdminFestivals extends Screen {
     this.i18n.lang(); // headings are rebuilt when the language changes
     const number = { minWidth: 100 };
     const date = (title: string, pick: (row: FestivalRow) => string | undefined) => ({
-      ...dateColumn<FestivalRow>(title, pick, (d) => this.i18n.shortDate(d)),
+      ...dateColumn<FestivalRow>(title, pick, (date) => this.i18n.shortDate(date)),
       minWidth: 100,
     });
     return [
@@ -150,9 +150,12 @@ export class AdminFestivals extends Screen {
 
   /** People booked against online capacity across the festival's slots. */
   stats(id: string) {
-    const slots = this.db.slots.filter((x) => x.festivalId === id);
-    const capacity = slots.reduce((n, x) => n + x.capacity, 0);
-    const booked = slots.reduce((n, x) => n + this.rules.bookedCount(this.db, x.id), 0);
+    const slots = this.db.slots.filter((slot) => slot.festivalId === id);
+    const capacity = slots.reduce((total, slot) => total + slot.capacity, 0);
+    const booked = slots.reduce(
+      (total, slot) => total + this.rules.bookedCount(this.db, slot.id),
+      0,
+    );
     return { capacity, booked, pct: capacity ? (booked / capacity) * 100 : 0 };
   }
   draft = signal<Festival | null>(null);
@@ -176,15 +179,15 @@ export class AdminFestivals extends Screen {
           instructions: empty(),
           dates: [{ date: '', open: false, closesAt: '' }],
         };
-    this.activitiesTa = draft.activities.map((a) => a.ta).join('\n');
-    this.activitiesEn = draft.activities.map((a) => a.en).join('\n');
+    this.activitiesTa = draft.activities.map((activity) => activity.ta).join('\n');
+    this.activitiesEn = draft.activities.map((activity) => activity.en).join('\n');
     this.draft.set(draft);
     this.panel().open();
   }
   /** The dates of the other rows; the picker does not offer them again. */
   otherDates(festival: Festival, index: number) {
     return festival.dates
-      .filter((_, k) => k !== index)
+      .filter((_, other) => other !== index)
       .map((day) => day.date)
       .join(' ');
   }
@@ -194,27 +197,30 @@ export class AdminFestivals extends Screen {
   }
   async save() {
     const festival = this.draft()!;
-    const lines = (s: string) =>
-      s
+    const lines = (text: string) =>
+      text
         .split('\n')
-        .map((x) => x.trim())
+        .map((line) => line.trim())
         .filter(Boolean);
     const activitiesTa = lines(this.activitiesTa);
     const activitiesEn = lines(this.activitiesEn);
     if (
-      festival.dates.some((x) => !x.date || !x.closesAt) ||
+      festival.dates.some((day) => !day.date || !day.closesAt) ||
       activitiesTa.length !== activitiesEn.length
     ) {
       this.error.set(this.t('e_required'));
       return;
     }
-    const repeated = festival.dates.findIndex((_, k) => this.isRepeated(festival, k));
+    const repeated = festival.dates.findIndex((_, index) => this.isRepeated(festival, index));
     if (repeated >= 0) {
       this.error.set(this.t('dateTaken'));
       document.getElementById(`da${repeated}`)?.focus();
       return;
     }
-    festival.activities = activitiesTa.map((x, k) => ({ ta: x, en: activitiesEn[k] }));
+    festival.activities = activitiesTa.map((line, index) => ({
+      ta: line,
+      en: activitiesEn[index],
+    }));
     if (await this.act(() => this.api.saveFestival(structuredClone(festival)), this.t('saved')))
       this.panel().close();
   }
