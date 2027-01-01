@@ -17,6 +17,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webUI
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -26,12 +29,13 @@ jobs:
         with:
           node-version: 22.22.3
           cache: npm
+          cache-dependency-path: webUI/package-lock.json
       - run: npm ci
       - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/temple-booking/browser
+          path: webUI/dist/temple-booking/browser
       - id: deploy
         uses: actions/deploy-pages@v4
