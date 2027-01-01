@@ -9,6 +9,7 @@
     "build:demo": "ng build --configuration production,demo",
     "watch": "ng build --watch --configuration development",
     "e2e": "playwright test",
+    "e2e:watch": "SLOW=${SLOW:-300} playwright test --headed --workers=1 --timeout=120000",
     "test": "node --test tests/*.test.ts",
     "data": "node tools/make-dummy-data.mjs"
   },

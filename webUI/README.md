@@ -50,7 +50,8 @@ An ended sign-in opens the login page. If the first load fails, there is a butto
 `npm run e2e` uses Playwright. It needs Chrome and the .NET 10 SDK, but nothing has to be running: it starts its own API on port 5081 and website on 4201, with a new database in `e2e/.server`. Your own data is not touched.
 
     npm run e2e                      # everything, in about two minutes
-    npm run e2e -- booking           # only the files with "booking" in the name
+    npm run e2e -- gate.spec         # one file only
+    npm run e2e:watch                # slowly, in a Chrome window you can watch (Mac and Linux)
     npm run e2e -- --ui              # watch each step
     npx playwright show-report       # the last result, with a picture of each failure
 

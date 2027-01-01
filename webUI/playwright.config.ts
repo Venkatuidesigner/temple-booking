@@ -14,6 +14,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${WEBSITE_PORT}`,
     channel: 'chrome', // the Chrome on this computer, so no browser has to be downloaded
+    // SLOW=300 waits that many milliseconds after each step, so a person can follow it.
+    launchOptions: { slowMo: Number(process.env['SLOW'] ?? 0) },
     timezoneId: 'Asia/Kolkata',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
