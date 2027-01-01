@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- The comments above each API and field are shown in Swagger. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Names the file outside the repository that holds the connection of this computer. -->
+    <UserSecretsId>temple-booking-api</UserSecretsId>
     <NoWarn>$(NoWarn);1591;1573</NoWarn>
   </PropertyGroup>
 

@@ -20,6 +20,8 @@ const api = spawn(dotnet, ['run', '--project', project, '--no-launch-profile'], 
     ...process.env,
     ASPNETCORE_ENVIRONMENT: 'Development',
     ASPNETCORE_URLS: `http://localhost:${process.env.API_PORT}`,
+    // Also when this computer is set up to use SQL Server.
+    Database: 'Sqlite',
     ConnectionStrings__Temple: `Data Source=${join(folder, 'temple.db')}`,
     Uploads__Folder: join(folder, 'uploads'),
     // All tests come from one address, so the limits on tries would stop them.

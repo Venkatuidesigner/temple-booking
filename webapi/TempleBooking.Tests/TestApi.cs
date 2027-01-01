@@ -19,6 +19,7 @@ public class TestApi : WebApplicationFactory<Program>
 {
     private static readonly string? SqlServer = Environment.GetEnvironmentVariable("TEST_SQLSERVER");
     private readonly string name = $"temple-test-{Guid.NewGuid():N}";
+    private bool isRemoved;
 
     private string File => Path.Combine(Path.GetTempPath(), name + ".db");
 
@@ -55,8 +56,10 @@ public class TestApi : WebApplicationFactory<Program>
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && SqlServer is not null)
+        // The test tool calls this twice.
+        if (disposing && SqlServer is not null && !isRemoved)
         {
+            isRemoved = true;
             using var scope = Services.CreateScope();
             scope.ServiceProvider.GetRequiredService<TempleDb>().Database.EnsureDeleted();
         }

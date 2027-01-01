@@ -24,12 +24,21 @@ On your own computer it uses SQLite, a single file called `temple.db`, so no dat
 
 ## Use SQL Server
 
-Set two values before you start it. On Windows with SQL Server Express:
+Give the API the connection once. .NET keeps it in your home folder, outside this public repository, and `dotnet run` uses it from then on:
 
-    set Database=SqlServer
-    set ConnectionStrings__Temple=Server=localhost\SQLEXPRESS;Database=TempleBooking;Trusted_Connection=True;TrustServerCertificate=True
+    dotnet user-secrets set Database SqlServer --project TempleBooking.Api
+    dotnet user-secrets set ConnectionStrings:Temple "<connection>" --project TempleBooking.Api
 
-On Mac or Linux use `export`, with quotes around the value. The tables are created at the first start. To create them by hand, run `database.sql` in an empty database. With `sqlcmd`, add `-I`.
+| SQL Server         | `<connection>`                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Express on Windows | `Server=localhost\SQLEXPRESS;Database=TempleBooking;Trusted_Connection=True;TrustServerCertificate=True`      |
+| With a login       | `Server=localhost,1433;Database=TempleBooking;User Id=<name>;Password=<password>;TrustServerCertificate=True` |
+
+The tables are created at the first start. To create them by hand, run `database.sql` in an empty database. With `sqlcmd`, add `-I`.
+
+To go back to SQLite, run `dotnet user-secrets clear --project TempleBooking.Api`.
+
+On a Mac, SQL Server runs in a container, for example with Docker Desktop or Colima and the image `mcr.microsoft.com/mssql/server:2022-latest`.
 
 ## Tests
 
